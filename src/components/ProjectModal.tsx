@@ -1,0 +1,195 @@
+import { useEffect, useRef, useState } from 'react'
+import { motion } from 'framer-motion'
+import { Check, ExternalLink, Github, X } from 'lucide-react'
+
+import { ProjectImage } from './ProjectImage'
+import { ProjectTitle } from './ProjectTitle'
+import { projectAccents, projectIcons } from './projectVisuals'
+import { useScrollLock } from '../hooks/useScrollLock'
+import { useLanguage } from '../hooks/useLanguage'
+import type { Project } from '../data/portfolio'
+
+interface ProjectModalProps {
+  project: Project
+  onClose: () => void
+}
+
+export function ProjectModal({ project, onClose }: ProjectModalProps) {
+  const { content } = useLanguage()
+  const copy = content.projects
+  const [imageFailed, setImageFailed] = useState(false)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+
+  const Icon = projectIcons[project.icon]
+  const accent = projectAccents[project.accentColor]
+  const imageSrc = project.image && !imageFailed ? project.image : null
+  const imageDarkSrc = project.imageDark && !imageFailed ? project.imageDark : undefined
+
+  // Verrouille le défilement de la page tant que la modale est ouverte.
+  useScrollLock()
+
+  // Échap ferme la modale.
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [onClose])
+
+  // Le focus part sur le bouton de fermeture à l'ouverture.
+  useEffect(() => {
+    closeButtonRef.current?.focus()
+  }, [])
+
+  return (
+    <motion.div
+      className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto p-4 sm:p-6 md:p-8"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="project-modal-title"
+    >
+      {/* Fond assombri en verre dépoli */}
+      <div
+        aria-hidden="true"
+        onClick={onClose}
+        className="fixed inset-0 bg-ink/30 backdrop-blur-md"
+      />
+
+      <motion.div
+        className="glass-top-highlight my-auto w-full max-w-3xl overflow-hidden rounded-3xl border border-line bg-canvas shadow-2xl shadow-black/25"
+        initial={{ opacity: 0, scale: 0.96, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.97, y: 6 }}
+        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+      >
+        {/* Halo et liseré reprenant la couleur signature du projet */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute -top-28 left-1/2 h-56 w-[30rem] -translate-x-1/2 rounded-full blur-3xl ${accent.glow}`}
+        />
+        <div
+          aria-hidden="true"
+          className={`absolute inset-x-0 top-0 z-10 h-1 bg-linear-to-r ${accent.bar}`}
+        />
+
+        <button
+          ref={closeButtonRef}
+          type="button"
+          onClick={onClose}
+          aria-label={copy.closeDetail}
+          className="absolute top-4 right-4 z-10 grid size-9 place-items-center rounded-full border border-line bg-canvas/80 text-muted backdrop-blur transition-colors hover:bg-elevated hover:text-ink"
+        >
+          <X className="size-4" aria-hidden="true" />
+        </button>
+
+        {/* Aperçu */}
+        <div
+          className={`relative aspect-video overflow-hidden border-b border-line bg-linear-to-br ${accent.preview}`}
+        >
+          {imageSrc ? (
+            <ProjectImage
+              src={imageSrc}
+              darkSrc={imageDarkSrc}
+              alt={`${copy.previewAlt} ${project.title}`}
+              onError={() => setImageFailed(true)}
+              className="size-full object-cover object-top"
+            />
+          ) : (
+            <>
+              <div aria-hidden="true" className="absolute inset-0 grid-pattern opacity-60" />
+              <div className="relative flex size-full items-center justify-center">
+                <div
+                  className={`grid size-16 place-items-center rounded-2xl border border-line bg-surface/70 backdrop-blur-sm ${accent.icon}`}
+                >
+                  <Icon className="size-7" strokeWidth={1.75} aria-hidden="true" />
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Contenu */}
+        <div className="max-h-[60vh] overflow-y-auto p-6 sm:p-8">
+          <p className={`font-mono text-[0.7rem] font-medium tracking-[0.18em] uppercase ${accent.icon}`}>
+            {copy.categories[project.category]}
+          </p>
+          <h2
+            id="project-modal-title"
+            className="mt-2 text-2xl font-semibold tracking-tight text-balance sm:text-3xl"
+          >
+            <ProjectTitle title={project.title} />
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-pretty text-muted">
+            {project.description}
+          </p>
+
+          {project.architecture && (
+            <div className="mt-6 rounded-2xl border border-line bg-surface p-4">
+              <h3 className="font-mono text-[0.68rem] font-medium tracking-[0.14em] text-subtle uppercase">
+                {copy.architectureTitle}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{project.architecture}</p>
+            </div>
+          )}
+
+          {project.highlights && project.highlights.length > 0 && (
+            <div className="mt-6">
+              <h3 className="font-mono text-[0.68rem] font-medium tracking-[0.14em] text-subtle uppercase">
+                {copy.highlightsTitle}
+              </h3>
+              <ul className="mt-3 space-y-2.5">
+                {project.highlights.map((highlight) => (
+                  <li key={highlight} className="flex gap-3 text-sm leading-relaxed text-muted">
+                    <span
+                      className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full ${accent.bullet}`}
+                    >
+                      <Check className="size-3" strokeWidth={3} aria-hidden="true" />
+                    </span>
+                    <span>{highlight}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <ul className="mt-6 flex flex-wrap gap-1.5">
+            {project.stack.map((tech) => (
+              <li key={tech} className="chip">
+                {tech}
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-7 flex flex-wrap items-center gap-2">
+            {project.demoUrl && (
+              <a
+                href={project.demoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary px-4 py-2 text-xs"
+              >
+                <ExternalLink className="size-3.5" aria-hidden="true" />
+                {copy.demo}
+              </a>
+            )}
+            <a
+              href={project.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary px-4 py-2 text-xs"
+            >
+              <Github className="size-3.5" aria-hidden="true" />
+              {copy.code}
+            </a>
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  )
+}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thibault Reverger — Développeur Web &amp; Logiciel</title>
+    <meta
+      name="description"
+      content="Portfolio de Thibault Reverger, développeur web et logiciel à Montpellier : React, TypeScript, applications natives macOS en SwiftUI et logiciels Rust / Tauri."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#040916" />
+
+    <!-- Aperçus de partage : le site est bilingue, la version française est
+         servie par défaut et l'alternate signale la version anglaise. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:title" content="Thibault Reverger — Développeur Web &amp; Logiciel" />
+    <meta
+      property="og:description"
+      content="Portfolio de Thibault Reverger : React, TypeScript, applications natives macOS en SwiftUI et logiciels Rust / Tauri."
+    />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Thibault Reverger — Développeur Web &amp; Logiciel" />
+    <meta
+      name="twitter:description"
+      content="Portfolio de Thibault Reverger : React, TypeScript, applications natives macOS en SwiftUI et logiciels Rust / Tauri."
+    />
+
+    <!-- Ranade (Fontshare) porte le texte courant et l'interface ; l'axe variable
+         100–700 couvre toutes les graisses utilisées par le site. -->
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link
+      href="https://api.fontshare.com/v2/css?f[]=ranade@1&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Syne (titres d'affichage, 600–800) et Spline Sans Mono (code et
+         éléments techniques) partagent une seule requête Google Fonts. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500;600&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Applique le thème avant le premier rendu pour éviter tout flash. -->
+    <script>
+      ;(function () {
+        try {
+          var stored = localStorage.getItem('portfolio.theme')
+          var dark =
+            stored === 'dark' ||
+            (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.classList.toggle('dark', dark)
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+        } catch {
+          /* localStorage indisponible : on garde le thème système. */
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

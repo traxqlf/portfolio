@@ -1,0 +1,335 @@
+import { useEffect, useRef, useState } from 'react'
+import type { PointerEvent as ReactPointerEvent } from 'react'
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion'
+import { ArrowDown, ArrowUpRight, Download, Github, Laptop, Layers, MapPin, Sparkles } from 'lucide-react'
+
+import { InteractiveTerminal } from './InteractiveTerminal'
+import { BlurFade, ClipReveal, Magnetic } from './MotionPrimitives'
+import { ProjectTitle } from './ProjectTitle'
+import { scrollToProjects } from './sectionNavigation'
+import { SpatialMatrix } from './SpatialMatrix'
+import { projectIcons } from './projectVisuals'
+import { useLanguage } from '../hooks/useLanguage'
+import type { Project } from '../data/portfolio'
+
+interface HeroProps {
+  /** Ouvre la modale de détail du projet phare (état porté par App). */
+  onOpenProject: (project: Project) => void
+}
+
+export function Hero({ onOpenProject }: HeroProps) {
+  const { content } = useLanguage()
+  const { profile, hero } = content
+  const scene = hero.scene
+  const featuredProject = content.projects.items.find(
+    (project) => project.id === scene.featured.projectId,
+  )
+  const FeaturedIcon = featuredProject ? projectIcons[featuredProject.icon] : null
+
+  // Le nom est scindé pour ne colorer que la partie significative du titre.
+  const [firstName, ...nameRest] = profile.name.split(' ')
+  const lastName = nameRest.join(' ')
+
+  /*
+   * Effet d'ouverture façon Apple : le bloc recule légèrement en profondeur
+   * pendant que le hero quitte l'écran, vers la vitrine de projets.
+   */
+  const heroRef = useRef<HTMLElement>(null)
+  const prefersReduced = useReducedMotion()
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  })
+
+  const scale = useSpring(useTransform(scrollYProgress, [0, 1], [1, 0.94]), {
+    stiffness: 140,
+    damping: 30,
+    mass: 0.35,
+  })
+  const heroY = useSpring(useTransform(scrollYProgress, [0, 1], [0, 40]), {
+    stiffness: 140,
+    damping: 30,
+    mass: 0.35,
+  })
+  const opacity = useSpring(useTransform(scrollYProgress, [0, 1], [1, 0.15]), {
+    stiffness: 140,
+    damping: 30,
+    mass: 0.35,
+  })
+
+  /*
+   * Parallaxe curseur : réservée aux pointeurs fins, désactivée si l'utilisateur
+   * réduit les animations. La position est normalisée entre -0.5 et 0.5.
+   */
+  const [hasFinePointer, setHasFinePointer] = useState(false)
+
+  useEffect(() => {
+    const query = window.matchMedia('(pointer: fine)')
+    const update = () => setHasFinePointer(query.matches)
+
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+
+  const pointerX = useMotionValue(0)
+  const pointerY = useMotionValue(0)
+  const smoothX = useSpring(pointerX, { stiffness: 120, damping: 22, mass: 0.4 })
+  const smoothY = useSpring(pointerY, { stiffness: 120, damping: 22, mass: 0.4 })
+
+  // Déplacements différentiels : la fenêtre bouge peu, les cartes flottantes
+  // partent en sens inverse pour accentuer la profondeur.
+  const windowX = useTransform(smoothX, [-0.5, 0.5], [-9, 9])
+  const windowY = useTransform(smoothY, [-0.5, 0.5], [-7, 7])
+  const featuredX = useTransform(smoothX, [-0.5, 0.5], [16, -16])
+  const featuredY = useTransform(smoothY, [-0.5, 0.5], [12, -12])
+  const badgeX = useTransform(smoothX, [-0.5, 0.5], [-12, 12])
+  const badgeY = useTransform(smoothY, [-0.5, 0.5], [10, -10])
+
+  const isParallaxEnabled = !prefersReduced && hasFinePointer
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLElement>) => {
+    if (!isParallaxEnabled) return
+
+    const rect = event.currentTarget.getBoundingClientRect()
+    pointerX.set((event.clientX - rect.left) / rect.width - 0.5)
+    pointerY.set((event.clientY - rect.top) / rect.height - 0.5)
+  }
+
+  const handlePointerLeave = () => {
+    pointerX.set(0)
+    pointerY.set(0)
+  }
+
+  return (
+    <section
+      ref={heroRef}
+      id="top"
+      data-blueprint-label={content.blueprint.sections.hero}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="relative isolate flex min-h-screen min-h-[100dvh] flex-col justify-center overflow-hidden pt-20 pb-24"
+    >
+      {/* Décor : aurores bleues, trame discrète et halos diffus */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <div className="aurora-bg">
+          <div className="aurora-orb" />
+        </div>
+        {/* La matrice de points porte désormais la trame : la grille statique
+            reste en filigrane pour la profondeur, sans créer de moiré. */}
+        <div className="absolute inset-0 grid-pattern opacity-20" />
+        <SpatialMatrix />
+        <div className="absolute top-[-22rem] right-[-8rem] h-[40rem] w-[40rem] rounded-full bg-[radial-gradient(closest-side,rgba(37,99,235,0.18),transparent_72%)] dark:bg-[radial-gradient(closest-side,rgba(59,130,246,0.22),transparent_72%)]" />
+        <div className="absolute bottom-[-16rem] left-[-10rem] h-[30rem] w-[30rem] rounded-full bg-[radial-gradient(closest-side,rgba(14,165,233,0.14),transparent_72%)] dark:bg-[radial-gradient(closest-side,rgba(56,189,248,0.16),transparent_72%)]" />
+      </div>
+
+      <motion.div
+        style={prefersReduced ? undefined : { scale, y: heroY, opacity }}
+        className="mx-auto w-full max-w-6xl px-5 sm:px-8"
+      >
+        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-10">
+          {/* ------------------------------------------------------------ */}
+          {/* Colonne gauche : présentation, actions et infos rapides       */}
+          {/* ------------------------------------------------------------ */}
+          <div className="lg:col-span-6">
+            <BlurFade>
+              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-700 shadow-[0_0_24px_-8px_rgba(16,185,129,0.55)] backdrop-blur-sm dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300 dark:shadow-[0_0_24px_-6px_rgba(52,211,153,0.45)]">
+                <span className="relative flex size-2" aria-hidden="true">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-75" />
+                  <span className="relative inline-flex size-2 rounded-full bg-emerald-500 shadow-[0_0_10px_1px_rgba(16,185,129,0.65)] dark:bg-emerald-400" />
+                </span>
+                {profile.availability}
+              </span>
+            </BlurFade>
+
+            <BlurFade delay={0.06}>
+              <h1 className="hero-title mt-7 font-display text-5xl font-extrabold text-balance sm:text-6xl xl:text-[5.25rem]">
+                {lastName ? (
+                  <>
+                    {firstName} <span className="text-gradient">{lastName}</span>
+                  </>
+                ) : (
+                  profile.name
+                )}
+              </h1>
+            </BlurFade>
+
+            <BlurFade delay={0.12}>
+              <p className="mt-4 text-xl font-medium text-balance text-muted sm:text-2xl">
+                {profile.role}
+              </p>
+            </BlurFade>
+
+            <BlurFade delay={0.18}>
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-pretty text-muted">
+                {profile.intro}
+              </p>
+            </BlurFade>
+
+            <BlurFade delay={0.24} className="mt-8 flex flex-wrap items-center gap-3">
+              <Magnetic className="inline-flex">
+                <a
+                  href="#projects"
+                  onClick={(event) => {
+                    event.preventDefault()
+                    scrollToProjects(prefersReduced ? 'auto' : 'smooth')
+                  }}
+                  className="btn btn-primary px-5 py-3"
+                >
+                  {hero.projectsCta}
+                  <ArrowDown className="size-4" aria-hidden="true" />
+                </a>
+              </Magnetic>
+
+              <Magnetic className="inline-flex">
+                <a
+                  href={profile.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-secondary px-5 py-3"
+                >
+                  <Github className="size-4" aria-hidden="true" />
+                  {hero.githubCta}
+                </a>
+              </Magnetic>
+
+              {profile.hasCv && (
+                <Magnetic className="inline-flex">
+                  <a href={profile.cvUrl} download className="btn btn-secondary px-5 py-3">
+                    <Download className="size-4" aria-hidden="true" />
+                    {hero.cvCta}
+                  </a>
+                </Magnetic>
+              )}
+            </BlurFade>
+
+            <BlurFade delay={0.3}>
+              <ul className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-line pt-5 text-xs text-subtle">
+                <li className="flex items-center gap-1.5">
+                  <MapPin className="size-3.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                  {hero.locationPrefix} {profile.location}
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <Sparkles
+                    className="size-3.5 text-blue-600 dark:text-blue-400"
+                    aria-hidden="true"
+                  />
+                  {profile.availability}
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <Layers className="size-3.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                  {hero.dualSkill}
+                </li>
+              </ul>
+            </BlurFade>
+          </div>
+
+          {/* ------------------------------------------------------------ */}
+          {/* Colonne droite : fenêtre éditeur + cartes flottantes          */}
+          {/* ------------------------------------------------------------ */}
+          <BlurFade delay={0.18} className="relative lg:col-span-6">
+            <div className="relative mx-auto w-full max-w-[26rem] px-1 py-6 sm:max-w-md sm:px-3">
+              {/* Halo bleu derrière la composition */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-6 -z-10 rounded-full bg-[radial-gradient(closest-side,rgba(37,99,235,0.22),transparent_72%)] blur-2xl dark:bg-[radial-gradient(closest-side,rgba(59,130,246,0.28),transparent_72%)]"
+              />
+
+              {/* Fenêtre principale : terminal interactif */}
+              <motion.div
+                style={isParallaxEnabled ? { x: windowX, y: windowY } : undefined}
+                className="relative z-10"
+              >
+                <ClipReveal>
+                  <InteractiveTerminal
+                    projects={content.projects.items}
+                    onOpenProject={onOpenProject}
+                  />
+                </ClipReveal>
+              </motion.div>
+
+              {/* Carte flottante — projet phare */}
+              {featuredProject && FeaturedIcon && (
+                <motion.div
+                  style={isParallaxEnabled ? { x: featuredX, y: featuredY } : undefined}
+                  className="absolute -top-10 right-0 z-20"
+                >
+                  <motion.div
+                    animate={prefersReduced ? undefined : { y: [0, -8, 0] }}
+                    transition={
+                      prefersReduced
+                        ? undefined
+                        : { duration: 5, repeat: Infinity, ease: 'easeInOut' }
+                    }
+                  >
+                    <motion.button
+                      type="button"
+                      onClick={() => onOpenProject(featuredProject)}
+                      aria-haspopup="dialog"
+                      aria-label={`${scene.featured.cta} : ${featuredProject.title}`}
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.98 }}
+                      transition={{ type: 'spring', stiffness: 380, damping: 26 }}
+                      className="group flex items-center gap-2.5 rounded-xl border border-blue-500/25 bg-surface/85 py-2.5 pr-3 pl-2.5 text-left shadow-xl shadow-blue-950/10 backdrop-blur-xl transition-colors duration-200 hover:border-blue-500/50 dark:bg-surface/80 dark:shadow-black/40"
+                    >
+                      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-blue-500/12 text-blue-600 dark:text-blue-400">
+                        <FeaturedIcon className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-mono text-[0.55rem] tracking-[0.14em] text-subtle uppercase">
+                          {scene.featured.eyebrow}
+                        </span>
+                        <span className="block truncate text-xs font-semibold">
+                          <ProjectTitle title={featuredProject.title} />
+                        </span>
+                      </span>
+                      <ArrowUpRight
+                        className="size-4 shrink-0 text-blue-500 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
+                    </motion.button>
+                  </motion.div>
+                </motion.div>
+              )}
+
+              {/* Carte flottante — compétences natives */}
+              <motion.div
+                style={isParallaxEnabled ? { x: badgeX, y: badgeY } : undefined}
+                className="absolute -bottom-6 left-0 z-20"
+              >
+                <motion.div
+                  animate={prefersReduced ? undefined : { y: [0, 7, 0] }}
+                  transition={
+                    prefersReduced
+                      ? undefined
+                      : { duration: 6, repeat: Infinity, ease: 'easeInOut' }
+                  }
+                  className="flex max-w-[calc(100vw-2.5rem)] items-center gap-2.5 rounded-full border border-line bg-surface/85 py-2 pr-4 pl-2.5 shadow-xl shadow-blue-950/10 backdrop-blur-xl dark:bg-surface/80 dark:shadow-black/40"
+                >
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-blue-500/12 text-blue-600 dark:text-blue-400">
+                    <Laptop className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-[0.7rem] leading-tight font-semibold">
+                      {scene.nativeBadge.title}
+                    </span>
+                    <span className="block truncate font-mono text-[0.58rem] leading-tight text-subtle">
+                      {scene.nativeBadge.detail}
+                    </span>
+                  </span>
+                </motion.div>
+              </motion.div>
+            </div>
+          </BlurFade>
+        </div>
+      </motion.div>
+    </section>
+  )
+}

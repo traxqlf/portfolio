@@ -1,0 +1,38 @@
+import { ArrowUp } from 'lucide-react'
+
+import { useLanguage } from '../hooks/useLanguage'
+
+// Calculé une seule fois au chargement du module (évite un appel impur au rendu).
+const currentYear = new Date().getFullYear()
+
+export function Footer() {
+  const { content } = useLanguage()
+
+  return (
+    /* Marge de sécurité basse : le Dock flottant ne doit jamais masquer les mentions. */
+    <footer data-blueprint-label={content.blueprint.sections.footer} className="pb-24 md:pb-28">
+      <div className="mx-auto w-full max-w-7xl px-6">
+        <div className="hairline-divider" />
+      </div>
+
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <div>
+          <p className="text-sm font-medium">{content.profile.name}</p>
+          <p className="mt-1 text-xs text-subtle">
+            © {currentYear} · {content.footer.rights}
+          </p>
+        </div>
+
+        <p className="font-mono text-xs text-subtle">{content.footer.signature}</p>
+
+        <a
+          href="#top"
+          className="inline-flex w-fit items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs text-muted transition-colors hover:bg-elevated hover:text-ink"
+        >
+          {content.footer.backToTop}
+          <ArrowUp className="size-3.5" aria-hidden="true" />
+        </a>
+      </div>
+    </footer>
+  )
+}

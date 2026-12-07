@@ -1,0 +1,386 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { motion } from 'framer-motion'
+import {
+  ArrowRight,
+  Check,
+  Copy,
+  Download,
+  FolderOpen,
+  Github,
+  Grid2x2,
+  Languages,
+  Moon,
+  Search,
+  Sun,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
+
+import { scrollToProjects } from './sectionNavigation'
+import { useScrollLock } from '../hooks/useScrollLock'
+import type { Theme } from '../hooks/useTheme'
+import { useLanguage } from '../hooks/useLanguage'
+import { useUiState } from '../hooks/useUiState'
+import type { Project } from '../data/portfolio'
+
+type CommandGroup = 'navigation' | 'projects' | 'actions'
+
+interface PaletteCommand {
+  id: string
+  label: string
+  group: CommandGroup
+  icon: LucideIcon
+  hint?: string
+  keywords?: string
+  run: () => void
+}
+
+interface CommandPaletteProps {
+  theme: Theme
+  onClose: () => void
+  onToggleTheme: () => void
+  onOpenProject: (project: Project) => void
+}
+
+/** Comparaison insensible à la casse et aux accents. */
+const normalize = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+
+export function CommandPalette({
+  theme,
+  onClose,
+  onToggleTheme,
+  onOpenProject,
+}: CommandPaletteProps) {
+  const { content, toggleLocale } = useLanguage()
+  const { isBlueprint, toggleBlueprint } = useUiState()
+  const copy = content.commandPalette
+  const { profile } = content
+  const projects = content.projects.items
+  const navigation = content.nav.items
+
+  useScrollLock()
+
+  const [query, setQuery] = useState('')
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [hasCopied, setHasCopied] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    inputRef.current?.focus()
+  }, [])
+
+  // Échap ferme la palette, où que soit le focus.
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        onClose()
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [onClose])
+
+  // Retour visuel temporaire après la copie de l'email.
+  useEffect(() => {
+    if (!hasCopied) return
+
+    const timer = window.setTimeout(() => setHasCopied(false), 2000)
+    return () => window.clearTimeout(timer)
+  }, [hasCopied])
+
+  const handleCopyEmail = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email)
+      setHasCopied(true)
+    } catch {
+      // Presse-papiers indisponible : aucune confirmation trompeuse.
+    }
+  }, [profile.email])
+
+  const scrollToSection = useCallback(
+    (id: string) => {
+      if (id === 'projects') {
+        scrollToProjects()
+      } else {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+      onClose()
+    },
+    [onClose],
+  )
+
+  const commands = useMemo<PaletteCommand[]>(() => {
+    const sectionCommands = navigation.map<PaletteCommand>((item) => ({
+      id: `section-${item.id}`,
+      label: item.label,
+      group: 'navigation',
+      icon: ArrowRight,
+      keywords: item.id,
+      run: () => scrollToSection(item.id),
+    }))
+
+    const projectCommands = projects.map<PaletteCommand>((project) => ({
+      id: `project-${project.id}`,
+      label: project.title,
+      group: 'projects',
+      icon: FolderOpen,
+      hint: content.projects.categories[project.category],
+      keywords: project.stack.join(' '),
+      run: () => onOpenProject(project),
+    }))
+
+    const actionCommands: PaletteCommand[] = [
+      {
+        id: 'copy-email',
+        label: hasCopied ? content.contact.copied : copy.copyEmail,
+        group: 'actions',
+        icon: hasCopied ? Check : Copy,
+        hint: profile.email,
+        keywords: 'email mail contact copier',
+        run: handleCopyEmail,
+      },
+      {
+        id: 'toggle-theme',
+        label: theme === 'dark' ? copy.themeToLight : copy.themeToDark,
+        group: 'actions',
+        icon: theme === 'dark' ? Sun : Moon,
+        keywords: 'theme sombre clair dark light',
+        run: () => {
+          onToggleTheme()
+          onClose()
+        },
+      },
+      {
+        id: 'toggle-blueprint',
+        label: isBlueprint ? content.blueprint.exit : content.blueprint.enter,
+        group: 'actions',
+        icon: Grid2x2,
+        keywords: 'blueprint xray rayons x grille plan technique inspecter',
+        run: () => {
+          toggleBlueprint()
+          onClose()
+        },
+      },
+      {
+        id: 'open-github',
+        label: copy.openGithub,
+        group: 'actions',
+        icon: Github,
+        hint: 'github.com/traxqlf',
+        keywords: 'github code source profil',
+        run: () => {
+          window.open(profile.githubUrl, '_blank', 'noopener,noreferrer')
+          onClose()
+        },
+      },
+    ]
+
+    actionCommands.push({
+      id: 'toggle-language',
+      label: copy.switchLanguage,
+      group: 'actions',
+      icon: Languages,
+      keywords: 'langue language fr en english francais french',
+      run: () => {
+        toggleLocale()
+        onClose()
+      },
+    })
+
+    if (profile.hasCv) {
+      actionCommands.push({
+        id: 'download-cv',
+        label: copy.downloadCv,
+        group: 'actions',
+        icon: Download,
+        keywords: 'cv pdf curriculum telecharger',
+        run: () => {
+          const link = document.createElement('a')
+          link.href = profile.cvUrl
+          link.download = ''
+          link.click()
+          onClose()
+        },
+      })
+    }
+
+    return [...sectionCommands, ...projectCommands, ...actionCommands]
+  }, [
+    content.blueprint,
+    content.contact.copied,
+    content.projects.categories,
+    copy,
+    handleCopyEmail,
+    hasCopied,
+    isBlueprint,
+    navigation,
+    onClose,
+    onOpenProject,
+    onToggleTheme,
+    profile,
+    projects,
+    scrollToSection,
+    theme,
+    toggleBlueprint,
+    toggleLocale,
+  ])
+
+  const filtered = useMemo(() => {
+    const needle = normalize(query.trim())
+    if (!needle) return commands
+
+    return commands.filter((command) =>
+      normalize(`${command.label} ${command.hint ?? ''} ${command.keywords ?? ''}`).includes(needle),
+    )
+  }, [commands, query])
+
+  // Garde l'élément actif visible dans la liste.
+  useEffect(() => {
+    document.querySelector('[data-command-active="true"]')?.scrollIntoView({ block: 'nearest' })
+  }, [activeIndex])
+
+  const groups: { id: CommandGroup; label: string }[] = [
+    { id: 'navigation', label: copy.groupNavigation },
+    { id: 'projects', label: copy.groupProjects },
+    { id: 'actions', label: copy.groupActions },
+  ]
+
+  const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (filtered.length === 0) return
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      setActiveIndex((index) => (index + 1) % filtered.length)
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      setActiveIndex((index) => (index - 1 + filtered.length) % filtered.length)
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      filtered[activeIndex]?.run()
+    }
+  }
+
+  return (
+    <motion.div
+      className="fixed inset-0 z-[80] flex items-start justify-center p-4 pt-[12vh] sm:p-6 sm:pt-[14vh]"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.18 }}
+      onKeyDown={handleKeyDown}
+      role="dialog"
+      aria-modal="true"
+      aria-label={copy.title}
+    >
+      <div
+        aria-hidden="true"
+        onClick={onClose}
+        className="fixed inset-0 bg-ink/30 backdrop-blur-md"
+      />
+
+      <motion.div
+        className="glass-top-highlight w-full max-w-lg overflow-hidden rounded-2xl border border-line bg-canvas/90 shadow-2xl shadow-black/30 backdrop-blur-xl"
+        initial={{ opacity: 0, scale: 0.96, y: -10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.97, y: -6 }}
+        transition={{ type: 'spring', stiffness: 320, damping: 30 }}
+      >
+        <div className="flex items-center gap-3 border-b border-line px-4">
+          <Search className="size-4 shrink-0 text-subtle" aria-hidden="true" />
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value)
+              // La sélection repart du haut à chaque nouvelle recherche.
+              setActiveIndex(0)
+            }}
+            placeholder={copy.placeholder}
+            aria-label={copy.placeholder}
+            className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-subtle"
+          />
+          <kbd className="hidden shrink-0 rounded border border-line bg-surface px-1.5 py-0.5 text-[0.65rem] text-subtle sm:block">
+            {copy.closeHint}
+          </kbd>
+        </div>
+
+        <div role="listbox" aria-label={copy.title} className="max-h-[52vh] overflow-y-auto p-2">
+          {groups.map((group) => {
+            const items = filtered.filter((command) => command.group === group.id)
+            if (items.length === 0) return null
+
+            return (
+              <div key={group.id} className="mb-1 last:mb-0">
+                <p
+                  aria-hidden="true"
+                  className="px-2.5 py-1.5 text-[0.65rem] font-medium tracking-[0.14em] text-subtle uppercase"
+                >
+                  {group.label}
+                </p>
+
+                {items.map((command) => {
+                  const index = filtered.findIndex((item) => item.id === command.id)
+                  const isActive = index === activeIndex
+                  const Icon = command.icon
+
+                  return (
+                    <button
+                      key={command.id}
+                      type="button"
+                      role="option"
+                      aria-selected={isActive}
+                      data-command-active={isActive}
+                      onMouseEnter={() => setActiveIndex(index)}
+                      onClick={command.run}
+                      className={`relative flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition-colors duration-150 ${
+                        isActive ? 'text-ink' : 'text-muted'
+                      }`}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="commandActiveItem"
+                          aria-hidden="true"
+                          className="absolute inset-0 rounded-lg bg-elevated"
+                          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                        />
+                      )}
+                      <Icon
+                        className={`relative size-4 shrink-0 ${isActive ? 'text-ink' : 'text-subtle'}`}
+                        aria-hidden="true"
+                      />
+                      <span className="relative flex-1 truncate">{command.label}</span>
+                      {command.hint && (
+                        <span className="relative hidden max-w-[45%] truncate text-xs text-subtle sm:block">
+                          {command.hint}
+                        </span>
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+            )
+          })}
+
+          {filtered.length === 0 && (
+            <p className="px-3 py-6 text-center text-sm text-muted">{copy.empty}</p>
+          )}
+        </div>
+
+        <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2 text-[0.65rem] text-subtle">
+          <span>{copy.navigateHint}</span>
+          <span className="hidden items-center gap-1 sm:flex">
+            <kbd className="rounded border border-line bg-surface px-1.5 py-0.5">↵</kbd>
+            <span>{copy.executeHint}</span>
+          </span>
+        </div>
+      </motion.div>
+    </motion.div>
+  )
+}
