@@ -95,7 +95,8 @@ function DockIcon({ action, mouseX }: DockIconProps) {
 /**
  * Dock flottant façon macOS : chaque icône grossit à l'approche du curseur.
  * Il concentre la navigation et les bascules d'interface sur desktop ; sous
- * `md`, la navbar et son menu prennent le relais.
+ * `md`, la page se parcourt au défilement et le header ne revient que pendant
+ * la scène des projets.
  */
 export function FloatingDock({ theme, onToggleTheme, onOpenPalette }: FloatingDockProps) {
   const { content, toggleLocale } = useLanguage()

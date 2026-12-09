@@ -99,7 +99,7 @@ export default function App() {
           {content.skipToContent}
         </a>
 
-        <Navbar theme={theme} onToggleTheme={toggleTheme} onOpenProject={openProject} />
+        <Navbar onOpenProject={openProject} />
 
         <main id="main" className="flex-1">
           <Hero onOpenProject={openProject} />
@@ -112,8 +112,8 @@ export default function App() {
         <Footer />
       </div>
 
-      {/* Fil de lecture global, au-dessus de la navbar et sous les surfaces
-          modales. Désactivé quand l'utilisateur réduit les animations. */}
+      {/* Fil de lecture global, au-dessus du header contextuel et sous les
+          surfaces modales. Désactivé quand l'utilisateur réduit les animations. */}
       {!prefersReduced && (
         <motion.div
           aria-hidden="true"

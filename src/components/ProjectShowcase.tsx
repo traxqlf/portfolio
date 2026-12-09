@@ -420,7 +420,7 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
     clamp: true,
   })
 
-  // L'îlot de la navbar n'apparaît qu'à partir de `md` : en dessous, la scène
+  // Le header contextuel n'existe qu'à partir de `md` : en dessous, la scène
   // tourne quand même mais ne doit pas alimenter un îlot invisible.
   useEffect(() => {
     const media = window.matchMedia('(min-width: 768px)')

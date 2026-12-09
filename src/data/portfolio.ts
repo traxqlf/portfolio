@@ -49,18 +49,6 @@ export interface NavItem {
 
 export interface NavContent {
   items: NavItem[]
-  /** Libellé accessible de la navigation principale. */
-  primaryLabel: string
-  openMenu: string
-  closeMenu: string
-  themeToLight: string
-  themeToDark: string
-  cv: string
-  /** Libellé accessible du sélecteur de langue. */
-  languageLabel: string
-  /** Notification éphémère de l'îlot après un changement de langue, rédigée
-   * dans la langue cible (c'est elle qui s'affiche). */
-  languageNotice: string
 }
 
 /* -------------------------------------------------------------------------- */
@@ -644,14 +632,6 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
         { id: 'stack', label: 'Stack' },
         { id: 'contact', label: 'Contact' },
       ],
-      primaryLabel: 'Navigation principale',
-      openMenu: 'Ouvrir le menu',
-      closeMenu: 'Fermer le menu',
-      themeToLight: 'Activer le thème clair',
-      themeToDark: 'Activer le thème sombre',
-      cv: 'Mon CV',
-      languageLabel: 'Choisir la langue',
-      languageNotice: 'Langue : Français',
     },
     hero: {
       projectsCta: 'Voir mes projets',
@@ -1020,14 +1000,6 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
         { id: 'stack', label: 'Skills' },
         { id: 'contact', label: 'Contact' },
       ],
-      primaryLabel: 'Main navigation',
-      openMenu: 'Open menu',
-      closeMenu: 'Close menu',
-      themeToLight: 'Switch to light theme',
-      themeToDark: 'Switch to dark theme',
-      cv: 'My resume',
-      languageLabel: 'Choose language',
-      languageNotice: 'Language: English',
     },
     hero: {
       projectsCta: 'View projects',
