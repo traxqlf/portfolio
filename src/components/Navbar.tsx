@@ -98,7 +98,7 @@ export function Navbar({ onOpenProject }: NavbarProps) {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
               transition={islandSpring}
-              className="flex items-center gap-2 rounded-full border border-line bg-elevated px-2.5 py-1 font-mono text-xs whitespace-nowrap text-muted transition-colors hover:text-ink"
+              className="tap-target flex items-center gap-2 rounded-full border border-control-line bg-elevated px-2.5 py-1 font-mono text-xs whitespace-nowrap text-muted transition-colors hover:text-ink"
             >
               <ProgressRing progress={activeShowcaseProject.progress} />
               <span className="tabular-nums">

@@ -78,7 +78,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           type="button"
           onClick={onClose}
           aria-label={copy.closeDetail}
-          className="absolute top-4 right-4 z-10 grid size-9 place-items-center rounded-full border border-line bg-canvas/80 text-muted backdrop-blur transition-colors hover:bg-elevated hover:text-ink"
+          className="tap-target absolute top-4 right-4 z-10 grid size-9 place-items-center rounded-full border border-control-line bg-canvas text-muted backdrop-blur transition-colors hover:bg-elevated hover:text-ink"
         >
           <X className="size-4" aria-hidden="true" />
         </button>
@@ -167,7 +167,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 href={project.demoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-primary px-4 py-2 text-xs"
+                className="btn btn-primary tap-target px-4 py-2 text-xs"
               >
                 <ExternalLink className="size-3.5" aria-hidden="true" />
                 {copy.demo}
@@ -177,7 +177,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
               href={project.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-secondary px-4 py-2 text-xs"
+              className="btn btn-secondary tap-target px-4 py-2 text-xs"
             >
               <Github className="size-3.5" aria-hidden="true" />
               {copy.code}

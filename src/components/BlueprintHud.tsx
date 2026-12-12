@@ -116,10 +116,10 @@ export function BlueprintHud({ isSuppressed = false }: BlueprintHudProps) {
             <button
               type="button"
               onClick={toggleBlueprint}
-              className="ml-0.5 inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-2.5 py-1 font-medium text-white transition-colors duration-200 hover:bg-blue-500"
+              className="tap-target ml-0.5 inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-2.5 py-1 font-medium text-white transition-colors duration-200 hover:bg-blue-700"
             >
               {copy.exitShort}
-              <kbd className="rounded border border-white/25 px-1 leading-4 font-normal">⌘I</kbd>
+              <kbd className="hidden rounded border border-white/25 px-1 leading-4 font-normal sm:inline">⌘I</kbd>
             </button>
           </div>
         </motion.div>

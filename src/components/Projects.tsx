@@ -101,7 +101,7 @@ export function Projects({ onOpenProject }: ProjectsProps) {
       data-blueprint-label={content.blueprint.sections.projects}
       className="scroll-mt-0"
     >
-      <div className="mx-auto w-full max-w-7xl px-6">
+      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
         <div className="hairline-divider" />
       </div>
 
@@ -180,7 +180,7 @@ export function Projects({ onOpenProject }: ProjectsProps) {
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(event) => event.stopPropagation()}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-xs font-medium text-canvas transition-opacity hover:opacity-90"
+                          className="tap-target inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-xs font-medium text-canvas transition-opacity hover:opacity-90"
                         >
                           <ExternalLink className="size-3.5" aria-hidden="true" />
                           {copy.demo}
@@ -191,7 +191,7 @@ export function Projects({ onOpenProject }: ProjectsProps) {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(event) => event.stopPropagation()}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-elevated hover:text-ink"
+                        className="tap-target inline-flex items-center gap-1.5 rounded-full border border-control-line px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-elevated hover:text-ink"
                       >
                         <Github className="size-3.5" aria-hidden="true" />
                         {copy.code}

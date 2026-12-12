@@ -73,10 +73,10 @@ function DockIcon({ action, mouseX }: DockIconProps) {
       onClick={action.onSelect}
       aria-label={action.label}
       style={prefersReduced ? undefined : { width: size, height: size }}
-      className={`group relative grid size-10 shrink-0 place-items-center rounded-xl border transition-colors duration-200 ${
+      className={`tap-target group relative grid size-10 shrink-0 place-items-center rounded-xl border transition-colors duration-200 ${
         action.isActive
           ? 'border-blue-500/40 bg-blue-500/15 text-blue-600 dark:text-blue-400'
-          : 'border-transparent text-muted hover:border-line hover:bg-elevated hover:text-ink'
+          : 'border-transparent text-muted hover:border-control-line hover:bg-elevated hover:text-ink'
       }`}
     >
       <Icon className="size-[1.15rem]" strokeWidth={1.75} aria-hidden="true" />

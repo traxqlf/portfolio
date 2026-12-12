@@ -28,8 +28,12 @@ interface MenuAction {
 }
 
 const MENU_WIDTH = 248
-/** Hauteur du panneau : son contenu est fixe, elle est donc connue d'avance. */
-const MENU_HEIGHT = 272
+/**
+ * Hauteur maximale du panneau : les cinq entrées valent 44 px en pointeur
+ * grossier (cible tactile), plus l'en-tête et les marges internes. Le panneau
+ * est aussi borné en CSS et défile si la fenêtre est plus courte.
+ */
+const MENU_HEIGHT = 320
 /** Marge de sécurité conservée avec les bords de la fenêtre. */
 const EDGE_MARGIN = 12
 /** Durée d'affichage de la confirmation de copie. */
@@ -269,7 +273,7 @@ export function ContextMenu({ onOpenPalette, isDialogOpen }: ContextMenuProps) {
         role="menu"
         aria-label={copy.header}
         onMouseLeave={() => setActiveIndex(-1)}
-        className="overflow-hidden rounded-xl border border-slate-900/15 bg-white p-1.5 shadow-2xl dark:border-sky-400/25 dark:bg-[#0A1224]"
+        className="max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-xl border border-slate-900/15 bg-white p-1.5 shadow-2xl dark:border-sky-400/25 dark:bg-[#0A1224]"
       >
         <p className="px-2.5 pt-1 pb-2 font-mono text-[11px] tracking-wider text-subtle uppercase">
           {copy.header}
@@ -293,7 +297,7 @@ export function ContextMenu({ onOpenPalette, isDialogOpen }: ContextMenuProps) {
                 role="menuitem"
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={action.run}
-                className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] transition-colors duration-150 ${
+                className={`tap-target flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] transition-colors duration-150 ${
                   isActive ? 'bg-blue-600 text-white' : 'text-muted'
                 }`}
               >
@@ -306,7 +310,7 @@ export function ContextMenu({ onOpenPalette, isDialogOpen }: ContextMenuProps) {
                 {action.shortcut && (
                   <span
                     className={`shrink-0 font-mono text-xs ${
-                      isActive ? 'text-white/80' : 'text-subtle'
+                      isActive ? 'text-white/90' : 'text-subtle'
                     }`}
                   >
                     {action.shortcut}

@@ -45,7 +45,7 @@ export function Timeline() {
       data-blueprint-label={content.blueprint.sections.timeline}
       className="scroll-mt-20 bg-surface/40"
     >
-      <div className="mx-auto w-full max-w-7xl px-6">
+      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
         <div className="hairline-divider" />
       </div>
 
@@ -105,7 +105,7 @@ export function Timeline() {
           <div className="relative">
             <span
               aria-hidden="true"
-              className="absolute inset-x-0 top-6 h-px bg-gradient-to-r from-slate-300 via-emerald-400 to-slate-300/70 dark:from-slate-700 dark:via-emerald-500/70 dark:to-slate-700"
+              className="absolute inset-x-0 top-5 h-px bg-gradient-to-r from-slate-300 via-emerald-400 to-slate-300/70 sm:top-6 dark:from-slate-700 dark:via-emerald-500/70 dark:to-slate-700"
             />
             <div className="relative grid grid-cols-5 gap-1.5 pr-1 sm:pr-6 lg:pr-8">
               {copy.history.milestones.map((item) => (
@@ -161,7 +161,7 @@ export function Timeline() {
                     type="button"
                     onClick={() => setActiveId(item.id)}
                     aria-pressed={isActive}
-                    className={`group relative flex h-full min-h-[18rem] flex-col rounded-3xl border p-5 text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/70 sm:min-h-[20rem] sm:p-6 ${
+                    className={`group relative flex h-full min-h-[18rem] flex-col rounded-3xl border p-5 text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:min-h-[20rem] sm:p-6 ${
                       isActive
                         ? 'glass-top-highlight -translate-y-1 border-blue-500/60 bg-surface shadow-[0_24px_50px_-30px_rgba(37,99,235,0.75)]'
                         : 'border-slate-900/15 bg-white/70 hover:-translate-y-0.5 hover:border-blue-400/40 dark:border-line dark:bg-surface/60'

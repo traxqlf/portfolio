@@ -303,7 +303,7 @@ export function CommandPalette({
             }}
             placeholder={copy.placeholder}
             aria-label={copy.placeholder}
-            className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-subtle"
+            className="tap-target h-10 w-full rounded-md border border-control-line bg-transparent px-2 text-base outline-none placeholder:text-subtle [@media(pointer:fine)]:text-sm"
           />
           <kbd className="hidden shrink-0 rounded border border-line bg-surface px-1.5 py-0.5 text-[0.65rem] text-subtle sm:block">
             {copy.closeHint}
@@ -338,7 +338,7 @@ export function CommandPalette({
                       data-command-active={isActive}
                       onMouseEnter={() => setActiveIndex(index)}
                       onClick={command.run}
-                      className={`relative flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition-colors duration-150 ${
+                      className={`tap-target relative flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition-colors duration-150 ${
                         isActive ? 'text-ink' : 'text-muted'
                       }`}
                     >

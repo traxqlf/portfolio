@@ -260,7 +260,7 @@ function ShowcaseLayer({
       inert={!isActive}
       className={`absolute inset-0 ${isActive ? 'pointer-events-auto' : 'pointer-events-none'}`}
     >
-      <div className="mx-auto flex h-full w-full max-w-7xl flex-col gap-4 px-5 pt-2 pb-3 sm:gap-5 sm:px-8 sm:pt-4 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-10 lg:pt-0 lg:pb-0">
+      <div className="showcase-layer mx-auto flex h-full w-full max-w-7xl flex-col gap-4 px-5 pt-2 pb-3 sm:gap-5 sm:px-8 sm:pt-4 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-10 lg:pt-0 lg:pb-0">
         {/* Narration & specs */}
         <motion.div
           style={{ y: textY }}
@@ -302,7 +302,7 @@ function ShowcaseLayer({
             <button
               type="button"
               onClick={() => onOpenProject(project)}
-              className="btn btn-primary px-3 py-1.5 text-[0.7rem] sm:text-xs lg:px-4 lg:py-2.5"
+              className="btn btn-primary tap-target px-3 py-1.5 text-[0.7rem] sm:text-xs lg:px-4 lg:py-2.5"
             >
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
               {copy.architectureCta}
@@ -313,7 +313,7 @@ function ShowcaseLayer({
                 href={project.demoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-secondary px-3 py-1.5 text-[0.7rem] sm:text-xs lg:px-4 lg:py-2.5"
+                className="btn btn-secondary tap-target px-3 py-1.5 text-[0.7rem] sm:text-xs lg:px-4 lg:py-2.5"
               >
                 <ExternalLink className="size-3.5" aria-hidden="true" />
                 {copy.demo}
@@ -324,7 +324,7 @@ function ShowcaseLayer({
               href={project.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-ghost px-2.5 py-1.5 text-[0.7rem] sm:text-xs lg:px-3.5 lg:py-2.5"
+              className="btn btn-ghost tap-target px-2.5 py-1.5 text-[0.7rem] sm:text-xs lg:px-3.5 lg:py-2.5"
             >
               <Github className="size-3.5" aria-hidden="true" />
               {copy.code}
@@ -523,7 +523,7 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
           Hauteur en `svh` : stable quand la barre du navigateur se replie. */}
       <div
         ref={stageRef}
-        className="sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden pt-4 pb-20 md:pt-16 md:pb-28"
+        className="showcase-stage sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden pt-4 pb-20 md:pt-16 md:pb-28"
       >
         {/* Décor : trame discrète et halo diffus */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
@@ -578,8 +578,10 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
                     type="button"
                     onClick={() => scrollToProject(index)}
                     aria-current={isActive ? 'true' : undefined}
-                    className={`relative flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[0.68rem] font-medium whitespace-nowrap transition-colors duration-200 sm:gap-2 sm:px-3.5 sm:py-2 sm:text-xs ${
-                      isActive ? 'text-canvas' : 'text-muted hover:bg-elevated hover:text-ink'
+                    className={`tap-target relative flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[0.68rem] font-medium whitespace-nowrap transition-colors duration-200 sm:gap-2 sm:px-3.5 sm:py-2 sm:text-xs ${
+                      isActive
+                        ? 'text-canvas dark:text-white'
+                        : 'text-muted hover:bg-elevated hover:text-ink'
                     }`}
                   >
                     {isActive && (
@@ -590,7 +592,7 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
                         transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                       />
                     )}
-                    <span className="relative font-mono text-[0.65rem] tabular-nums opacity-70">
+                    <span className="relative font-mono text-[0.65rem] tabular-nums">
                       {String(index + 1).padStart(2, '0')}
                     </span>
                     {/* Pastille active sur dégradé bleu : le titre reste monochrome. */}

@@ -20,7 +20,14 @@ type EntryKind = 'command' | 'output' | 'success' | 'error'
 interface TerminalEntry {
   id: number
   kind: EntryKind
-  text: string
+  /** Sortie libre : commande tapée, réponse du shell. */
+  text?: string
+  /**
+   * Ligne de la bannière d'accueil, repérée par son index plutôt que par son
+   * texte : elle se retraduit quand le visiteur change de langue, même si
+   * l'historique des commandes, lui, reste dans sa langue d'origine.
+   */
+  bannerIndex?: number
 }
 
 const ENTRY_TONES: Record<EntryKind, string> = {
@@ -50,10 +57,9 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
   const prefersReduced = useReducedMotion()
 
   const [entries, setEntries] = useState<TerminalEntry[]>(() =>
-    copy.banner.map((text, index) => ({ id: index, kind: 'output', text })),
+    copy.banner.map((_, index) => ({ id: index, kind: 'output', bannerIndex: index })),
   )
   const [input, setInput] = useState('')
-  const [isFocused, setIsFocused] = useState(false)
 
   const nextId = useRef(copy.banner.length)
   const history = useRef<string[]>([])
@@ -211,7 +217,7 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
         </p>
         <span
           aria-hidden="true"
-          className="shrink-0 font-mono text-[0.55rem] tracking-[0.14em] text-subtle/70 uppercase"
+          className="shrink-0 font-mono text-[0.55rem] tracking-[0.14em] text-subtle uppercase"
         >
           zsh
         </span>
@@ -232,9 +238,11 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
           >
             {entry.kind === 'command' ? (
               <>
-                <span className="text-emerald-600 dark:text-emerald-400">{copy.prompt}</span>{' '}
+                <span className="text-emerald-700 dark:text-emerald-400">{copy.prompt}</span>{' '}
                 {entry.text}
               </>
+            ) : entry.bannerIndex !== undefined ? (
+              (copy.banner[entry.bannerIndex] ?? '\u00A0')
             ) : (
               entry.text || '\u00A0'
             )}
@@ -244,7 +252,7 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
 
       {/* Raccourcis cliquables : passent à la ligne plutôt que de déborder. */}
       <div className="no-scrollbar flex flex-wrap items-center gap-1.5 border-t border-line/60 px-3 pt-2.5 pb-2">
-        <span className="mr-0.5 font-mono text-[0.55rem] tracking-[0.12em] text-subtle/70 uppercase">
+        <span className="mr-0.5 font-mono text-[0.55rem] tracking-[0.12em] text-subtle uppercase">
           {copy.quickLabel}
         </span>
         {quickCommands.map((command) => (
@@ -255,7 +263,7 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
               event.stopPropagation()
               runCommand(command)
             }}
-            className="rounded-full border border-line px-2 py-0.5 font-mono text-[0.6rem] text-muted transition-colors duration-200 hover:border-blue-500/40 hover:text-ink"
+            className="tap-target rounded-full border border-control-line px-2 py-0.5 font-mono text-[0.6rem] text-muted transition-colors duration-200 hover:border-blue-500/40 hover:text-ink"
           >
             {command}
           </button>
@@ -267,7 +275,7 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
         onSubmit={handleSubmit}
         className="flex items-center gap-2 border-t border-line/60 bg-elevated/30 px-3 py-2.5 font-mono text-[0.7rem] sm:text-xs"
       >
-        <span className="shrink-0 text-emerald-600 dark:text-emerald-400">{copy.prompt}</span>
+        <span className="shrink-0 text-emerald-700 dark:text-emerald-400">{copy.prompt}</span>
         <div className="relative min-w-0 flex-1">
           <input
             ref={inputRef}
@@ -276,22 +284,13 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
             value={input}
             onChange={(event) => setInput(event.target.value)}
             onKeyDown={handleKeyDown}
-            onFocus={() => setIsFocused(true)}
-            onBlur={() => setIsFocused(false)}
             aria-label={copy.inputLabel}
             placeholder={copy.placeholder}
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
-            className="w-full bg-transparent font-mono text-[0.7rem] text-ink caret-transparent outline-none placeholder:text-subtle/60 sm:text-xs"
+            className="tap-target w-full rounded-md border border-control-line bg-transparent px-2 font-mono text-base text-ink caret-blue-500 outline-none placeholder:text-subtle [@media(pointer:fine)]:text-xs"
           />
-          {isFocused && (
-            <span
-              aria-hidden="true"
-              className="terminal-caret pointer-events-none absolute top-1/2 h-4 w-[0.55em] -translate-y-1/2 bg-blue-500/80"
-              style={{ left: `${Math.min(input.length, 68)}ch` }}
-            />
-          )}
         </div>
       </form>
     </div>

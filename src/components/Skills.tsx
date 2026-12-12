@@ -99,7 +99,7 @@ function DeliveryPipelineVisual() {
       <div className="mt-2 grid grid-cols-3 font-mono text-[0.5rem] tracking-[0.08em] text-subtle uppercase">
         <span>Commit</span>
         <span className="text-center">Build</span>
-        <span className="text-right text-emerald-600 dark:text-emerald-400">Live</span>
+        <span className="text-right text-emerald-700 dark:text-emerald-400">Live</span>
       </div>
     </div>
   )
@@ -263,7 +263,7 @@ function PoleCard({ pole, projectsLabel, projects, onOpenProject }: PoleCardProp
                 onClick={() => onOpenProject(project)}
                 aria-haspopup="dialog"
                 aria-label={`${projectsLabel} : ${project.title}`}
-                className="group/project inline-flex items-center gap-1 rounded-full border border-line bg-canvas/60 py-1 pr-2.5 pl-2 font-mono text-[0.66rem] text-muted transition-colors duration-200 hover:border-blue-500/40 hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-blue-400"
+                className="tap-target group/project inline-flex items-center gap-1 rounded-full border border-control-line bg-canvas/60 py-1 pr-2.5 pl-2 font-mono text-[0.66rem] text-muted transition-colors duration-200 hover:border-blue-500/40 hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-blue-400"
               >
                 <ArrowRight
                   className="size-3 shrink-0 transition-transform duration-200 group-hover/project:translate-x-0.5"

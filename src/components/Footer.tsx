@@ -11,7 +11,7 @@ export function Footer() {
   return (
     /* Marge de sécurité basse : le Dock flottant ne doit jamais masquer les mentions. */
     <footer data-blueprint-label={content.blueprint.sections.footer} className="pb-24 md:pb-28">
-      <div className="mx-auto w-full max-w-7xl px-6">
+      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
         <div className="hairline-divider" />
       </div>
 
@@ -27,7 +27,7 @@ export function Footer() {
 
         <a
           href="#top"
-          className="inline-flex w-fit items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs text-muted transition-colors hover:bg-elevated hover:text-ink"
+          className="tap-target inline-flex w-fit items-center gap-1.5 rounded-full border border-control-line px-3 py-1.5 text-xs text-muted transition-colors hover:bg-elevated hover:text-ink"
         >
           {content.footer.backToTop}
           <ArrowUp className="size-3.5" aria-hidden="true" />
