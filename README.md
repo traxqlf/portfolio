@@ -1,32 +1,51 @@
-# React + TypeScript + Vite
+# 👋 Thibault Reverger — Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Développeur web et logiciel à Montpellier. Je suis en **BTS SIO SLAM** à Ynov Campus Montpellier, en alternance chez **Moto Axxe**, et je prépare une école d’ingénieurs.
 
-Currently, two official plugins are available:
+Ce dépôt contient mon portfolio : un site bilingue FR/EN pour présenter mon parcours, mes projets et me contacter.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**En ligne :** [portfolio-thibault16.vercel.app](https://portfolio-thibault16.vercel.app)
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 🎯 Mon parcours
 
-## Expanding the Oxlint configuration
+- **2025 — BTS SIO SLAM, Ynov Campus Montpellier.** Formation en alternance chez **Moto Axxe**, où je consolide mes bases en développement d’applications.
+- **2026 — Des apps en production.** Je mets en ligne quatre projets : **Le Plein.** (PWA React/TypeScript), **PulsePS4** (launcher Tauri/Rust), **cactMD** et **trxqlf AutoClicker** (apps macOS en SwiftUI).
+- **2027+ — Cap École d’Ingénieurs.** Objectif : un diplôme d’ingénieur **CTI** en alternance, spécialisé en logiciel et en IA.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+Ce fil conducteur explique le site : je passe du web au natif, et j’aime comprendre ce qui se passe sous l’interface. Je code surtout en **React/TypeScript**, en **Swift/SwiftUI** pour macOS et en **Rust/Tauri** pour le desktop. J’utilise aussi des agents de code IA pour prototyper vite, mais je garde la main sur l’architecture, le typage strict et les finitions.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+---
+
+## ✨ Le site en bref
+
+- Terminal interactif avec commandes (`help`, `whoami`, `open pulseps4`…).
+- Palette de commandes (`⌘K`), mode Blueprint (`⌘I`), thème clair/sombre et version FR/EN.
+- Parcours, quatre projets détaillés et un formulaire de contact avec modèles de message.
+
+## 🚀 Lancer le projet
+
+```bash
+npm install
+npm run dev       # serveur local
+npm run build     # vérifie les types puis construit dist/
+npm run lint      # oxlint
+npm run preview   # sert dist/
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## 🧱 Structure
+
+```
+src/
+  components/   sections, terminal, palette, dialogues
+  data/         textes FR/EN, projets, parcours
+  hooks/        thème, langue, état de l’interface
+  index.css     tokens de design (Tailwind v4)
+```
+
+## 📬 Me contacter
+
+- Email : thibault.reverger28@gmail.com
+- GitHub : [@traxqlf](https://github.com/traxqlf)
+- Ouvert aux échanges autour d’une alternance en ingénierie logicielle.
