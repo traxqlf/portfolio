@@ -4,7 +4,7 @@ Développeur web et logiciel à Montpellier. Je suis en **BTS SIO SLAM** à Ynov
 
 Ce dépôt contient mon portfolio : un site bilingue FR/EN pour présenter mon parcours, mes projets et me contacter.
 
-**En ligne :** [portfolio-thibault16.vercel.app](https://portfolio-thibault16.vercel.app)
+**En ligne :** [https://thibaultreverger.vercel.app/](https://thibaultreverger.vercel.app/)
 
 ---
 
