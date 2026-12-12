@@ -19,17 +19,19 @@ function readSystemTheme(): Theme {
 }
 
 /**
- * Pose la classe `dark`, la couleur de schéma et la couleur de la barre du
- * navigateur sur <html>. La teinte suit le fond réel de chaque thème.
+ * Pose la classe `dark` et la couleur de schéma sur <html>, puis aligne la
+ * barre du navigateur sur le fond réel du thème. Le script inline d'index.html
+ * a déjà posé cette teinte ; on la rafraîchit ici quand le visiteur bascule.
  */
 function applyTheme(theme: Theme): void {
   const root = document.documentElement
   root.classList.toggle('dark', theme === 'dark')
   root.style.colorScheme = theme
+
   const canvas = window.getComputedStyle(root).getPropertyValue('--canvas').trim()
-  document
-    .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', canvas || (theme === 'dark' ? '#050914' : '#f3f6fb'))
+  if (canvas) {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas)
+  }
 }
 
 export interface UseThemeResult {

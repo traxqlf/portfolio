@@ -81,7 +81,7 @@
 
   html {
     -webkit-text-size-adjust: 100%;
-    /* Barre de défilement discrète, teintée comme les filets de contrôle. */
+    /* Barre fine, teintée avec `--subtle` : syntaxe standard puis WebKit. */
     scrollbar-width: thin;
     scrollbar-color: color-mix(in oklab, var(--subtle) 75%, transparent) transparent;
   }

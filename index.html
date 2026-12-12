@@ -9,7 +9,9 @@
       content="Portfolio de Thibault Reverger, développeur web et logiciel à Montpellier : React, TypeScript, applications natives macOS en SwiftUI et logiciels Rust / Tauri."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#040916" />
+    <!-- Teinte de `--canvas` en clair (src/index.css) ; le script plus bas la
+         remplace si le thème sombre s'applique. -->
+    <meta name="theme-color" content="#f3f6fb" />
 
     <!-- Aperçus de partage : le site est bilingue, la version française est
          servie par défaut et l'alternate signale la version anglaise. -->
@@ -49,18 +51,19 @@
     <!-- Applique le thème avant le premier rendu pour éviter tout flash. -->
     <script>
       ;(function () {
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+        var stored = null
         try {
-          var stored = localStorage.getItem('portfolio.theme')
-          var dark =
-            stored === 'dark' ||
-            (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-          document.documentElement.classList.toggle('dark', dark)
-          document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
-          var themeColor = document.querySelector('meta[name="theme-color"]')
-          if (themeColor) themeColor.setAttribute('content', dark ? '#050914' : '#f3f6fb')
+          stored = localStorage.getItem('portfolio.theme')
         } catch {
-          /* localStorage indisponible : on garde le thème système. */
+          /* localStorage indisponible : la préférence système décide. */
         }
+        var dark = stored === 'dark' || (stored !== 'light' && prefersDark)
+        document.documentElement.classList.toggle('dark', dark)
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+        /* Mêmes teintes que `--canvas` : le CSS n'est pas encore chargé ici. */
+        var themeColor = document.querySelector('meta[name="theme-color"]')
+        if (themeColor) themeColor.setAttribute('content', dark ? '#050914' : '#f3f6fb')
       })()
     </script>
   </head>

@@ -182,7 +182,9 @@ export function Timeline() {
                       />
                     </div>
 
-                    <p className="mt-2 font-mono text-[10px] leading-relaxed tracking-[0.1em] text-subtle uppercase md:min-h-[2.05rem] xl:min-h-0">
+                    {/* Deux lignes réservées : les années restent alignées
+                        d'une carte à l'autre, quelle que soit la langue. */}
+                    <p className="mt-2 font-mono text-[10px] leading-relaxed tracking-[0.1em] text-subtle uppercase md:min-h-[2lh] xl:min-h-0">
                       {item.subtitle}
                     </p>
 
@@ -197,7 +199,7 @@ export function Timeline() {
                         {yearValue}
                       </span>
                       {hasPlus ? (
-                        <span className="ml-0.5 align-super font-mono text-2xl font-semibold text-blue-400 xl:text-3xl">
+                        <span className="ml-0.5 align-super font-mono text-2xl leading-none font-semibold text-blue-400 xl:text-3xl">
                           +
                         </span>
                       ) : null}

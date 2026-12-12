@@ -42,7 +42,7 @@ const encodeMailtoText = (value: string) =>
 
 /** Pilule compacte des raccourcis webmail, alignée sur le bouton de copie. */
 const webmailButtonClass =
-  'tap-target inline-flex items-center justify-center gap-1.5 rounded-full border border-control-line bg-surface px-2 py-2 font-mono text-[11px] tracking-[0.02em] text-muted transition-colors duration-200 hover:bg-elevated hover:text-ink sm:px-2.5'
+  'inline-flex items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-2 py-2 font-mono text-[0.65rem] tracking-[0.02em] text-muted transition-colors duration-200 hover:bg-elevated hover:text-ink sm:px-2.5'
 
 /**
  * Construit les trois liens d'envoi à partir du même destinataire, du même objet
@@ -99,26 +99,18 @@ export function Contact() {
   }, [])
 
   const activeTemplate = copy.templates.find((template) => template.id === templateId) ?? null
-  /*
-   * Le modèle actif est relu dans le contenu courant : un changement de langue
-   * retraduit donc objet et message sans effet de synchronisation. Dès que le
-   * visiteur retouche le brouillon, `templateId` repasse à `null` et ses
-   * propres valeurs reprennent la main.
-   */
-  const subjectValue = activeTemplate?.subject ?? subject
-  const bodyValue = activeTemplate?.body ?? body
-  const windowTitle = subjectValue.trim() || copy.windowFallbackTitle
-  const characterCount = new Intl.NumberFormat(locale).format(bodyValue.length)
-  const draftText = subjectValue.trim()
-    ? `${copy.subjectLabel} ${subjectValue.trim()}\n\n${bodyValue.trim()}`
-    : bodyValue.trim()
+  const windowTitle = subject.trim() || copy.windowFallbackTitle
+  const characterCount = new Intl.NumberFormat(locale).format(body.length)
+  const draftText = subject.trim()
+    ? `${copy.subjectLabel} ${subject.trim()}\n\n${body.trim()}`
+    : body.trim()
 
   // Signature ajoutée au brouillon quand le visiteur renseigne son adresse.
   const signature = from.trim() ? `\n\n${copy.fromLabel} ${from.trim()}` : ''
   const composeLinks = buildComposeLinks(
     profile.email,
-    subjectValue.trim(),
-    `${bodyValue.trimEnd()}${signature}`,
+    subject.trim(),
+    `${body.trimEnd()}${signature}`,
   )
 
   const copyAddress = async () => {
@@ -178,7 +170,7 @@ export function Contact() {
       data-blueprint-label={content.blueprint.sections.contact}
       className="scroll-mt-20"
     >
-      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
+      <div className="mx-auto w-full max-w-7xl px-6">
         <div className="hairline-divider" />
       </div>
 
@@ -214,7 +206,7 @@ export function Contact() {
                   </span>
                   {time}
                 </span>
-                <span className="font-mono text-[10px] tracking-[0.16em] text-subtle uppercase">
+                <span className="font-mono text-[0.6rem] tracking-[0.16em] text-subtle uppercase">
                   {copy.liveTimeLabel}
                 </span>
               </div>
@@ -225,7 +217,7 @@ export function Contact() {
                 href={profile.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="tap-target group mt-6 inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
+                className="group mt-6 inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
               >
                 <Github className="size-4 shrink-0" aria-hidden="true" />
                 {copy.github}
@@ -258,7 +250,7 @@ export function Contact() {
                   onClick={handleOpenInMail}
                   aria-label={`${copy.sendButton} — ${windowTitle}`}
                   title={copy.sendButton}
-                  className="tap-target justify-self-end inline-flex size-8 items-center justify-center rounded-full text-blue-600 transition-colors duration-200 hover:bg-blue-500/10 dark:text-sky-400 dark:hover:bg-sky-400/10"
+                  className="justify-self-end inline-flex size-8 items-center justify-center rounded-full text-blue-600 transition-colors duration-200 hover:bg-blue-500/10 dark:text-sky-400 dark:hover:bg-sky-400/10"
                 >
                   <Send className="size-4 -translate-x-px" aria-hidden="true" />
                 </a>
@@ -267,17 +259,17 @@ export function Contact() {
               {/* En-têtes : destinataire, expéditeur, objet */}
               <div className="px-3 pt-1 sm:px-4">
                 <div className="flex min-w-0 items-center gap-3 rounded-lg px-1 py-2.5">
-                  <span className="w-14 shrink-0 font-mono text-[10px] tracking-[0.04em] text-subtle whitespace-nowrap">
+                  <span className="w-12 shrink-0 font-mono text-[0.62rem] tracking-[0.04em] text-subtle whitespace-nowrap">
                     {copy.toLabel}
                   </span>
                   <button
                     type="button"
                     onClick={copyAddress}
                     aria-label={`${copy.toLabel} ${profile.name} <${profile.email}>`}
-                    className={`tap-target inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors duration-200 ${
+                    className={`inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors duration-200 ${
                       toCopied
-                        ? 'border-emerald-600 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400 dark:text-emerald-400'
-                        : 'border-blue-600 bg-blue-500/[0.08] text-blue-700 hover:bg-blue-500/15 dark:border-sky-400 dark:bg-sky-400/10 dark:text-sky-300 dark:hover:bg-sky-400/15'
+                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                        : 'border-blue-500/25 bg-blue-500/[0.08] text-blue-700 hover:bg-blue-500/15 dark:border-sky-400/30 dark:bg-sky-400/10 dark:text-sky-300 dark:hover:bg-sky-400/15'
                     }`}
                   >
                     <span className="truncate">
@@ -297,10 +289,10 @@ export function Contact() {
 
                 <div className="hairline-divider" />
 
-                <div className="flex items-center gap-3 rounded-lg px-1 py-2.5 transition-colors duration-200 focus-within:bg-blue-500/[0.04] focus-within:ring-2 focus-within:ring-blue-500">
+                <div className="flex items-center gap-3 rounded-lg px-1 py-2.5 transition-colors duration-200 focus-within:bg-blue-500/[0.04]">
                   <label
                     htmlFor="contact-from"
-                    className="w-14 shrink-0 font-mono text-[10px] tracking-[0.04em] text-subtle whitespace-nowrap"
+                    className="w-12 shrink-0 font-mono text-[0.62rem] tracking-[0.04em] text-subtle whitespace-nowrap"
                   >
                     {copy.fromLabel}
                   </label>
@@ -311,26 +303,26 @@ export function Contact() {
                     onChange={(event) => setFrom(event.target.value)}
                     placeholder={copy.fromPlaceholder}
                     autoComplete="email"
-                    className="tap-target w-full rounded-md border border-control-line bg-transparent px-2 py-1 text-base text-ink placeholder:text-subtle focus-visible:outline-none [@media(pointer:fine)]:text-sm"
+                    className="w-full bg-transparent text-sm text-ink placeholder:text-subtle/70 focus-visible:outline-none"
                   />
                 </div>
 
                 <div className="hairline-divider" />
 
-                <div className="flex items-center gap-3 rounded-lg px-1 pt-2.5 transition-colors duration-200 focus-within:bg-blue-500/[0.04] focus-within:ring-2 focus-within:ring-blue-500">
+                <div className="flex items-center gap-3 rounded-lg px-1 pt-2.5 transition-colors duration-200 focus-within:bg-blue-500/[0.04]">
                   <label
                     htmlFor="contact-subject"
-                    className="w-14 shrink-0 font-mono text-[10px] tracking-[0.04em] text-subtle whitespace-nowrap"
+                    className="w-12 shrink-0 font-mono text-[0.62rem] tracking-[0.04em] text-subtle whitespace-nowrap"
                   >
                     {copy.subjectLabel}
                   </label>
                   <input
                     id="contact-subject"
                     type="text"
-                    value={subjectValue}
+                    value={subject}
                     onChange={(event) => handleSubjectChange(event.target.value)}
                     placeholder={copy.subjectPlaceholder}
-                    className="tap-target w-full rounded-md border border-control-line bg-transparent px-2 py-1 text-base font-medium text-ink placeholder:font-normal placeholder:text-subtle focus-visible:outline-none [@media(pointer:fine)]:text-sm"
+                    className="w-full bg-transparent text-sm font-medium text-ink placeholder:font-normal placeholder:text-subtle/70 focus-visible:outline-none"
                   />
                 </div>
 
@@ -338,7 +330,7 @@ export function Contact() {
                 <div
                   role="group"
                   aria-label={copy.subjectLabel}
-                  className="flex flex-wrap items-center gap-2 pt-2 pb-3 sm:pl-[4.25rem]"
+                  className="flex flex-wrap items-center gap-2 pt-2 pb-3 sm:pl-16"
                 >
                   {copy.templates.map((template) => {
                     const isActive = template.id === activeTemplate?.id
@@ -349,10 +341,10 @@ export function Contact() {
                         type="button"
                         onClick={() => applyTemplate(template)}
                         aria-pressed={isActive}
-                        className={`tap-target inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] tracking-[0.04em] transition-colors duration-200 ${
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[0.62rem] tracking-[0.04em] transition-colors duration-200 ${
                           isActive
-                            ? 'border-blue-600 bg-blue-500/10 text-blue-700 dark:border-sky-400 dark:bg-sky-400/10 dark:text-sky-300'
-                            : 'border-control-line text-muted hover:bg-elevated hover:text-ink'
+                            ? 'border-blue-500/40 bg-blue-500/10 text-blue-700 dark:border-sky-400/40 dark:bg-sky-400/10 dark:text-sky-300'
+                            : 'border-line text-muted hover:bg-elevated hover:text-ink'
                         }`}
                       >
                         <span
@@ -377,20 +369,20 @@ export function Contact() {
                 <textarea
                   id="contact-body"
                   rows={5}
-                  value={bodyValue}
+                  value={body}
                   onChange={(event) => handleBodyChange(event.target.value)}
                   placeholder={copy.bodyPlaceholder}
-                  className="mt-3 block w-full resize-none rounded-lg border border-control-line bg-transparent px-2 py-2 text-base leading-relaxed text-ink transition-colors duration-200 placeholder:text-subtle focus-visible:bg-blue-500/[0.03] focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none [@media(pointer:fine)]:text-sm"
+                  className="mt-3 block w-full resize-none rounded-lg bg-transparent px-1 py-1 text-sm leading-relaxed text-ink transition-colors duration-200 placeholder:text-subtle/70 focus-visible:bg-blue-500/[0.03] focus-visible:outline-none"
                 />
               </div>
 
               {/* Barre d'outils : compteur puis copie / envoi */}
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5 border-t border-line bg-elevated/50 px-3 py-3 sm:px-4">
-                <p className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.1em] text-subtle uppercase tabular-nums">
+                <p className="flex items-center gap-1.5 font-mono text-[0.6rem] tracking-[0.1em] text-subtle uppercase tabular-nums">
                   <span className="whitespace-nowrap">
                     {characterCount} {copy.charactersLabel}
                   </span>
-                  <span aria-hidden="true" className="text-subtle/60">
+                  <span aria-hidden="true" className="text-subtle/40">
                     /
                   </span>
                   <span className="whitespace-nowrap text-blue-600 dark:text-sky-400">
@@ -409,10 +401,10 @@ export function Contact() {
                     <button
                       type="button"
                       onClick={copyDraft}
-                      className={`btn tap-target justify-center px-2 py-2 text-xs sm:px-3.5 ${
+                      className={`btn justify-center px-2 py-2 text-xs sm:px-3.5 ${
                         draftCopied
                           ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                          : 'border-control-line bg-surface text-ink hover:bg-elevated'
+                          : 'border-line bg-surface text-ink hover:bg-elevated'
                       }`}
                     >
                       {draftCopied ? (
@@ -458,7 +450,7 @@ export function Contact() {
                   <a
                     href={composeLinks.mailto}
                     onClick={handleOpenInMail}
-                    className="btn btn-primary tap-target order-1 w-full justify-center px-3.5 py-2 text-xs sm:order-none sm:w-auto"
+                    className="btn btn-primary order-1 w-full justify-center px-3.5 py-2 text-xs sm:order-none sm:w-auto"
                   >
                     <Mail className="size-3.5 shrink-0" aria-hidden="true" />
                     {copy.sendButton}
