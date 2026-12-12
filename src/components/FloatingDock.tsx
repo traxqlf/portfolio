@@ -176,7 +176,7 @@ export function FloatingDock({ theme, onToggleTheme, onOpenPalette }: FloatingDo
         aria-label={copy.label}
         onPointerMove={(event) => mouseX.set(event.pageX)}
         onPointerLeave={() => mouseX.set(Infinity)}
-        className="glass-top-highlight flex max-w-[calc(100vw-1.25rem)] items-end gap-1 overflow-x-auto rounded-2xl border border-line bg-surface/70 p-1.5 no-scrollbar shadow-2xl shadow-blue-950/20 backdrop-blur-xl dark:bg-surface/60 dark:shadow-black/50"
+        className="glass-top-highlight flex max-w-[calc(100vw-1.25rem)] items-end gap-1 rounded-2xl border border-line bg-surface/70 p-1.5 shadow-2xl shadow-blue-950/20 backdrop-blur-xl dark:bg-surface/60 dark:shadow-black/50"
       >
         {actions.map((action) => (
           <Fragment key={action.id}>

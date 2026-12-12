@@ -6,6 +6,7 @@ import { ProjectImage } from './ProjectImage'
 import { ProjectTitle } from './ProjectTitle'
 import { projectAccents, projectIcons } from './projectVisuals'
 import { useScrollLock } from '../hooks/useScrollLock'
+import { useDialogFocus } from '../hooks/useDialogFocus'
 import { useLanguage } from '../hooks/useLanguage'
 import type { Project } from '../data/portfolio'
 
@@ -28,15 +29,8 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
   // Verrouille le défilement de la page tant que la modale est ouverte.
   useScrollLock()
 
-  // Échap ferme la modale.
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
+  // Piège de focus, fermeture sur Échap et retour du focus au déclencheur.
+  const dialogRef = useDialogFocus(onClose)
 
   // Le focus part sur le bouton de fermeture à l'ouverture.
   useEffect(() => {
@@ -45,6 +39,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
   return (
     <motion.div
+      ref={dialogRef}
       className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto p-4 sm:p-6 md:p-8"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -58,7 +53,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="fixed inset-0 bg-ink/30 backdrop-blur-md"
+        className="fixed inset-0 bg-slate-950/50 backdrop-blur-md"
       />
 
       <motion.div

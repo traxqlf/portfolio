@@ -5,6 +5,11 @@ import { Grid2x2 } from 'lucide-react'
 import { useLanguage } from '../hooks/useLanguage'
 import { useUiState } from '../hooks/useUiState'
 
+interface BlueprintHudProps {
+  /** Masque le HUD quand une surface modale occupe le premier plan. */
+  isSuppressed?: boolean
+}
+
 interface PointerPosition {
   x: number
   y: number
@@ -24,7 +29,7 @@ const readViewport = (): ViewportSize => ({
  * HUD du mode Blueprint : une pilule de verre dépoli qui affiche la résolution
  * courante et, sur desktop, la position du curseur en temps réel.
  */
-export function BlueprintHud() {
+export function BlueprintHud({ isSuppressed = false }: BlueprintHudProps) {
   const { isBlueprint, toggleBlueprint } = useUiState()
   const { content } = useLanguage()
   const copy = content.blueprint
@@ -68,7 +73,7 @@ export function BlueprintHud() {
 
   return (
     <AnimatePresence>
-      {isBlueprint && (
+      {isBlueprint && !isSuppressed && (
         /*
          * Le positionnement vit sur ce conteneur : `.glass-top-highlight` pose
          * `position: relative` et écraserait `fixed` sur le même élément.
@@ -81,7 +86,7 @@ export function BlueprintHud() {
           transition={
             prefersReduced ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 32 }
           }
-          className="fixed bottom-4 left-4 z-[70] md:bottom-24"
+          className="fixed bottom-20 left-4 z-[55] md:bottom-24"
         >
           <div
             role="group"

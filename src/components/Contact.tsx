@@ -289,7 +289,7 @@ export function Contact() {
 
                 <div className="hairline-divider" />
 
-                <div className="flex items-center gap-3 rounded-lg px-1 py-2.5 transition-colors duration-200 focus-within:bg-blue-500/[0.04]">
+                <div className="flex items-center gap-3 rounded-lg px-1 py-2.5 transition-colors duration-200 focus-within:bg-blue-500/[0.04] focus-within:ring-2 focus-within:ring-blue-500/50">
                   <label
                     htmlFor="contact-from"
                     className="w-12 shrink-0 font-mono text-[0.62rem] tracking-[0.04em] text-subtle whitespace-nowrap"
@@ -309,7 +309,7 @@ export function Contact() {
 
                 <div className="hairline-divider" />
 
-                <div className="flex items-center gap-3 rounded-lg px-1 pt-2.5 transition-colors duration-200 focus-within:bg-blue-500/[0.04]">
+                <div className="flex items-center gap-3 rounded-lg px-1 pt-2.5 transition-colors duration-200 focus-within:bg-blue-500/[0.04] focus-within:ring-2 focus-within:ring-blue-500/50">
                   <label
                     htmlFor="contact-subject"
                     className="w-12 shrink-0 font-mono text-[0.62rem] tracking-[0.04em] text-subtle whitespace-nowrap"
@@ -372,7 +372,7 @@ export function Contact() {
                   value={body}
                   onChange={(event) => handleBodyChange(event.target.value)}
                   placeholder={copy.bodyPlaceholder}
-                  className="mt-3 block w-full resize-none rounded-lg bg-transparent px-1 py-1 text-sm leading-relaxed text-ink transition-colors duration-200 placeholder:text-subtle/70 focus-visible:bg-blue-500/[0.03] focus-visible:outline-none"
+                  className="mt-3 block w-full resize-none rounded-lg bg-transparent px-1 py-1 text-sm leading-relaxed text-ink transition-colors duration-200 placeholder:text-subtle/70 focus-visible:bg-blue-500/[0.03] focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:outline-none"
                 />
               </div>
 

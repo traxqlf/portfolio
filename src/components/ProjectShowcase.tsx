@@ -151,7 +151,7 @@ function ShowcaseArtwork({ project, accent }: ShowcaseArtworkProps) {
 function ShowcaseFrame({ project, accent }: ShowcaseArtworkProps) {
   if (project.frame === 'phone') {
     return (
-      <div className="relative aspect-[9/19] h-full max-h-full w-auto max-w-full rounded-[2.2rem] border-[6px] border-zinc-800 bg-zinc-900 shadow-[0_40px_90px_-40px_rgba(0,0,0,0.75)] sm:rounded-[2.4rem] sm:border-[7px] lg:h-[min(64vh,34rem)] lg:rounded-[2.6rem] dark:border-zinc-700">
+      <div className="relative aspect-[9/19] h-full max-h-full w-auto max-w-full rounded-[2.2rem] border-[6px] border-zinc-800 bg-zinc-900 shadow-[0_40px_90px_-40px_rgba(0,0,0,0.75)] sm:rounded-[2.4rem] sm:border-[7px] lg:h-[min(60svh,34rem)] lg:rounded-[2.6rem] dark:border-zinc-700">
         <div className="absolute inset-0 overflow-hidden rounded-[1.8rem] bg-canvas sm:rounded-[2rem]">
           <ShowcaseArtwork project={project} accent={accent} />
           {/* Dynamic Island */}
@@ -166,7 +166,7 @@ function ShowcaseFrame({ project, accent }: ShowcaseArtworkProps) {
 
   if (project.frame === 'screen') {
     return (
-      <div className="relative aspect-video max-h-[42dvh] w-full max-w-3xl overflow-hidden rounded-xl bg-zinc-950 shadow-[0_40px_90px_-40px_rgba(0,0,0,0.75)] ring-1 ring-white/10 sm:max-h-[46dvh] sm:rounded-2xl lg:max-h-[68vh]">
+      <div className="showcase-screen relative aspect-video max-h-full w-full max-w-3xl overflow-hidden rounded-xl bg-zinc-950 shadow-[0_40px_90px_-40px_rgba(0,0,0,0.75)] ring-1 ring-white/10 sm:rounded-2xl lg:max-h-[60svh]">
         <ShowcaseArtwork project={project} accent={accent} />
         <div
           aria-hidden="true"
@@ -186,7 +186,7 @@ function ShowcaseFrame({ project, accent }: ShowcaseArtworkProps) {
       className={`flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-[0_40px_90px_-45px_rgba(0,0,0,0.6)] ${
         isPortrait
           ? 'w-full max-w-[min(100%,calc((42dvh_-_3rem)*0.8))] sm:max-w-[min(100%,calc((46dvh_-_3rem)*0.8))] lg:max-w-[24rem]'
-          : 'w-full max-w-3xl'
+          : 'max-h-full w-full max-w-3xl lg:max-h-[60svh]'
       }`}
     >
       {/* Barre de fenêtre macOS */}
@@ -282,11 +282,11 @@ function ShowcaseLayer({
             </span>
           </div>
 
-          <h3 className="mt-3 text-2xl leading-tight font-semibold tracking-tight text-balance sm:text-3xl lg:mt-5 lg:text-4xl xl:text-5xl">
+          <h3 className="showcase-copy-title mt-3 text-2xl leading-tight font-semibold tracking-tight text-balance sm:text-3xl lg:mt-5 lg:text-4xl xl:text-5xl">
             <ProjectTitle title={project.title} />
           </h3>
 
-          <p className="mt-2 line-clamp-3 max-w-md text-sm leading-relaxed text-pretty text-muted sm:mt-3 lg:mt-4 lg:line-clamp-none lg:text-base">
+          <p className="showcase-copy-desc mt-2 line-clamp-3 max-w-md text-sm leading-relaxed text-pretty text-muted sm:mt-3 lg:mt-4 lg:line-clamp-none lg:text-base">
             {project.description}
           </p>
 
@@ -349,7 +349,7 @@ function ShowcaseLayer({
                 ? undefined
                 : { rotateX: frameTilt, scale: frameStretch, transformPerspective: 1200 }
             }
-            className="flex h-full max-h-[42dvh] w-full max-w-full items-center justify-center sm:max-h-[46dvh] lg:h-auto lg:max-h-none"
+            className="flex h-full max-h-full w-full max-w-full items-center justify-center lg:h-auto lg:max-h-none"
           >
             <button
               type="button"
@@ -383,14 +383,17 @@ interface ProjectShowcaseProps {
 
 /**
  * Scène verrouillée au défilement (façon page produit Apple) : le conteneur
- * mesure 380vh, la scène reste collée en haut de l'écran et la progression du
- * scroll fait défiler les projets en fondu croisé.
+ * mesure 340svh (400svh dès `lg`), la scène reste collée en haut de l'écran et
+ * la progression du scroll fait défiler les projets en fondu croisé.
  */
 export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShowcaseProps) {
   const { content } = useLanguage()
   const copy = content.projects
   const projects = copy.items
   const showcaseRef = useRef<HTMLDivElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const pillsRef = useRef<HTMLUListElement>(null)
+  const pillRefs = useRef<(HTMLButtonElement | null)[]>([])
   const prefersReduced = useReducedMotion()
   const [activeIndex, setActiveIndex] = useState(0)
   const [isDesktop, setIsDesktop] = useState(false)
@@ -405,6 +408,18 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
     const nextIndex = activeIndexAt(value)
     setActiveIndex((current) => (current === nextIndex ? current : nextIndex))
   })
+
+  // L'onglet actif reste visible dans la barre de pilules : sous 640 px, les
+  // quatre libellés dépassent la largeur et la barre ne suit pas toute seule.
+  // Défilement horizontal local uniquement, pour ne jamais déplacer la page.
+  useEffect(() => {
+    const list = pillsRef.current
+    const pill = pillRefs.current[activeIndex]
+    if (!list || !pill) return
+
+    const left = pill.offsetLeft - list.offsetLeft - list.clientWidth / 2 + pill.offsetWidth / 2
+    list.scrollTo({ left: Math.max(0, left), behavior: prefersReduced ? 'auto' : 'smooth' })
+  }, [activeIndex, prefersReduced])
 
   /*
    * Physique d'inertie : la vitesse du défilement dans la scène incline
@@ -488,7 +503,11 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
     if (!container || !step) return
 
     const containerTop = window.scrollY + container.getBoundingClientRect().top
-    const scrollable = Math.max(container.offsetHeight - window.innerHeight, 0)
+    // La scène est calée sur `svh`, pas sur `innerHeight` : on mesure la scène
+    // elle-même pour que les ancres restent justes quand la barre du navigateur
+    // se replie ou se déploie.
+    const stageHeight = stageRef.current?.offsetHeight ?? window.innerHeight
+    const scrollable = Math.max(container.offsetHeight - stageHeight, 0)
 
     window.scrollTo({
       top: containerTop + scrollable * step.anchor,
@@ -497,12 +516,15 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
   }
 
   return (
-    <div ref={showcaseRef} className="relative h-[340vh] lg:h-[400vh]">
-      {/* `pb-6` sous `md` : le Dock n'existe pas sur mobile, seuls la barre
-          d'accueil et les pilules ont besoin d'air. Dès `md`, 112 px réservent
-          la hauteur maximale du Dock agrandi et sa marge basse : le sélecteur
-          reste toujours au-dessus, même au survol. */}
-      <div className="sticky top-0 flex h-[100dvh] flex-col justify-between overflow-hidden pt-16 pb-6 md:pb-28">
+    <div ref={showcaseRef} className="relative h-[340svh] lg:h-[400svh]">
+      {/* `pb-20` sous `md` réserve la barre de commandes mobile ; dès `md`,
+          112 px couvrent la hauteur maximale du Dock agrandi et sa marge basse.
+          Le `pt` mobile est réduit : aucun îlot n'est affiché sous 768 px.
+          Hauteur en `svh` : stable quand la barre du navigateur se replie. */}
+      <div
+        ref={stageRef}
+        className="sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden pt-4 pb-20 md:pt-16 md:pb-28"
+      >
         {/* Décor : trame discrète et halo diffus */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
           <div className="absolute inset-0 grid-pattern opacity-30" />
@@ -540,13 +562,19 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
           aria-label={copy.showcaseNav}
           className="relative z-20 mt-2 flex shrink-0 justify-center px-4"
         >
-          <ul className="no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-line bg-canvas/80 p-1 shadow-lg shadow-black/5 backdrop-blur-xl">
+          <ul
+            ref={pillsRef}
+            className="no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-line bg-canvas/80 p-1 shadow-lg shadow-black/5 backdrop-blur-xl"
+          >
             {projects.map((project, index) => {
               const isActive = index === activeIndex
 
               return (
                 <li key={project.id} className="shrink-0">
                   <button
+                    ref={(node) => {
+                      pillRefs.current[index] = node
+                    }}
                     type="button"
                     onClick={() => scrollToProject(index)}
                     aria-current={isActive ? 'true' : undefined}

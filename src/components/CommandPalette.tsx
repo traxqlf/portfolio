@@ -18,6 +18,7 @@ import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 
 import { scrollToProjects } from './sectionNavigation'
 import { useScrollLock } from '../hooks/useScrollLock'
+import { useDialogFocus } from '../hooks/useDialogFocus'
 import type { Theme } from '../hooks/useTheme'
 import { useLanguage } from '../hooks/useLanguage'
 import { useUiState } from '../hooks/useUiState'
@@ -63,6 +64,8 @@ export function CommandPalette({
   const navigation = content.nav.items
 
   useScrollLock()
+  // Piège de focus, fermeture sur Échap et retour du focus au déclencheur.
+  const dialogRef = useDialogFocus(onClose)
 
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
@@ -70,21 +73,15 @@ export function CommandPalette({
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    inputRef.current?.focus()
-  }, [])
-
-  // Échap ferme la palette, où que soit le focus.
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        onClose()
-      }
+    // Sur mobile, ne pas ouvrir le clavier tout seul : la liste serait
+    // recouverte et l'utilisateur perdrait la moitié des résultats. Le focus
+    // part sur le panneau pour que le lecteur d'écran annonce le dialogue.
+    if (window.matchMedia('(pointer: coarse)').matches) {
+      dialogRef.current?.focus()
+      return
     }
-
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
+    inputRef.current?.focus()
+  }, [dialogRef])
 
   // Retour visuel temporaire après la copie de l'email.
   useEffect(() => {
@@ -268,7 +265,9 @@ export function CommandPalette({
 
   return (
     <motion.div
-      className="fixed inset-0 z-[80] flex items-start justify-center p-4 pt-[12vh] sm:p-6 sm:pt-[14vh]"
+      ref={dialogRef}
+      tabIndex={-1}
+      className="fixed inset-0 z-[80] flex items-start justify-center p-4 pt-[12vh] outline-none sm:p-6 sm:pt-[14vh]"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -281,7 +280,7 @@ export function CommandPalette({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="fixed inset-0 bg-ink/30 backdrop-blur-md"
+        className="fixed inset-0 bg-slate-950/45 backdrop-blur-md"
       />
 
       <motion.div

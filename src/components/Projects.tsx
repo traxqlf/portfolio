@@ -137,6 +137,8 @@ export function Projects({ onOpenProject }: ProjectsProps) {
                   pillClassName={accent.pill}
                   onClick={() => onOpenProject(project)}
                   onKeyDown={(event) => {
+                    // Les liens internes gardent leur comportement clavier.
+                    if (event.target !== event.currentTarget) return
                     if (event.key === 'Enter' || event.key === ' ') {
                       event.preventDefault()
                       onOpenProject(project)

@@ -9,8 +9,8 @@ import { useUiState } from '../hooks/useUiState'
 interface ContextMenuProps {
   /** Ouvre la palette de commandes (état porté par App). */
   onOpenPalette: () => void
-  /** Tant que la palette est ouverte, le menu du navigateur reste prioritaire. */
-  isPaletteOpen: boolean
+  /** Tant qu'une surface modale est ouverte, le menu du navigateur reste prioritaire. */
+  isDialogOpen: boolean
 }
 
 interface MenuPoint {
@@ -62,7 +62,7 @@ function getMenuPoint(clientX: number, clientY: number): MenuPoint {
  * Maj est en jeu, le menu natif reprend la main — l'utilisateur ne perd jamais
  * le copier-coller ni ses outils habituels.
  */
-export function ContextMenu({ onOpenPalette, isPaletteOpen }: ContextMenuProps) {
+export function ContextMenu({ onOpenPalette, isDialogOpen }: ContextMenuProps) {
   const { content, toggleLocale } = useLanguage()
   const { isBlueprint, toggleBlueprint } = useUiState()
   const copy = content.contextMenu
@@ -184,7 +184,7 @@ export function ContextMenu({ onOpenPalette, isPaletteOpen }: ContextMenuProps) 
         return
       }
 
-      if (isPaletteOpen) return
+      if (isDialogOpen) return
 
       event.preventDefault()
       setActiveIndex(-1)
@@ -194,13 +194,20 @@ export function ContextMenu({ onOpenPalette, isPaletteOpen }: ContextMenuProps) 
 
     window.addEventListener('contextmenu', handleContextMenu)
     return () => window.removeEventListener('contextmenu', handleContextMenu)
-  }, [isPaletteOpen])
+  }, [isDialogOpen])
 
   // Navigation clavier, active tant que le menu est ouvert.
   useEffect(() => {
     if (!point) return
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      // ⌘K ouvre la palette : le menu se retire pour ne pas rester au-dessus
+      // d'un dialogue modal (et pour qu'un seul `Échap` ferme une chose).
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        close()
+        return
+      }
+
       if (event.key === 'Escape') {
         event.preventDefault()
         close()
