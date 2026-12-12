@@ -8,7 +8,7 @@ import {
   useSpring,
   useTransform,
 } from 'framer-motion'
-import { ArrowDown, ArrowUpRight, Download, Github, Laptop, Layers, MapPin, Sparkles } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Download, Github, Laptop, Layers, MapPin } from 'lucide-react'
 
 import { InteractiveTerminal } from './InteractiveTerminal'
 import { BlurFade, ClipReveal, Magnetic } from './MotionPrimitives'
@@ -217,13 +217,6 @@ export function Hero({ onOpenProject }: HeroProps) {
                   {hero.locationPrefix} {profile.location}
                 </li>
                 <li className="flex items-center gap-1.5">
-                  <Sparkles
-                    className="size-3.5 text-blue-600 dark:text-blue-400"
-                    aria-hidden="true"
-                  />
-                  {profile.availability}
-                </li>
-                <li className="flex items-center gap-1.5">
                   <Layers className="size-3.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
                   {hero.dualSkill}
                 </li>
@@ -283,7 +276,7 @@ export function Hero({ onOpenProject }: HeroProps) {
                         <FeaturedIcon className="size-4" strokeWidth={1.75} aria-hidden="true" />
                       </span>
                       <span className="min-w-0">
-                        <span className="block font-mono text-[0.55rem] tracking-[0.14em] text-subtle uppercase">
+                        <span className="block font-mono text-[10px] tracking-[0.14em] text-subtle uppercase">
                           {scene.featured.eyebrow}
                         </span>
                         <span className="block truncate text-xs font-semibold">
@@ -320,7 +313,7 @@ export function Hero({ onOpenProject }: HeroProps) {
                     <span className="block truncate text-[0.7rem] leading-tight font-semibold">
                       {scene.nativeBadge.title}
                     </span>
-                    <span className="block truncate font-mono text-[0.58rem] leading-tight text-subtle">
+                    <span className="block truncate font-mono text-[10px] leading-tight text-subtle">
                       {scene.nativeBadge.detail}
                     </span>
                   </span>

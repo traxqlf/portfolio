@@ -276,7 +276,7 @@ function ShowcaseLayer({
             </p>
             <span aria-hidden="true" className="h-px max-w-10 flex-1 bg-line" />
             <span
-              className={`rounded-full border px-2 py-0.5 font-mono text-[0.58rem] sm:px-2.5 sm:py-1 sm:text-[0.62rem] ${accent.badge}`}
+              className={`rounded-full border px-2 py-0.5 font-mono text-[10px] sm:px-2.5 sm:py-1 ${accent.badge}`}
             >
               {copy.categories[project.category]}
             </span>

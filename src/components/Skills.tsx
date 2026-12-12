@@ -96,7 +96,7 @@ function DeliveryPipelineVisual() {
         <span className="absolute top-1/2 right-0 size-[7px] -translate-y-1/2 rounded-full border border-emerald-500/80 bg-canvas dark:border-emerald-400/80 dark:bg-[#070E20]" />
         <span className="stack-pipeline-beam absolute top-1/2 size-[5px] -translate-y-1/2 rounded-full bg-sky-300 shadow-[0_0_8px_2px_rgba(56,189,248,0.6)]" />
       </div>
-      <div className="mt-2 grid grid-cols-3 font-mono text-[0.5rem] tracking-[0.08em] text-subtle uppercase">
+      <div className="mt-2 grid grid-cols-3 font-mono text-[10px] tracking-[0.08em] text-subtle uppercase">
         <span>Commit</span>
         <span className="text-center">Build</span>
         <span className="text-right text-emerald-700 dark:text-emerald-400">Live</span>
@@ -113,7 +113,7 @@ function WorkflowScriptVisual() {
   return (
     <div aria-hidden="true" className="flex h-14 w-28 flex-col justify-center gap-[7px]">
       <div className="flex items-center gap-1.5">
-        <span className="font-mono text-[0.6rem] leading-none text-blue-500/70 dark:text-sky-400/70">
+        <span className="font-mono text-[10px] leading-none text-blue-500/70 dark:text-sky-400/70">
           $
         </span>
         <span className="h-[3px] flex-1 rounded-full bg-blue-500/45 dark:bg-sky-400/45" />
@@ -178,7 +178,7 @@ function WindowTitleBar({ file }: { file: string }) {
         <span className="size-2.5 rounded-full bg-slate-400/30 transition-colors duration-300 group-hover/card:bg-[#FFBD2E] dark:bg-slate-600/50 dark:group-hover/card:bg-[#FFBD2E]" />
         <span className="size-2.5 rounded-full bg-slate-400/30 transition-colors duration-300 group-hover/card:bg-[#27C93F] dark:bg-slate-600/50 dark:group-hover/card:bg-[#27C93F]" />
       </span>
-      <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">{file}</span>
+      <span className="font-mono text-[11px] text-subtle">{file}</span>
     </div>
   )
 }
@@ -397,7 +397,7 @@ export function Skills({ onOpenProject }: SkillsProps) {
                   className="flex flex-col items-start gap-1.5 md:flex-row md:items-center md:gap-0"
                 >
                   <span
-                    className="stack-step-pulse relative rounded-full border border-line bg-canvas/70 px-3.5 py-1.5 font-mono text-[0.62rem] tracking-[0.02em] text-muted"
+                    className="stack-step-pulse relative rounded-full border border-line bg-canvas/70 px-3.5 py-1.5 font-mono text-[10px] tracking-[0.02em] text-muted"
                     style={pulseDelay(index)}
                   >
                     {step}

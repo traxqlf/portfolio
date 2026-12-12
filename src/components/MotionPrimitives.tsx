@@ -190,7 +190,7 @@ export function SpotlightCard({
           transition={{ type: 'spring', stiffness: 380, damping: 30 }}
         >
           <span
-            className={`flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-full border px-2.5 py-1 text-[0.65rem] font-medium whitespace-nowrap shadow-sm backdrop-blur-md ${
+            className={`flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap shadow-sm backdrop-blur-md ${
               pillClassName ?? 'border-line bg-canvas/85 text-ink'
             }`}
           >

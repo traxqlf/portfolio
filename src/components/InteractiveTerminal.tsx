@@ -212,12 +212,12 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
           <span className="size-2.5 rounded-full bg-[#febc2e]" />
           <span className="size-2.5 rounded-full bg-[#28c840]" />
         </div>
-        <p className="min-w-0 flex-1 truncate text-center font-mono text-[0.62rem] tracking-wide text-subtle">
+        <p className="min-w-0 flex-1 truncate text-center font-mono text-[11px] tracking-wide text-subtle">
           {copy.windowTitle}
         </p>
         <span
           aria-hidden="true"
-          className="shrink-0 font-mono text-[0.55rem] tracking-[0.14em] text-subtle uppercase"
+          className="shrink-0 font-mono text-[10px] tracking-[0.14em] text-subtle uppercase"
         >
           zsh
         </span>
@@ -251,23 +251,25 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
       </div>
 
       {/* Raccourcis cliquables : passent à la ligne plutôt que de déborder. */}
-      <div className="no-scrollbar flex flex-wrap items-center gap-1.5 border-t border-line/60 px-3 pt-2.5 pb-2">
-        <span className="mr-0.5 font-mono text-[0.55rem] tracking-[0.12em] text-subtle uppercase">
+      <div className="no-scrollbar flex flex-col gap-1.5 border-t border-line/60 px-3 pt-2.5 pb-2">
+        <span className="font-mono text-[10px] tracking-[0.12em] text-subtle uppercase">
           {copy.quickLabel}
         </span>
-        {quickCommands.map((command) => (
-          <button
-            key={command}
-            type="button"
-            onClick={(event) => {
-              event.stopPropagation()
-              runCommand(command)
-            }}
-            className="tap-target rounded-full border border-control-line px-2 py-0.5 font-mono text-[0.6rem] text-muted transition-colors duration-200 hover:border-blue-500/40 hover:text-ink"
-          >
-            {command}
-          </button>
-        ))}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {quickCommands.map((command) => (
+            <button
+              key={command}
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation()
+                runCommand(command)
+              }}
+              className="tap-target rounded-full border border-control-line px-2 py-0.5 font-mono text-[10px] text-muted transition-colors duration-200 hover:border-blue-500/40 hover:text-ink"
+            >
+              {command}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Invite de commande */}

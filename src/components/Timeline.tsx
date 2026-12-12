@@ -65,7 +65,7 @@ export function Timeline() {
         </header>
 
         {/* Légende minimale des deux échelles, alignée sur la répartition 30 / 70. */}
-        <div className="grid gap-2 font-mono text-[0.58rem] font-medium tracking-[0.14em] uppercase lg:grid-cols-[3fr_7fr] lg:gap-0">
+        <div className="grid gap-2 font-mono text-[10px] font-medium tracking-[0.14em] uppercase lg:grid-cols-[3fr_7fr] lg:gap-0">
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-muted">
             <span
               aria-hidden="true"
@@ -96,7 +96,7 @@ export function Timeline() {
           />
           <span
             aria-hidden="true"
-            className="absolute top-6 left-[30%] z-20 hidden -translate-x-1/2 -translate-y-1/2 rounded-full border border-blue-400/50 bg-blue-600 px-1.5 py-0.5 font-mono text-[0.55rem] font-bold tracking-[0.08em] text-white shadow-[0_0_14px_3px_rgba(37,99,235,0.55)] lg:block"
+            className="absolute top-6 left-[30%] z-20 hidden -translate-x-1/2 -translate-y-1/2 rounded-full border border-blue-400/50 bg-blue-600 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-[0.08em] text-white shadow-[0_0_14px_3px_rgba(37,99,235,0.55)] lg:block"
           >
             {copy.pivotYear}
           </span>
@@ -116,7 +116,7 @@ export function Timeline() {
                   <span className="mt-1.5 font-mono text-[11px] font-semibold tabular-nums text-slate-700 dark:text-slate-200">
                     {item.year}
                   </span>
-                  <span className="mt-0.5 max-w-[4.5rem] text-[9px] leading-tight font-medium text-slate-500 sm:max-w-[5rem] sm:text-[10px] dark:text-slate-400">
+                  <span className="mt-0.5 max-w-[4.5rem] text-[10px] leading-tight font-medium text-subtle sm:max-w-[5rem]">
                     {item.label}
                   </span>
                 </div>
@@ -143,7 +143,7 @@ export function Timeline() {
               role="group"
               aria-label={copy.regionLabel}
               onKeyDown={handleKeyDown}
-              className="mt-2 grid gap-4 sm:grid-cols-3 lg:pl-6"
+              className="mt-2 grid gap-4 md:grid-cols-3 lg:pl-6"
             >
               {copy.personal.milestones.map((item, index) => {
                 const isActive = item.id === activeId
@@ -168,13 +168,13 @@ export function Timeline() {
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[0.58rem] font-semibold tracking-[0.16em] text-blue-700 uppercase tabular-nums dark:text-blue-300">
+                      <span className="font-mono text-[10px] font-semibold tracking-[0.1em] text-blue-700 uppercase tabular-nums lg:tracking-[0.16em] dark:text-blue-300">
                         {indexLabel}{' '}
                         <span className="text-subtle">//</span> {item.status}
                       </span>
                       <span
                         aria-hidden="true"
-                        className={`size-1.5 rounded-full ${
+                        className={`size-1.5 shrink-0 rounded-full ${
                           isActive
                             ? 'bg-blue-500 shadow-[0_0_10px_2px_rgba(37,99,235,0.65)]'
                             : 'bg-line'
@@ -182,7 +182,7 @@ export function Timeline() {
                       />
                     </div>
 
-                    <p className="mt-2 font-mono text-[0.57rem] leading-relaxed tracking-[0.1em] text-subtle uppercase">
+                    <p className="mt-2 font-mono text-[10px] leading-relaxed tracking-[0.1em] text-subtle uppercase md:min-h-[2.05rem] xl:min-h-0">
                       {item.subtitle}
                     </p>
 

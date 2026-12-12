@@ -70,7 +70,7 @@ function ProjectPreview({ project, icon: Icon, accent }: ProjectPreviewProps) {
       )}
 
       <span
-        className={`absolute top-3 left-3 rounded-full border bg-canvas/90 px-2.5 py-1 font-mono text-[0.62rem] shadow-sm backdrop-blur-sm ${accent.badge}`}
+        className={`absolute top-3 left-3 rounded-full border bg-canvas/90 px-2.5 py-1 font-mono text-[10px] shadow-sm backdrop-blur-sm ${accent.badge}`}
       >
         {content.projects.categories[project.category]}
       </span>

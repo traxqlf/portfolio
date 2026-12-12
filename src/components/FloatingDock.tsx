@@ -84,7 +84,7 @@ function DockIcon({ action, mouseX }: DockIconProps) {
       {/* Infobulle */}
       <span
         role="tooltip"
-        className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 rounded-md border border-line bg-canvas/95 px-2 py-1 font-mono text-[0.6rem] whitespace-nowrap text-muted opacity-0 shadow-sm backdrop-blur-md transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+        className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 rounded-md border border-line bg-canvas/95 px-2 py-1 font-mono text-[11px] whitespace-nowrap text-muted opacity-0 shadow-sm backdrop-blur-md transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
       >
         {action.label}
       </span>

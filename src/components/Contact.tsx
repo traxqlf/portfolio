@@ -42,7 +42,7 @@ const encodeMailtoText = (value: string) =>
 
 /** Pilule compacte des raccourcis webmail, alignée sur le bouton de copie. */
 const webmailButtonClass =
-  'tap-target inline-flex items-center justify-center gap-1.5 rounded-full border border-control-line bg-surface px-2 py-2 font-mono text-[0.65rem] tracking-[0.02em] text-muted transition-colors duration-200 hover:bg-elevated hover:text-ink sm:px-2.5'
+  'tap-target inline-flex items-center justify-center gap-1.5 rounded-full border border-control-line bg-surface px-2 py-2 font-mono text-[11px] tracking-[0.02em] text-muted transition-colors duration-200 hover:bg-elevated hover:text-ink sm:px-2.5'
 
 /**
  * Construit les trois liens d'envoi à partir du même destinataire, du même objet
@@ -214,7 +214,7 @@ export function Contact() {
                   </span>
                   {time}
                 </span>
-                <span className="font-mono text-[0.6rem] tracking-[0.16em] text-subtle uppercase">
+                <span className="font-mono text-[10px] tracking-[0.16em] text-subtle uppercase">
                   {copy.liveTimeLabel}
                 </span>
               </div>
@@ -267,7 +267,7 @@ export function Contact() {
               {/* En-têtes : destinataire, expéditeur, objet */}
               <div className="px-3 pt-1 sm:px-4">
                 <div className="flex min-w-0 items-center gap-3 rounded-lg px-1 py-2.5">
-                  <span className="w-12 shrink-0 font-mono text-[0.62rem] tracking-[0.04em] text-subtle whitespace-nowrap">
+                  <span className="w-14 shrink-0 font-mono text-[10px] tracking-[0.04em] text-subtle whitespace-nowrap">
                     {copy.toLabel}
                   </span>
                   <button
@@ -300,7 +300,7 @@ export function Contact() {
                 <div className="flex items-center gap-3 rounded-lg px-1 py-2.5 transition-colors duration-200 focus-within:bg-blue-500/[0.04] focus-within:ring-2 focus-within:ring-blue-500">
                   <label
                     htmlFor="contact-from"
-                    className="w-12 shrink-0 font-mono text-[0.62rem] tracking-[0.04em] text-subtle whitespace-nowrap"
+                    className="w-14 shrink-0 font-mono text-[10px] tracking-[0.04em] text-subtle whitespace-nowrap"
                   >
                     {copy.fromLabel}
                   </label>
@@ -320,7 +320,7 @@ export function Contact() {
                 <div className="flex items-center gap-3 rounded-lg px-1 pt-2.5 transition-colors duration-200 focus-within:bg-blue-500/[0.04] focus-within:ring-2 focus-within:ring-blue-500">
                   <label
                     htmlFor="contact-subject"
-                    className="w-12 shrink-0 font-mono text-[0.62rem] tracking-[0.04em] text-subtle whitespace-nowrap"
+                    className="w-14 shrink-0 font-mono text-[10px] tracking-[0.04em] text-subtle whitespace-nowrap"
                   >
                     {copy.subjectLabel}
                   </label>
@@ -338,7 +338,7 @@ export function Contact() {
                 <div
                   role="group"
                   aria-label={copy.subjectLabel}
-                  className="flex flex-wrap items-center gap-2 pt-2 pb-3 sm:pl-16"
+                  className="flex flex-wrap items-center gap-2 pt-2 pb-3 sm:pl-[4.25rem]"
                 >
                   {copy.templates.map((template) => {
                     const isActive = template.id === activeTemplate?.id
@@ -349,7 +349,7 @@ export function Contact() {
                         type="button"
                         onClick={() => applyTemplate(template)}
                         aria-pressed={isActive}
-                        className={`tap-target inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[0.62rem] tracking-[0.04em] transition-colors duration-200 ${
+                        className={`tap-target inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] tracking-[0.04em] transition-colors duration-200 ${
                           isActive
                             ? 'border-blue-600 bg-blue-500/10 text-blue-700 dark:border-sky-400 dark:bg-sky-400/10 dark:text-sky-300'
                             : 'border-control-line text-muted hover:bg-elevated hover:text-ink'
@@ -386,7 +386,7 @@ export function Contact() {
 
               {/* Barre d'outils : compteur puis copie / envoi */}
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5 border-t border-line bg-elevated/50 px-3 py-3 sm:px-4">
-                <p className="flex items-center gap-1.5 font-mono text-[0.6rem] tracking-[0.1em] text-subtle uppercase tabular-nums">
+                <p className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.1em] text-subtle uppercase tabular-nums">
                   <span className="whitespace-nowrap">
                     {characterCount} {copy.charactersLabel}
                   </span>

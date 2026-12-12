@@ -646,7 +646,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           cta: 'Ouvrir le détail du projet phare',
         },
         nativeBadge: {
-          title: 'Applications Web & Natives macOS',
+          title: 'Applications web & natives macOS',
           detail: 'React · SwiftUI · Tauri',
         },
       },
@@ -771,7 +771,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           {
             id: 'ms-2027',
             year: '2027+',
-            status: 'CAP INGÉNIEUR',
+            status: 'CAP CTI',
             title: 'Cap École d’Ingénieurs',
             subtitle: 'CTI · Logiciel & IA',
             summary:
@@ -823,8 +823,8 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       fromLabel: 'De :',
       fromPlaceholder: 'votre.email@domaine.com (optionnel)',
       subjectLabel: 'Objet :',
-      subjectPlaceholder: 'Sujet de votre message...',
-      bodyPlaceholder: 'Écrivez votre message ici ou choisissez un modèle ci-dessus...',
+      subjectPlaceholder: 'Sujet de votre message…',
+      bodyPlaceholder: 'Écrivez votre message ici ou choisissez un modèle ci-dessus…',
       sendButton: 'Ouvrir ma messagerie',
       gmailButton: 'Gmail',
       outlookButton: 'Outlook',
@@ -832,7 +832,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       copyDraftButtonShort: 'Copier',
       copiedDraftFeedback: 'Message copié',
       copiedDraftFeedbackShort: 'Copié',
-      sentFeedback: 'Ouverture de votre messagerie...',
+      sentFeedback: 'Ouverture de votre messagerie…',
       charactersLabel: 'caractères',
       readyToSend: 'Prêt à envoyer',
       templates: [
@@ -1139,7 +1139,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           {
             id: 'ms-2027',
             year: '2027+',
-            status: 'ENGINEERING TRACK',
+            status: 'CTI TRACK',
             title: 'Engineering School',
             subtitle: 'CTI · Software & AI',
             summary:
@@ -1193,8 +1193,8 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       fromLabel: 'From:',
       fromPlaceholder: 'your.email@domain.com (optional)',
       subjectLabel: 'Subject:',
-      subjectPlaceholder: 'Subject of your message...',
-      bodyPlaceholder: 'Write your message here or pick a template above...',
+      subjectPlaceholder: 'Subject of your message…',
+      bodyPlaceholder: 'Write your message here or pick a template above…',
       sendButton: 'Open default mail app',
       gmailButton: 'Gmail',
       outlookButton: 'Outlook',
@@ -1202,7 +1202,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       copyDraftButtonShort: 'Copy',
       copiedDraftFeedback: 'Message copied',
       copiedDraftFeedbackShort: 'Copied',
-      sentFeedback: 'Opening your email client...',
+      sentFeedback: 'Opening your email client…',
       charactersLabel: 'characters',
       readyToSend: 'Ready to send',
       templates: [

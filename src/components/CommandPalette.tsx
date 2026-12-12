@@ -305,7 +305,7 @@ export function CommandPalette({
             aria-label={copy.placeholder}
             className="tap-target h-10 w-full rounded-md border border-control-line bg-transparent px-2 text-base outline-none placeholder:text-subtle [@media(pointer:fine)]:text-sm"
           />
-          <kbd className="hidden shrink-0 rounded border border-line bg-surface px-1.5 py-0.5 text-[0.65rem] text-subtle sm:block">
+          <kbd className="hidden shrink-0 rounded border border-line bg-surface px-1.5 py-0.5 text-[11px] text-subtle sm:block">
             {copy.closeHint}
           </kbd>
         </div>
@@ -319,7 +319,7 @@ export function CommandPalette({
               <div key={group.id} className="mb-1 last:mb-0">
                 <p
                   aria-hidden="true"
-                  className="px-2.5 py-1.5 text-[0.65rem] font-medium tracking-[0.14em] text-subtle uppercase"
+                  className="px-2.5 py-1.5 text-[11px] font-medium tracking-[0.14em] text-subtle uppercase"
                 >
                   {group.label}
                 </p>
@@ -372,7 +372,7 @@ export function CommandPalette({
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2 text-[0.65rem] text-subtle">
+        <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2 text-[11px] text-subtle">
           <span>{copy.navigateHint}</span>
           <span className="hidden items-center gap-1 sm:flex">
             <kbd className="rounded border border-line bg-surface px-1.5 py-0.5">↵</kbd>
