@@ -303,7 +303,7 @@ export function CommandPalette({
             }}
             placeholder={copy.placeholder}
             aria-label={copy.placeholder}
-            className="tap-target h-10 w-full rounded-md border border-control-line bg-transparent px-2 text-base outline-none placeholder:text-subtle [@media(pointer:fine)]:text-sm"
+            className="tap-target h-10 w-full bg-transparent px-2 text-base outline-none placeholder:text-subtle [@media(pointer:fine)]:text-sm"
           />
           <kbd className="hidden shrink-0 rounded border border-line bg-surface px-1.5 py-0.5 text-[11px] text-subtle sm:block">
             {copy.closeHint}
