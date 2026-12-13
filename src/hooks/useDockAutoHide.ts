@@ -9,11 +9,18 @@ const ALWAYS_VISIBLE_Y = 120
  * Replie le Dock flottant quand le visiteur fait défiler vers le bas, et le
  * ramène dès qu'il remonte : le contenu de la bande basse reste ainsi
  * entièrement lisible, sur mobile comme sur ordinateur.
+ *
+ * Le Dock reste aussi replié tant que le footer est visible : rien à naviguer
+ * à cet endroit, et le pied de page ne passe jamais sous la pilule.
  */
 export function useDockAutoHide(): { isDockHidden: boolean; revealDock: () => void } {
-  const [isDockHidden, setIsDockHidden] = useState(false)
+  const [isScrollingDown, setIsScrollingDown] = useState(false)
+  const [isFooterVisible, setIsFooterVisible] = useState(false)
 
-  const revealDock = useCallback(() => setIsDockHidden(false), [])
+  const revealDock = useCallback(() => {
+    setIsScrollingDown(false)
+    setIsFooterVisible(false)
+  }, [])
 
   useEffect(() => {
     let lastY = window.scrollY
@@ -29,7 +36,7 @@ export function useDockAutoHide(): { isDockHidden: boolean; revealDock: () => vo
         if (Math.abs(delta) < SCROLL_THRESHOLD) return
 
         lastY = nextY
-        setIsDockHidden(delta > 0 && nextY > ALWAYS_VISIBLE_Y)
+        setIsScrollingDown(delta > 0 && nextY > ALWAYS_VISIBLE_Y)
       })
     }
 
@@ -41,5 +48,18 @@ export function useDockAutoHide(): { isDockHidden: boolean; revealDock: () => vo
     }
   }, [])
 
-  return { isDockHidden, revealDock }
+  useEffect(() => {
+    const footer = document.querySelector('footer')
+    if (!footer) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsFooterVisible(entry?.isIntersecting ?? false),
+      { threshold: 0 },
+    )
+
+    observer.observe(footer)
+    return () => observer.disconnect()
+  }, [])
+
+  return { isDockHidden: isScrollingDown || isFooterVisible, revealDock }
 }
