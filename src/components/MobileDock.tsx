@@ -9,9 +9,6 @@ interface MobileDockProps {
   theme: Theme
   onToggleTheme: () => void
   onOpenPalette: () => void
-  /** Masqué au défilement vers le bas (état porté par App). */
-  isDockHidden: boolean
-  onRevealDock: () => void
 }
 
 /**
@@ -19,13 +16,7 @@ interface MobileDockProps {
  * Ces quatre commandes restent donc toujours accessibles au doigt, et la
  * palette ouvre ensuite la navigation, les projets et les actions restantes.
  */
-export function MobileDock({
-  theme,
-  onToggleTheme,
-  onOpenPalette,
-  isDockHidden,
-  onRevealDock,
-}: MobileDockProps) {
+export function MobileDock({ theme, onToggleTheme, onOpenPalette }: MobileDockProps) {
   const { content, toggleLocale } = useLanguage()
   const prefersReduced = useReducedMotion()
   const copy = content.dock
@@ -54,13 +45,8 @@ export function MobileDock({
     >
       {/* Sans `pointer-events-auto`, la barre pleine largeur capterait tous les
           taps de la bande basse de l'écran, en dehors de la pilule.
-          Elle se replie au défilement vers le bas, comme le Dock desktop. */}
-      <div
-        onFocusCapture={onRevealDock}
-        className={`glass-top-highlight pointer-events-auto flex items-center gap-1 rounded-2xl border border-line bg-surface/80 p-1.5 shadow-2xl shadow-blue-950/20 backdrop-blur-xl transition-[transform,opacity] duration-300 ease-out dark:bg-surface/60 dark:shadow-black/50 ${
-          isDockHidden ? 'translate-y-[150%] opacity-0' : 'translate-y-0 opacity-100'
-        }`}
-      >
+          Elle reste affichée en permanence, comme le Dock desktop. */}
+      <div className="glass-top-highlight pointer-events-auto flex items-center gap-1 rounded-2xl border border-line bg-surface/80 p-1.5 shadow-2xl shadow-blue-950/20 backdrop-blur-xl dark:bg-surface/60 dark:shadow-black/50">
         {actions.map((action) => {
           const Icon = action.icon
 
