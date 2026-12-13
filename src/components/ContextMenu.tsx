@@ -175,6 +175,10 @@ export function ContextMenu({ onOpenPalette, isDialogOpen }: ContextMenuProps) {
   // Déclenchement : on laisse passer tout ce qui relève de la sélection de texte.
   useEffect(() => {
     const handleContextMenu = (event: MouseEvent) => {
+      // Sur iPhone et iPad, l'appui long doit garder le menu natif de Safari
+      // (ouvrir le lien, copier). Le menu du site reste réservé à la souris.
+      if (window.matchMedia('(pointer: coarse)').matches) return
+
       if (event.shiftKey) return
       if (window.getSelection()?.toString().trim()) return
 
