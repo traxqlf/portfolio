@@ -25,12 +25,15 @@ import { Skills } from './components/Skills'
 import { Timeline } from './components/Timeline'
 import type { Project } from './data/portfolio'
 import { useLanguage } from './hooks/useLanguage'
+import { useSectionAtBottom } from './hooks/useSectionAtBottom'
 import { useTheme } from './hooks/useTheme'
 
 export default function App() {
   const { theme, toggleTheme } = useTheme()
   const { content } = useLanguage()
   const prefersReduced = useReducedMotion()
+  // Le Dock laisse la place à la scène de projets dès qu'elle atteint le bas.
+  const isProjectsAtBottom = useSectionAtBottom('projects')
   const { scrollYProgress } = useScroll()
   const readingProgress = useSpring(scrollYProgress, { stiffness: 200, damping: 30 })
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
@@ -138,10 +141,20 @@ export default function App() {
         <ContextMenu onOpenPalette={openPalette} isDialogOpen={isDialogOpen} />
 
         {/* Dock flottant : navigation et bascules sur desktop. */}
-        <FloatingDock theme={theme} onToggleTheme={toggleTheme} onOpenPalette={openPalette} />
+        <FloatingDock
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onOpenPalette={openPalette}
+          isHidden={isProjectsAtBottom}
+        />
 
         {/* Barre de commandes mobile : mêmes bascules, toujours au doigt. */}
-        <MobileDock theme={theme} onToggleTheme={toggleTheme} onOpenPalette={openPalette} />
+        <MobileDock
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onOpenPalette={openPalette}
+          isHidden={isProjectsAtBottom}
+        />
 
         {/* Curseur morphique : désactivé de lui-même hors pointeur fin. */}
         <MorphCursor />

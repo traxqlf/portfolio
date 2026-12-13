@@ -106,10 +106,12 @@ function projectProgressAt(progress: number, index: number): number {
 interface ShowcaseArtworkProps {
   project: Project
   accent: AccentStyles
+  /** `contain` garde la capture entière quand le châssis peut rétrécir. */
+  fit?: 'cover' | 'contain'
 }
 
 /** Contenu de l'écran : capture du projet, sinon repli dégradé + icône. */
-function ShowcaseArtwork({ project, accent }: ShowcaseArtworkProps) {
+function ShowcaseArtwork({ project, accent, fit = 'cover' }: ShowcaseArtworkProps) {
   const { content } = useLanguage()
   const [imageFailed, setImageFailed] = useState(false)
   // Le châssis téléphone préfère la capture portrait quand elle existe ; elle
@@ -142,7 +144,9 @@ function ShowcaseArtwork({ project, accent }: ShowcaseArtworkProps) {
       darkSrc={imageDarkSrc}
       alt={`${content.projects.previewAlt} ${project.title}`}
       onError={() => setImageFailed(true)}
-      className="size-full object-cover object-top"
+      className={
+        fit === 'contain' ? 'size-full object-contain' : 'size-full object-cover object-top'
+      }
     />
   )
 }
@@ -151,14 +155,12 @@ function ShowcaseArtwork({ project, accent }: ShowcaseArtworkProps) {
 function ShowcaseFrame({ project, accent }: ShowcaseArtworkProps) {
   if (project.frame === 'phone') {
     return (
-      <div className="relative aspect-[9/19] h-full max-h-full w-auto max-w-full rounded-[2.2rem] border-[6px] border-zinc-800 bg-zinc-900 shadow-[0_40px_90px_-40px_rgba(0,0,0,0.75)] sm:rounded-[2.4rem] sm:border-[7px] lg:h-[min(60svh,34rem)] lg:rounded-[2.6rem] dark:border-zinc-700">
+      /* Le rapport est celui de la capture (1170 × 2532) : rien n'est rogné.
+         Pas d'îlot logiciel : il recouvrait l'en-tête de l'app sur les petits
+         téléphones. Le châssis seul suffit à lire le format téléphone. */
+      <div className="relative aspect-[1170/2532] h-full max-h-full w-auto max-w-full rounded-[2.2rem] border-[6px] border-zinc-800 bg-zinc-900 shadow-[0_40px_90px_-40px_rgba(0,0,0,0.75)] sm:rounded-[2.4rem] sm:border-[7px] lg:h-[min(60svh,34rem)] lg:rounded-[2.6rem] dark:border-zinc-700">
         <div className="absolute inset-0 overflow-hidden rounded-[1.8rem] bg-canvas sm:rounded-[2rem]">
           <ShowcaseArtwork project={project} accent={accent} />
-          {/* Dynamic Island */}
-          <div
-            aria-hidden="true"
-            className="absolute top-2 left-1/2 h-4 w-16 -translate-x-1/2 rounded-full bg-zinc-950"
-          />
         </div>
       </div>
     )
@@ -182,10 +184,13 @@ function ShowcaseFrame({ project, accent }: ShowcaseArtworkProps) {
   const isPortrait = project.portrait === true
 
   return (
+    /* Portrait : 741 × (900 px de capture + 36 px de barre de fenêtre).
+       La hauteur disponible pilote la largeur, à toutes les tailles, pour que
+       la fenêtre ne dépasse jamais la scène ni le sélecteur. */
     <div
       className={`flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-[0_40px_90px_-45px_rgba(0,0,0,0.6)] ${
         isPortrait
-          ? 'w-full max-w-[min(100%,calc((42dvh_-_3rem)*0.8))] sm:max-w-[min(100%,calc((46dvh_-_3rem)*0.8))] lg:max-w-[24rem]'
+          ? 'aspect-[741/936] h-full max-h-full w-auto max-w-full lg:max-h-[min(60svh,30rem)]'
           : 'max-h-full w-full max-w-3xl lg:max-h-[60svh]'
       }`}
     >
@@ -197,8 +202,10 @@ function ShowcaseFrame({ project, accent }: ShowcaseArtworkProps) {
           <span className="size-2.5 rounded-full bg-[#28c840]" />
         </div>
       </div>
-      <div className={`relative bg-canvas ${isPortrait ? 'aspect-[4/5]' : 'aspect-video'}`}>
-        <ShowcaseArtwork project={project} accent={accent} />
+      {/* Portrait : la hauteur disponible pilote la largeur (rapport capture +
+          barre de fenêtre) et la capture reste entière plutôt que rognée. */}
+      <div className={`relative bg-canvas ${isPortrait ? 'min-h-0 flex-1' : 'aspect-video'}`}>
+        <ShowcaseArtwork project={project} accent={accent} fit={isPortrait ? 'contain' : 'cover'} />
       </div>
     </div>
   )
@@ -347,7 +354,7 @@ function ShowcaseLayer({
                 ? undefined
                 : { rotateX: frameTilt, scale: frameStretch, transformPerspective: 1200 }
             }
-            className="flex h-full max-h-full w-full max-w-full items-center justify-center lg:h-auto lg:max-h-none"
+            className="flex h-full max-h-full w-full max-w-full items-center justify-center"
           >
             <button
               type="button"
@@ -500,13 +507,14 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
 
   return (
     <div ref={showcaseRef} className="relative h-[340svh] lg:h-[400svh]">
-      {/* `pb-20` sous `md` réserve la barre de commandes mobile ; dès `md`,
-          112 px couvrent la hauteur maximale du Dock agrandi et sa marge basse.
+      {/* Le Dock s'efface pendant cette scène : plus besoin de lui réserver
+          une bande basse. Seuls l'encoche et un petit respire restent, ce qui
+          rend la maquette plus grande sur les téléphones courts.
           Le `pt` mobile est réduit : aucun îlot n'est affiché sous 768 px.
           Hauteur en `svh` : stable quand la barre du navigateur se replie. */}
       <div
         ref={stageRef}
-        className="showcase-stage sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden pt-4 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] md:pt-16 md:pb-28"
+        className="showcase-stage sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] md:pt-16 md:pb-10"
       >
         {/* Décor : trame discrète et halo diffus */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">

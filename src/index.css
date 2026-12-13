@@ -931,6 +931,20 @@ h2 {
 }
 
 /* -------------------------------------------------------------------------- */
+/*                    Vitrine de projets — très petits écrans                 */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Sous 360 px, l'îlot de la navbar recouvre la pastille de catégorie de la
+ * scène. L'avancement reste lisible dans la scène (01/04) et dans le sélecteur.
+ */
+@media (max-width: 22.5rem) {
+  .showcase-island {
+    display: none;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
 /*                    Vitrine de projets — écrans peu hauts                   */
 /* -------------------------------------------------------------------------- */
 
@@ -959,15 +973,14 @@ h2 {
   }
 
   /*
-   * Les cibles tactiles de 44 px et la barre mobile prennent de la hauteur :
-   * on récupère l'espace sur les marges de la scène, pas sur la maquette.
-   * La barre mobile occupe 56 px ; `padding-bottom: 3.5rem` la laisse affleurer
-   * sans la chevaucher.
+   * Les cibles tactiles de 44 px prennent de la hauteur : on récupère l'espace
+   * sur les marges de la scène, pas sur la maquette. Le Dock étant effacé
+   * pendant la scène, le bas ne réserve plus sa hauteur.
    */
   .showcase-stage {
     padding-top: 0.5rem;
-    /* Hauteur de la barre mobile (56 px) + sa marge ; l'encoche s'ajoute. */
-    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    /* Petit respire au-dessus de la barre gestuelle, encoche comprise. */
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
   }
 
   .showcase-stage > nav {

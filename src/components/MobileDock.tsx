@@ -1,6 +1,7 @@
-import { useReducedMotion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { Command, FolderOpen, Languages, Moon, Sun } from 'lucide-react'
 
+import { dockTransition, dockVariants } from './dockMotion'
 import { scrollToProjects } from './sectionNavigation'
 import { useLanguage } from '../hooks/useLanguage'
 import type { Theme } from '../hooks/useTheme'
@@ -9,14 +10,22 @@ interface MobileDockProps {
   theme: Theme
   onToggleTheme: () => void
   onOpenPalette: () => void
+  /** La scène de projets occupe le bas de l'écran : la barre s'efface. */
+  isHidden?: boolean
 }
 
 /**
  * Barre mobile : sous `md`, le Dock flottant et l'îlot contextuel sont absents.
- * Ces quatre commandes restent donc toujours accessibles au doigt, et la
- * palette ouvre ensuite la navigation, les projets et les actions restantes.
+ * Ces quatre commandes restent accessibles au doigt, sauf pendant la scène de
+ * projets où la barre s'efface ; la palette ouvre ensuite la navigation, les
+ * projets et les actions restantes.
  */
-export function MobileDock({ theme, onToggleTheme, onOpenPalette }: MobileDockProps) {
+export function MobileDock({
+  theme,
+  onToggleTheme,
+  onOpenPalette,
+  isHidden = false,
+}: MobileDockProps) {
   const { content, toggleLocale } = useLanguage()
   const prefersReduced = useReducedMotion()
   const copy = content.dock
@@ -39,13 +48,19 @@ export function MobileDock({ theme, onToggleTheme, onOpenPalette }: MobileDockPr
   ]
 
   return (
-    <nav
+    <motion.nav
       aria-label={copy.label}
+      initial={false}
+      animate={isHidden ? 'hidden' : 'visible'}
+      variants={dockVariants}
+      transition={dockTransition(prefersReduced)}
+      aria-hidden={isHidden || undefined}
+      inert={isHidden || undefined}
       className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] md:hidden"
     >
       {/* Sans `pointer-events-auto`, la barre pleine largeur capterait tous les
           taps de la bande basse de l'écran, en dehors de la pilule.
-          Elle reste affichée en permanence, comme le Dock desktop. */}
+          Elle s'efface pendant la scène de projets, comme le Dock desktop. */}
       <div className="glass-top-highlight pointer-events-auto flex items-center gap-1 rounded-2xl border border-line bg-surface/80 p-1.5 shadow-2xl shadow-blue-950/20 backdrop-blur-xl dark:bg-surface/60 dark:shadow-black/50">
         {actions.map((action) => {
           const Icon = action.icon
@@ -63,6 +78,6 @@ export function MobileDock({ theme, onToggleTheme, onOpenPalette }: MobileDockPr
           )
         })}
       </div>
-    </nav>
+    </motion.nav>
   )
 }

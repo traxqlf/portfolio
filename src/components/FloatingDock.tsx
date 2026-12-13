@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
+import { dockTransition, dockVariants } from './dockMotion'
 import { scrollToProjects } from './sectionNavigation'
 import { useLanguage } from '../hooks/useLanguage'
 import type { Theme } from '../hooks/useTheme'
@@ -24,6 +25,8 @@ interface FloatingDockProps {
   theme: Theme
   onToggleTheme: () => void
   onOpenPalette: () => void
+  /** La scène de projets occupe le bas de l'écran : le Dock s'efface. */
+  isHidden?: boolean
 }
 
 interface DockAction {
@@ -98,7 +101,12 @@ function DockIcon({ action, mouseX }: DockIconProps) {
  * `md`, la page se parcourt au défilement et le header ne revient que pendant
  * la scène des projets.
  */
-export function FloatingDock({ theme, onToggleTheme, onOpenPalette }: FloatingDockProps) {
+export function FloatingDock({
+  theme,
+  onToggleTheme,
+  onOpenPalette,
+  isHidden = false,
+}: FloatingDockProps) {
   const { content, toggleLocale } = useLanguage()
   const { isBlueprint, toggleBlueprint } = useUiState()
   const copy = content.dock
@@ -169,10 +177,18 @@ export function FloatingDock({ theme, onToggleTheme, onOpenPalette }: FloatingDo
     /*
      * Le positionnement vit sur le conteneur : `.glass-top-highlight` pose
      * `position: relative` et écraserait le `fixed` posé sur le même élément.
-     * Le Dock reste affiché en permanence ; les sections réservent leur marge
-     * basse pour qu'il ne passe pas sur le contenu.
+     * Le Dock s'efface en douceur quand la scène de projets arrive en bas de
+     * l'écran, puis revient à sa sortie.
      */
-    <div className="fixed inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom,0px))] z-40 hidden justify-center px-3 md:flex">
+    <motion.div
+      initial={false}
+      animate={isHidden ? 'hidden' : 'visible'}
+      variants={dockVariants}
+      transition={dockTransition(prefersReduced)}
+      aria-hidden={isHidden || undefined}
+      inert={isHidden || undefined}
+      className="fixed inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom,0px))] z-40 hidden justify-center px-3 md:flex"
+    >
       <div
         role="toolbar"
         aria-label={copy.label}
@@ -189,6 +205,6 @@ export function FloatingDock({ theme, onToggleTheme, onOpenPalette }: FloatingDo
           </Fragment>
         ))}
       </div>
-    </div>
+    </motion.div>
   )
 }
