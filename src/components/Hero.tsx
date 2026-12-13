@@ -142,12 +142,6 @@ export function Hero({ onOpenProject }: HeroProps) {
               « Reverger » est plus large que la moitié de la grille à 84 px et
               empiète sinon sur la gouttière. */}
           <div className="lg:col-span-6 xl:col-span-7">
-            <BlurFade>
-              <span className="inline-flex items-center rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-700 shadow-[0_0_24px_-8px_rgba(16,185,129,0.55)] backdrop-blur-sm dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300 dark:shadow-[0_0_24px_-6px_rgba(52,211,153,0.45)]">
-                {profile.availability}
-              </span>
-            </BlurFade>
-
             <BlurFade delay={0.06}>
               {/* Le relief est peint par `::before` avec la même chaîne
                   (`data-text`). Ce texte généré est déclaré décoratif dans

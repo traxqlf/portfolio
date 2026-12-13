@@ -7,16 +7,62 @@
  * Spline Sans Mono) sont chargées comme sur le site, puis chaque page A4 est
  * exportée avec ses fonds et ses liens cliquables.
  *
+ * Les sources sont servies par un petit serveur HTTP local : les polices
+ * auto-hébergées se chargent ainsi comme sur le site, sans blocage CORS en
+ * `file://`.
+ *
  * Usage : `npm run cv`
  * Navigateur : `CHROME_BIN=/chemin/vers/chrome npm run cv` pour en imposer un.
  */
 import { existsSync, readdirSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
+import { createServer } from 'node:http'
 import path from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 
 import puppeteer from 'puppeteer-core'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+
+/** Types servis au navigateur : HTML, CSS, polices et images du CV. */
+const contentTypes = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.woff2': 'font/woff2',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+}
+
+/** Seuls les sources du CV et les polices locales sont servis. */
+const servedRoots = ['scripts', 'public/fonts'].map((dir) => path.join(root, dir) + path.sep)
+
+/** Sert le dépôt sur 127.0.0.1 pour que les polices passent par HTTP. */
+function startServer() {
+  const server = createServer(async (request, response) => {
+    const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname)
+    const file = path.join(root, pathname)
+    const hasDotfile = pathname.split('/').some((part) => part.startsWith('.'))
+
+    if (hasDotfile || !servedRoots.some((prefix) => file.startsWith(prefix))) {
+      response.writeHead(403).end()
+      return
+    }
+
+    try {
+      const body = await readFile(file)
+      response.writeHead(200, {
+        'Content-Type': contentTypes[path.extname(file)] ?? 'application/octet-stream',
+      })
+      response.end(body)
+    } catch {
+      response.writeHead(404).end()
+    }
+  })
+
+  return new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => resolve(server))
+  })
+}
 
 /** Une entrée par langue : la source imprimable et le PDF public. */
 const jobs = [
@@ -64,15 +110,24 @@ if (!browserPath) {
   process.exit(1)
 }
 
+const server = await startServer()
+const port = server.address().port
+
 const browser = await puppeteer.launch({
   executablePath: browserPath,
-  args: ['--no-sandbox', '--disable-dev-shm-usage', '--force-color-profile=srgb'],
+  args: [
+    '--no-sandbox',
+    '--disable-dev-shm-usage',
+    '--force-color-profile=srgb',
+    // Un proxy système ne doit pas intercepter le serveur local des polices.
+    '--no-proxy-server',
+  ],
 })
 
 try {
   for (const job of jobs) {
     const page = await browser.newPage()
-    await page.goto(pathToFileURL(path.join(root, job.source)).href, { waitUntil: 'networkidle0' })
+    await page.goto(`http://127.0.0.1:${port}/${job.source}`, { waitUntil: 'networkidle0' })
     await page.evaluate(() => document.fonts.ready)
 
     // Garde-fou : chaque CV doit tenir sur une seule page A4 (297 mm = 1122,5 px à 96 dpi).
@@ -80,6 +135,26 @@ try {
       const sheet = document.querySelector('.page')
       return sheet ? sheet.getBoundingClientRect().height : 0
     })
+    if (height === 0) {
+      throw new Error(`La feuille .page est introuvable dans ${job.source} : export annulé.`)
+    }
+
+    // Sans cette vérification, une police manquante produirait un CV en Arial
+    // sans que rien ne le signale.
+    const fonts = await page.evaluate(() => ({
+      syne: document.fonts.check('800 12pt Syne'),
+      ranade: document.fonts.check('400 8.6pt Ranade'),
+      spline: document.fonts.check('500 6.6pt "Spline Sans Mono"'),
+    }))
+    const missingFonts = Object.entries(fonts)
+      .filter(([, loaded]) => !loaded)
+      .map(([name]) => name)
+    if (missingFonts.length > 0) {
+      throw new Error(
+        `Polices non chargées pour le CV ${job.label} (${missingFonts.join(', ')}) : export annulé.`,
+      )
+    }
+
     const a4Height = (297 * 96) / 25.4
     if (height > a4Height + 1) {
       throw new Error(
@@ -100,4 +175,5 @@ try {
   }
 } finally {
   await browser.close()
+  server.close()
 }

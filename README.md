@@ -35,7 +35,9 @@ npm run cv        # régénère les deux CV PDF (Chrome requis)
 npm run preview   # sert dist/
 ```
 
-Le CV se modifie dans `scripts/cv-source.html` (français) et `scripts/cv-source-en.html` (anglais), avec la feuille commune `scripts/cv.css` : mêmes polices et couleurs que le site. `npm run cv` exporte les deux PDF A4 et refuse un rendu qui dépasse une page.
+Le CV se modifie dans `scripts/cv-source.html` (français) et `scripts/cv-source-en.html` (anglais), avec la feuille commune `scripts/cv.css` : mêmes polices et couleurs que le site. `npm run cv` exporte les deux PDF A4 et refuse un rendu qui dépasse une page. Un QR code en bas de la colonne latérale mène au portfolio.
+
+Les polices sont dans `public/fonts` : le site ne dépend plus de Google Fonts ni de Fontshare. L'export du CV démarre un petit serveur local pour les charger sans blocage `file://`.
 
 ## 🧱 Structure
 
@@ -53,6 +55,7 @@ scripts/
 public/
   cv.pdf             CV français téléchargeable
   cv-en.pdf          CV anglais, quand le site est en anglais
+  fonts/             Syne, Spline Sans Mono et Ranade, servies par le site
 ```
 
 ## 📬 Me contacter

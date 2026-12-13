@@ -15,7 +15,6 @@ export interface Profile {
   name: string
   role: string
   location: string
-  availability: string
   email: string
   cvUrl: string
   /**
@@ -561,7 +560,6 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       ...identity,
       cvUrl: '/cv.pdf',
       role: 'Développeur Web & Logiciel',
-      availability: 'Ouvert aux opportunités',
       intro:
         'Étudiant en BTS SIO à Montpellier et développeur en alternance. Je conçois des applications web en React/TypeScript et des logiciels natifs sur macOS et Windows en Swift et Rust — par curiosité technique et pour résoudre des besoins concrets.',
     },
@@ -933,7 +931,6 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       ...identity,
       cvUrl: '/cv-en.pdf',
       role: 'Web & Software Developer',
-      availability: 'Open to opportunities',
       intro:
         'BTS SIO student in Montpellier and developer on a work-study contract. I build React/TypeScript web applications and native software on macOS and Windows in Swift and Rust — out of technical curiosity and to solve concrete needs.',
     },

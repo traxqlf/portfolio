@@ -45,22 +45,23 @@
       content="Carte de partage : Thibault Reverger, développeur web et logiciel, devant un terminal listant ses projets."
     />
 
-    <!-- Ranade (Fontshare) porte le texte courant et l'interface ; l'axe variable
-         100–700 couvre toutes les graisses utilisées par le site. -->
-    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <!-- Polices auto-hébergées : plus aucun domaine tiers avant le premier
+         rendu. Les deux fichiers critiques partent en préchargement. -->
     <link
-      href="https://api.fontshare.com/v2/css?f[]=ranade@1&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      href="/fonts/syne-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
-
-    <!-- Syne (titres d'affichage, 600–800) et Spline Sans Mono (code et
-         éléments techniques) partagent une seule requête Google Fonts. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500;600&family=Syne:wght@600;700;800&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      href="/fonts/ranade.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
 
     <!-- Applique le thème avant le premier rendu pour éviter tout flash. -->
     <script>

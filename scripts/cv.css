@@ -639,19 +639,42 @@
       }
 
       .foot .signature {
-        display: flex;
-        align-items: center;
-        gap: 2.2mm;
         color: var(--ink);
         letter-spacing: 0.02em;
         text-transform: none;
         font-size: 7.2pt;
+        white-space: nowrap;
       }
 
-      .foot .signature::before {
-        content: '';
-        width: 4mm;
-        height: 4mm;
-        border-radius: 0.9mm;
-        background: linear-gradient(135deg, #1d4ed8, #0ea5e9 55%, #059669);
+      /* QR vers le site : la version imprimée du CV mène au portfolio à jour.
+         Il vit dans la colonne latérale, qui garde de la place sous ses
+         sections : la hauteur de la page ne bouge pas. */
+      .side-qr {
+        display: flex;
+        align-items: center;
+        gap: 3.2mm;
+      }
+
+      .side-qr img {
+        flex: none;
+        width: 13mm;
+        height: 13mm;
+        border-radius: 0.8mm;
+        box-shadow: 0 0 0 0.2mm var(--panel-line);
+      }
+
+      .side-qr-label {
+        font-family: 'Spline Sans Mono', ui-monospace, monospace;
+        font-size: 5.6pt;
+        line-height: 1.45;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--subtle);
+        overflow-wrap: anywhere;
+      }
+
+      .side-qr-label strong {
+        display: block;
+        color: var(--blue);
+        font-weight: 600;
       }
