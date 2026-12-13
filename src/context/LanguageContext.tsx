@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { portfolioData } from '../data/portfolio'
@@ -8,27 +8,32 @@ import type { LanguageContextValue } from '../hooks/useLanguage'
 
 export type { Locale }
 
-/** Clé de persistance du choix de langue. */
-const STORAGE_KEY = 'portfolio-lang'
+/*
+ * Clé de persistance du choix explicite. Elle est distincte de l'ancienne
+ * (`portfolio-lang`) : cette dernière recevait aussi la langue du navigateur,
+ * pas seulement un choix. L'ignorer garantit que le français reste le défaut.
+ */
+const STORAGE_KEY = 'portfolio-locale'
 
 function isLocale(value: string | null): value is Locale {
   return value === 'fr' || value === 'en'
 }
 
-/** Choix enregistré, sinon langue du navigateur (français par défaut). */
+/** Choix explicite enregistré, sinon français : langue par défaut du portfolio. */
 function detectLocale(): Locale {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY)
     if (isLocale(stored)) return stored
   } catch {
-    // localStorage indisponible (mode privé strict) : on retombe sur le système.
+    // localStorage indisponible (mode privé strict) : le français reste le défaut.
   }
 
-  return window.navigator.language.toLowerCase().startsWith('fr') ? 'fr' : 'en'
+  return 'fr'
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(detectLocale)
+  const hasChosenLocale = useRef(false)
 
   // Langue du document, titre et description suivent la langue active.
   useEffect(() => {
@@ -39,6 +44,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute('content', meta.description)
+  }, [locale])
+
+  // Seul un choix explicite est enregistré : sans clé, le français s'applique.
+  useEffect(() => {
+    if (!hasChosenLocale.current) return
 
     try {
       window.localStorage.setItem(STORAGE_KEY, locale)
@@ -47,11 +57,15 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
   }, [locale])
 
-  const setLocale = useCallback((next: Locale) => setLocaleState(next), [])
-  const toggleLocale = useCallback(
-    () => setLocaleState((current) => (current === 'fr' ? 'en' : 'fr')),
-    [],
-  )
+  const setLocale = useCallback((next: Locale) => {
+    hasChosenLocale.current = true
+    setLocaleState(next)
+  }, [])
+
+  const toggleLocale = useCallback(() => {
+    hasChosenLocale.current = true
+    setLocaleState((current) => (current === 'fr' ? 'en' : 'fr'))
+  }, [])
 
   const value = useMemo<LanguageContextValue>(
     () => ({ locale, setLocale, toggleLocale, content: portfolioData[locale] }),

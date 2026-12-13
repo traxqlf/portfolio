@@ -402,9 +402,10 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
     setActiveIndex((current) => (current === nextIndex ? current : nextIndex))
   })
 
-  // L'onglet actif reste visible dans la barre de pilules : sous 640 px, les
-  // quatre libellés dépassent la largeur et la barre ne suit pas toute seule.
-  // Défilement horizontal local uniquement, pour ne jamais déplacer la page.
+  // L'onglet actif reste visible dans la barre de pilules. Sous 30 rem, la
+  // barre peut passer sur deux rangées centrées (cf. `.showcase-pills` dans
+  // `index.css`) ; ce recentrage reste un filet de sécurité pour les très
+  // grandes tailles de police. Défilement local, jamais celui de la page.
   useEffect(() => {
     const list = pillsRef.current
     const pill = pillRefs.current[activeIndex]
@@ -546,7 +547,7 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
         >
           <ul
             ref={pillsRef}
-            className="no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-line bg-canvas/80 p-1 shadow-lg shadow-black/5 backdrop-blur-xl"
+            className="showcase-pills no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-line bg-canvas/80 p-1 shadow-lg shadow-black/5 backdrop-blur-xl"
           >
             {projects.map((project, index) => {
               const isActive = index === activeIndex

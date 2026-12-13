@@ -906,6 +906,24 @@ h2 {
 }
 
 /* -------------------------------------------------------------------------- */
+/*                    Vitrine de projets — sélecteur étroit                   */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Sur les téléphones, les quatre libellés ne tiennent pas sur une ligne : la
+ * barre peut passer sur deux rangées centrées. Dans ce cas, la forme quitte la
+ * pilule pour un rectangle arrondi, sinon les pastilles de la première rangée
+ * dépasseraient de la courbe des extrémités.
+ */
+@media (max-width: 30rem) {
+  .showcase-pills {
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 1rem;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
 /*                    Vitrine de projets — écrans peu hauts                   */
 /* -------------------------------------------------------------------------- */
 

@@ -49,7 +49,7 @@ export function Timeline() {
         <div className="hairline-divider" />
       </div>
 
-      <div className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 md:py-24">
+      <div className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 md:py-20">
         <header className="mb-8 lg:mb-10">
           <p className="font-mono text-[0.7rem] font-medium tracking-[0.18em] text-subtle uppercase">
             {copy.eyebrow}

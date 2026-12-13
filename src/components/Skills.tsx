@@ -324,7 +324,7 @@ export function Skills({ onOpenProject }: SkillsProps) {
         <div className="stack-grid absolute inset-0 opacity-30" />
       </div>
 
-      <div className="relative mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 md:py-28">
+      <div className="relative mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 md:py-24">
         <header className="max-w-2xl">
           <p className="font-mono text-[0.7rem] font-medium tracking-[0.18em] text-subtle uppercase">
             {copy.eyebrow}

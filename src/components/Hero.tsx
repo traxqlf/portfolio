@@ -138,7 +138,10 @@ export function Hero({ onOpenProject }: HeroProps) {
           {/* ------------------------------------------------------------ */}
           {/* Colonne gauche : présentation, actions et infos rapides       */}
           {/* ------------------------------------------------------------ */}
-          <div className="lg:col-span-6">
+          {/* À partir de `xl`, la colonne de gauche prend un douzième de plus :
+              « Reverger » est plus large que la moitié de la grille à 84 px et
+              empiète sinon sur la gouttière. */}
+          <div className="lg:col-span-6 xl:col-span-7">
             <BlurFade>
               <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-700 shadow-[0_0_24px_-8px_rgba(16,185,129,0.55)] backdrop-blur-sm dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300 dark:shadow-[0_0_24px_-6px_rgba(52,211,153,0.45)]">
                 <span className="relative flex size-2" aria-hidden="true">
@@ -153,7 +156,9 @@ export function Hero({ onOpenProject }: HeroProps) {
               {/* Le pseudo-élément de relief (`content: attr(data-text)`)
                   duplique le texte : il est masqué aux lecteurs d'écran, qui
                   reçoivent le nom une seule fois via `sr-only`. */}
-              <h1 className="hero-title mt-7 font-display text-5xl font-extrabold text-balance sm:text-6xl xl:text-[5.25rem]">
+              {/* Sur les écrans étroits, la taille suit la largeur pour que
+                  « Reverger » garde une marge dans la page. */}
+              <h1 className="hero-title mt-7 font-display text-[length:min(3rem,11.5vw)] font-extrabold text-balance sm:text-6xl xl:text-[5.25rem]">
                 <span className="sr-only">{profile.name}</span>
                 <span aria-hidden="true">
                   {lastName ? (
@@ -256,7 +261,7 @@ export function Hero({ onOpenProject }: HeroProps) {
           {/* ------------------------------------------------------------ */}
           {/* Colonne droite : fenêtre éditeur + cartes flottantes          */}
           {/* ------------------------------------------------------------ */}
-          <BlurFade delay={0.18} className="relative lg:col-span-6">
+          <BlurFade delay={0.18} className="relative lg:col-span-6 xl:col-span-5">
             <div className="relative mx-auto w-full max-w-[26rem] px-1 py-6 sm:max-w-md sm:px-3">
               {/* Halo bleu derrière la composition */}
               <div
