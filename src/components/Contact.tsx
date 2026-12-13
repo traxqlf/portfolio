@@ -13,6 +13,7 @@ import {
 import type { LucideIcon } from 'lucide-react'
 
 import { BlurFade, ClipReveal } from './MotionPrimitives'
+import { ParisClock } from './ParisClock'
 import { identity } from '../data/portfolio'
 import type { MailTemplate, MailTemplateId } from '../data/portfolio'
 import { useLanguage } from '../hooks/useLanguage'
@@ -20,15 +21,6 @@ import { useUiState } from '../hooks/useUiState'
 
 /** Pseudonyme GitHub affiché à côté du lien, sans le préfixe d'URL. */
 const githubHandle = identity.githubUrl.replace(/^https?:\/\/(www\.)?github\.com\//, '@')
-
-/** Heure de Paris, indépendante du fuseau de la machine du visiteur. */
-const parisClock = new Intl.DateTimeFormat('fr-FR', {
-  timeZone: 'Europe/Paris',
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-  hourCycle: 'h23',
-})
 
 /** Retard commun aux confirmations éphémères (copie, ouverture du client). */
 const FEEDBACK_DURATION = 2200
@@ -122,17 +114,10 @@ export function Contact() {
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
   const [templateId, setTemplateId] = useState<MailTemplateId | null>(null)
-  const [time, setTime] = useState(() => parisClock.format(new Date()))
 
   const toTimer = useRef<number | null>(null)
   const draftTimer = useRef<number | null>(null)
   const sentTimer = useRef<number | null>(null)
-
-  // Horloge en direct : une seconde de précision, nettoyée au démontage.
-  useEffect(() => {
-    const interval = window.setInterval(() => setTime(parisClock.format(new Date())), 1000)
-    return () => window.clearInterval(interval)
-  }, [])
 
   // Nettoyage des confirmations en cours si le composant est démonté.
   useEffect(() => {
@@ -249,7 +234,7 @@ export function Contact() {
                     <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/70" />
                     <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
                   </span>
-                  {time}
+                  <ParisClock />
                 </span>
                 <span className="font-mono text-[0.6rem] tracking-[0.16em] text-subtle uppercase">
                   {copy.liveTimeLabel}
