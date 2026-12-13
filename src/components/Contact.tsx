@@ -227,8 +227,8 @@ export function Contact() {
           {/* Accroche et disponibilité, à gauche */}
           <div className="min-w-0 lg:col-span-5">
             <ClipReveal delay={0.06}>
-              <h2 className="max-w-lg font-display text-3xl font-semibold text-balance sm:text-4xl lg:text-[2.6rem]">
-                {copy.title}
+              <h2 className="heading-section max-w-lg font-display text-3xl font-semibold text-balance sm:text-4xl lg:text-[2.6rem]">
+                <span className="heading-fill">{copy.title}</span>
               </h2>
             </ClipReveal>
 

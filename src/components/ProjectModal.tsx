@@ -116,9 +116,11 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           </p>
           <h2
             id="project-modal-title"
-            className="mt-2 text-2xl font-semibold tracking-tight text-balance sm:text-3xl"
+            className="heading-card mt-2 text-2xl font-semibold tracking-tight text-balance sm:text-3xl"
           >
-            <ProjectTitle title={project.title} />
+            <span className="heading-fill">
+              <ProjectTitle title={project.title} />
+            </span>
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-pretty text-muted">
             {project.description}

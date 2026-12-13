@@ -113,8 +113,8 @@ export function Projects({ onOpenProject }: ProjectsProps) {
               {copy.eyebrow}
             </p>
             <ClipReveal>
-              <h2 className="mt-3 text-3xl font-semibold text-balance sm:text-4xl">
-                {copy.title}
+              <h2 className="heading-section mt-3 text-3xl font-semibold text-balance sm:text-4xl">
+                <span className="heading-fill">{copy.title}</span>
               </h2>
             </ClipReveal>
             <p className="mt-4 text-base leading-relaxed text-pretty text-muted">
@@ -154,8 +154,10 @@ export function Projects({ onOpenProject }: ProjectsProps) {
 
                   <div className="flex flex-1 flex-col p-5">
                     <div className="flex items-start justify-between gap-3">
-                      <h3 className="text-base font-semibold tracking-tight">
-                        <ProjectTitle title={project.title} />
+                      <h3 className="heading-card text-base font-semibold tracking-tight">
+                        <span className="heading-fill">
+                          <ProjectTitle title={project.title} />
+                        </span>
                       </h3>
                       <ArrowUpRight
                         className="mt-0.5 size-4 shrink-0 text-subtle transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"

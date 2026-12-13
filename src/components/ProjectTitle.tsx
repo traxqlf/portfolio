@@ -12,7 +12,7 @@ export function ProjectTitle({ title }: ProjectTitleProps) {
   return (
     <>
       {title.slice(0, -1)}
-      <span className="text-blue-500 dark:text-blue-400">.</span>
+      <span className="project-title-dot text-blue-500 dark:text-blue-400">.</span>
     </>
   )
 }

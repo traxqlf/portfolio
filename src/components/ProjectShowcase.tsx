@@ -285,8 +285,10 @@ function ShowcaseLayer({
             </span>
           </div>
 
-          <h3 className="showcase-copy-title mt-3 text-2xl leading-tight font-semibold tracking-tight text-balance sm:text-3xl lg:mt-5 lg:text-4xl xl:text-5xl">
-            <ProjectTitle title={project.title} />
+          <h3 className="heading-card showcase-copy-title mt-3 text-2xl leading-tight font-semibold tracking-tight text-balance sm:text-3xl lg:mt-5 lg:text-4xl xl:text-5xl">
+            <span className="heading-fill">
+              <ProjectTitle title={project.title} />
+            </span>
           </h3>
 
           {/* Mobile : la description complète reste lisible, sans coupure. */}

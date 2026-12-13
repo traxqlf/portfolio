@@ -229,7 +229,9 @@ function PoleCard({ pole, projectsLabel, projects, onOpenProject }: PoleCardProp
           <Visual />
         </PreviewStrip>
 
-        <h3 className="mt-5 font-display text-xl font-bold">{pole.title}</h3>
+        <h3 className="heading-card mt-5 font-display text-xl font-bold">
+          <span className="heading-fill">{pole.title}</span>
+        </h3>
         <p className="mt-2 text-sm leading-relaxed text-pretty text-muted">{pole.description}</p>
 
         <ul className="mt-5 flex flex-wrap gap-2">
@@ -328,8 +330,8 @@ export function Skills({ onOpenProject }: SkillsProps) {
             {copy.eyebrow}
           </p>
           <ClipReveal>
-            <h2 className="mt-3 text-3xl font-semibold text-balance sm:text-4xl">
-              {copy.title}
+            <h2 className="heading-section mt-3 text-3xl font-semibold text-balance sm:text-4xl">
+              <span className="heading-fill">{copy.title}</span>
             </h2>
           </ClipReveal>
           <p className="mt-4 text-base leading-relaxed text-pretty text-muted">
@@ -375,8 +377,8 @@ export function Skills({ onOpenProject }: SkillsProps) {
             </PreviewStrip>
 
             <div className="mt-5 flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between xl:gap-10">
-              <h3 className="font-display shrink-0 text-xl font-bold sm:text-2xl">
-                {copy.workflow.title}
+              <h3 className="heading-card font-display shrink-0 text-xl font-bold sm:text-2xl">
+                <span className="heading-fill">{copy.workflow.title}</span>
               </h3>
               <p className="max-w-3xl text-sm leading-relaxed text-pretty text-muted xl:text-right">
                 {copy.workflow.description}

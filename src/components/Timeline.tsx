@@ -55,8 +55,8 @@ export function Timeline() {
             {copy.eyebrow}
           </p>
           <ClipReveal>
-            <h2 className="mt-3 text-3xl font-semibold text-balance sm:text-4xl">
-              {copy.title}
+            <h2 className="heading-section mt-3 text-3xl font-semibold text-balance sm:text-4xl">
+              <span className="heading-fill">{copy.title}</span>
             </h2>
             <p className="mt-3 max-w-4xl text-base leading-relaxed text-pretty text-slate-600 sm:text-lg dark:text-slate-400">
               {copy.description}
@@ -205,8 +205,8 @@ export function Timeline() {
                       ) : null}
                     </span>
 
-                    <h3 className="mt-2 font-display text-xl leading-snug font-bold text-balance text-ink">
-                      {item.title}
+                    <h3 className="heading-card mt-2 font-display text-xl leading-snug font-bold text-balance text-ink">
+                      <span className="heading-fill">{item.title}</span>
                     </h3>
 
                     <div className="hairline-divider my-5" />

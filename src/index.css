@@ -353,15 +353,6 @@
     text-wrap: pretty;
   }
 
-  /* Texte en dégradé bleu classique (à réserver aux titres). */
-  .text-gradient {
-    @apply bg-linear-to-r from-blue-600 via-blue-500 to-sky-400 bg-clip-text text-transparent;
-  }
-
-  .dark .text-gradient {
-    @apply from-blue-400 via-blue-500 to-sky-300;
-  }
-
   /*
    * Variante pour une surface portant du texte (pastille de filtre active) :
    * suffisamment dense en clair pour garder le texte lisible.
@@ -451,6 +442,170 @@ h2 {
 .hero-title {
   letter-spacing: -0.035em;
   line-height: 0.98;
+}
+
+/*
+ * Relief du titre : dégradé vertical zénithal sur le texte, tranche solide et
+ * ombre portée sur un pseudo-élément placé derrière. Le texte est transparent
+ * (`background-clip: text`), donc les ombres doivent vivre sur `::before`, avec
+ * la même chaîne de caractères fournie par `data-text`.
+ */
+.hero-title-relief {
+  position: relative;
+  display: inline-block;
+  /* Mode clair : le gris clair final garde l'intérieur des lettres lisible
+     sur le fond `--canvas` très pâle. */
+  background-image: linear-gradient(to bottom, #ffffff 0%, #cbd5e1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Tranche solide (1 à 3 px), puis ombre d'élévation. */
+.hero-title-relief::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-shadow:
+    0 1px 0 var(--relief-edge-1),
+    0 2px 0 var(--relief-edge-2),
+    0 3px 0 var(--relief-edge-3),
+    var(--relief-lift);
+}
+
+.hero-title-relief--pearl {
+  --relief-edge-1: #94a3b8;
+  --relief-edge-2: #64748b;
+  --relief-edge-3: #475569;
+  --relief-lift: 0 8px 18px rgba(15, 23, 42, 0.2);
+}
+
+.hero-title-relief--azure {
+  --relief-edge-1: #38bdf8;
+  --relief-edge-2: #0284c7;
+  --relief-edge-3: #075985;
+  --relief-lift: 0 6px 14px rgba(2, 132, 199, 0.24);
+  background-image: linear-gradient(to bottom, #7dd3fc 0%, #38bdf8 100%);
+}
+
+/* Mode sombre : nacre plus claire, tranche profonde et ombre large. */
+.dark .hero-title-relief--pearl {
+  background-image: linear-gradient(to bottom, #ffffff 0%, #e2e8f0 100%);
+  --relief-edge-1: #cbd5e1;
+  --relief-edge-2: #94a3b8;
+  --relief-edge-3: #64748b;
+  --relief-lift: 0 12px 24px rgba(0, 0, 0, 0.55);
+}
+
+.dark .hero-title-relief--azure {
+  --relief-edge-1: #0284c7;
+  --relief-edge-2: #0369a1;
+  --relief-edge-3: #075985;
+  --relief-lift: 0 12px 24px rgba(2, 132, 199, 0.35);
+}
+
+/*
+ * Titres de section : même famille de relief que le hero, deux crans plus bas.
+ * Le titre et son dégradé vivent sur deux éléments, car Safari gère mal un
+ * `background-clip: text` transparent et un `filter` posé sur le même nœud.
+ * `.heading-section` / `.heading-card` portent l'ombre, `.heading-fill` (span
+ * enfant) porte le dégradé. Un titre sans ce span reste net, mais sans reflet.
+ */
+
+/* Section : tranche d'un pixel et ombre douce. */
+.heading-section {
+  filter: drop-shadow(0 1px 0 #cbd5e1) drop-shadow(0 4px 10px rgba(15, 23, 42, 0.12));
+}
+
+/* Carte : pas de tranche, seulement le reflet et une ombre courte. */
+.heading-card {
+  filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.12));
+}
+
+.dark .heading-section {
+  filter: drop-shadow(0 1px 0 #475569) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.4));
+}
+
+.dark .heading-card {
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+}
+
+/* Dégradé zénithal. `display: block` garde un seul dégradé sur un titre à
+ * plusieurs lignes, comme s'il était posé sur le titre lui-même. */
+.heading-fill {
+  display: block;
+  background-image: linear-gradient(to bottom, #0f172a 0%, #334155 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.dark .heading-fill {
+  background-image: linear-gradient(to bottom, #ffffff 0%, #cbd5e1 100%);
+}
+
+/*
+ * Le point d'accent de `ProjectTitle` garde sa propre couleur : sans cela, la
+ * découpe transparente du titre l'efface.
+ */
+.heading-fill .project-title-dot {
+  -webkit-text-fill-color: currentColor;
+}
+
+/* Impression : les dégradés ne sont pas peints, le titre doit rester plein. */
+@media print {
+  .hero-title-relief,
+  .heading-fill,
+  .dark .heading-fill {
+    background-image: none;
+    color: CanvasText;
+    -webkit-text-fill-color: CanvasText;
+  }
+
+  .heading-section,
+  .heading-card,
+  .dark .heading-section,
+  .dark .heading-card {
+    filter: none;
+  }
+
+  .hero-title-relief::before {
+    display: none;
+  }
+}
+
+/* Contraste forcé : on rend le texte plein, sinon la découpe transparente
+   laisserait un titre vide. */
+@media (forced-colors: active) {
+  .hero-title-relief {
+    background-image: none;
+    color: CanvasText;
+    -webkit-text-fill-color: CanvasText;
+  }
+
+  .hero-title-relief::before,
+  .heading-section,
+  .heading-card,
+  .dark .heading-section,
+  .dark .heading-card {
+    filter: none;
+  }
+
+  .heading-fill,
+  .dark .heading-fill {
+    background-image: none;
+    color: CanvasText;
+    -webkit-text-fill-color: CanvasText;
+  }
+
+  .hero-title-relief::before {
+    display: none;
+  }
 }
 
 /* -------------------------------------------------------------------------- */

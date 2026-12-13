@@ -150,14 +150,31 @@ export function Hero({ onOpenProject }: HeroProps) {
             </BlurFade>
 
             <BlurFade delay={0.06}>
+              {/* Le pseudo-élément de relief (`content: attr(data-text)`)
+                  duplique le texte : il est masqué aux lecteurs d'écran, qui
+                  reçoivent le nom une seule fois via `sr-only`. */}
               <h1 className="hero-title mt-7 font-display text-5xl font-extrabold text-balance sm:text-6xl xl:text-[5.25rem]">
-                {lastName ? (
-                  <>
-                    {firstName} <span className="text-gradient">{lastName}</span>
-                  </>
-                ) : (
-                  profile.name
-                )}
+                <span className="sr-only">{profile.name}</span>
+                <span aria-hidden="true">
+                  {lastName ? (
+                    <>
+                      <span
+                        className="hero-title-relief hero-title-relief--pearl"
+                        data-text={firstName}
+                      >
+                        {firstName}
+                      </span>{' '}
+                      <span
+                        className="hero-title-relief hero-title-relief--azure"
+                        data-text={lastName}
+                      >
+                        {lastName}
+                      </span>
+                    </>
+                  ) : (
+                    profile.name
+                  )}
+                </span>
               </h1>
             </BlurFade>
 
