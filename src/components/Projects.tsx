@@ -130,22 +130,7 @@ export function Projects({ onOpenProject }: ProjectsProps) {
               return (
                 <SpotlightCard
                   key={project.id}
-                  role="button"
-                  tabIndex={0}
-                  aria-haspopup="dialog"
-                  aria-label={`${copy.openDetail} : ${project.title}`}
-                  cursorLabel={copy.viewDetail}
-                  pillClassName={accent.pill}
-                  onClick={() => onOpenProject(project)}
-                  onKeyDown={(event) => {
-                    // Les liens internes gardent leur comportement clavier.
-                    if (event.target !== event.currentTarget) return
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault()
-                      onOpenProject(project)
-                    }
-                  }}
-                  className={`group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-[border-color,box-shadow] duration-300 ${accent.card} ${accent.surface}`}
+                  className={`group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-[border-color,box-shadow] duration-300 ${accent.card} ${accent.surface}`}
                 >
                   <ProjectPreview
                     project={project}
@@ -177,6 +162,16 @@ export function Projects({ onOpenProject }: ProjectsProps) {
                     </ul>
 
                     <div className="mt-auto flex flex-wrap items-center gap-2 pt-6">
+                      <button
+                        type="button"
+                        onClick={() => onOpenProject(project)}
+                        aria-haspopup="dialog"
+                        aria-label={`${copy.openDetail} : ${project.title}`}
+                        className="btn btn-primary tap-target inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+                      >
+                        <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                        {copy.viewProject}
+                      </button>
                       {project.demoUrl && (
                         <a
                           href={project.demoUrl}
