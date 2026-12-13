@@ -167,18 +167,36 @@
          Couleurs pleines et ombres en tranche : un dégradé découpé sur le texte
          ressort en rectangle à l'export PDF de Chrome. */
       .cv-name {
+        position: relative;
         display: inline-block;
+        z-index: 0;
         color: var(--ink);
-        text-shadow:
-          0 2px 0 #7d8ca1,
-          0 6px 10px rgba(15, 23, 42, 0.18);
+      }
+
+      /*
+       * Le relief est peint par `::before` avec un filtre : Chrome exporte un
+       * `text-shadow` comme du texte, donc le titre apparaîtrait trois fois
+       * dans la couche texte du PDF. Un pseudo-élément filtré est rasterisé :
+       * il reste visible, mais seul le vrai titre est sélectionnable.
+       */
+      .cv-name::before {
+        content: attr(data-text);
+        position: absolute;
+        top: 2px;
+        left: 0;
+        z-index: -1;
+        white-space: nowrap;
+        color: #7d8ca1;
+        filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.18));
       }
 
       .cv-name--azure {
         color: #38bdf8;
-        text-shadow:
-          0 2px 0 #0284c7,
-          0 6px 14px rgba(2, 132, 199, 0.24);
+      }
+
+      .cv-name--azure::before {
+        color: #0284c7;
+        filter: drop-shadow(0 4px 14px rgba(2, 132, 199, 0.24));
       }
 
       .role {
