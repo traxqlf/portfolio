@@ -58,8 +58,10 @@ export function Navbar({ onOpenProject }: NavbarProps) {
     activeShowcaseProject !== null
       ? (content.projects.items[activeShowcaseProject.index] ?? null)
       : null
-
-  if (!activeShowcaseProject || !showcasedProject) return null
+  const initials = content.profile.name
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
 
   return (
     <motion.div
@@ -87,7 +89,7 @@ export function Navbar({ onOpenProject }: NavbarProps) {
               <Check className="size-3.5" aria-hidden="true" />
               {islandNotice}
             </motion.span>
-          ) : (
+          ) : showcasedProject && activeShowcaseProject ? (
             <motion.button
               key="island-showcase"
               layout
@@ -110,6 +112,28 @@ export function Navbar({ onOpenProject }: NavbarProps) {
               </span>
               <span className="max-w-[9rem] truncate">{activeShowcaseProject.title}</span>
             </motion.button>
+          ) : (
+            /* Hors vitrine, l'îlot reste affiché : il porte l'identité du site
+               et ramène en haut de page. */
+            <motion.a
+              key="island-identity"
+              layout
+              href="#top"
+              aria-label={content.footer.backToTop}
+              initial={prefersReduced ? false : { opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={islandSpring}
+              className="tap-target flex items-center gap-2 rounded-full border border-control-line bg-elevated px-2.5 py-1 font-mono text-xs whitespace-nowrap text-muted transition-colors hover:text-ink"
+            >
+              <span
+                aria-hidden="true"
+                className="grid size-5 shrink-0 place-items-center rounded-full bg-blue-600 text-[0.6rem] font-semibold tracking-[0.02em] text-white"
+              >
+                {initials}
+              </span>
+              <span className="max-w-[9rem] truncate">{content.profile.name}</span>
+            </motion.a>
           )}
         </AnimatePresence>
       </motion.div>

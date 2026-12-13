@@ -258,7 +258,10 @@ function ShowcaseLayer({
       style={{ opacity }}
       aria-hidden={!isActive}
       inert={!isActive}
-      className={`absolute inset-0 ${isActive ? 'pointer-events-auto' : 'pointer-events-none'}`}
+      /* `invisible` sur les couches inactives : leur opacité est déjà à zéro
+         au moment de la bascule, et aucune peinture résiduelle ne peut rester
+         superposée au projet courant. */
+      className={`absolute inset-0 ${isActive ? 'pointer-events-auto visible' : 'pointer-events-none invisible'}`}
     >
       <div className="showcase-layer mx-auto flex h-full w-full max-w-7xl flex-col gap-4 px-5 pt-2 pb-3 sm:gap-5 sm:px-8 sm:pt-4 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-10 lg:pt-0 lg:pb-0">
         {/* Narration & specs */}
@@ -385,7 +388,6 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
   const pillRefs = useRef<(HTMLButtonElement | null)[]>([])
   const prefersReduced = useReducedMotion()
   const [activeIndex, setActiveIndex] = useState(0)
-  const [isDesktop, setIsDesktop] = useState(false)
   const [isInView, setIsInView] = useState(false)
 
   const { scrollYProgress } = useScroll({
@@ -424,17 +426,6 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
     clamp: true,
   })
 
-  // Le header contextuel n'existe qu'à partir de `md` : en dessous, la scène
-  // tourne quand même mais ne doit pas alimenter un îlot invisible.
-  useEffect(() => {
-    const media = window.matchMedia('(min-width: 768px)')
-    const sync = () => setIsDesktop(media.matches)
-
-    sync()
-    media.addEventListener('change', sync)
-    return () => media.removeEventListener('change', sync)
-  }, [])
-
   // Avant ou après la scène, l'îlot reprend sa forme de repos.
   useEffect(() => {
     const container = showcaseRef.current
@@ -451,7 +442,7 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
 
   // N'alimente le contexte que lorsque la scène est réellement visible.
   useEffect(() => {
-    if (!isDesktop || !isInView) {
+    if (!isInView) {
       onShowcaseChange(null)
       return
     }
@@ -480,7 +471,7 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
 
     emit(scrollYProgress.get())
     return scrollYProgress.on('change', emit)
-  }, [isDesktop, isInView, onShowcaseChange, projects, scrollYProgress])
+  }, [isInView, onShowcaseChange, projects, scrollYProgress])
 
   // Démontage (mouvement réduit activé en cours de visite) : on nettoie l'îlot.
   useEffect(() => () => onShowcaseChange(null), [onShowcaseChange])
