@@ -449,6 +449,12 @@ h2 {
  * dégradé azur), la tranche solide et l'ombre portée d'un pseudo-élément
  * placé derrière. Le texte est transparent (`background-clip: text`), donc
  * les ombres vivent sur `::before`, avec la même chaîne via `data-text`.
+ *
+ * Cette copie est purement décorative : le texte alternatif vide de
+ * `content` la retire de l'arbre d'accessibilité, et le nom n'est lu qu'une
+ * fois, par le vrai texte du titre. La première déclaration sert de repli aux
+ * navigateurs qui ne connaissent pas le texte alternatif : le rendu reste
+ * alors identique, seul le masquage aux lecteurs d'écran est perdu.
  */
 .hero-title-relief {
   position: relative;
@@ -462,6 +468,7 @@ h2 {
 /* Tranche solide (1 à 3 px), puis ombre d'élévation. */
 .hero-title-relief::before {
   content: attr(data-text);
+  content: attr(data-text) / '';
   position: absolute;
   inset: 0;
   z-index: -1;

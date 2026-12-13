@@ -153,33 +153,31 @@ export function Hero({ onOpenProject }: HeroProps) {
             </BlurFade>
 
             <BlurFade delay={0.06}>
-              {/* Le pseudo-élément de relief (`content: attr(data-text)`)
-                  duplique le texte : il est masqué aux lecteurs d'écran, qui
-                  reçoivent le nom une seule fois via `sr-only`. */}
+              {/* Le relief est peint par `::before` avec la même chaîne
+                  (`data-text`). Ce texte généré est déclaré décoratif dans
+                  `index.css` (`content: attr(data-text) / ''`) : le nom n'est
+                  donc lu qu'une fois, par le vrai texte du titre. */}
               {/* Sur les écrans étroits, la taille suit la largeur pour que
                   « Reverger » garde une marge dans la page. */}
               <h1 className="hero-title mt-7 font-display text-[length:min(3rem,11.5vw)] font-extrabold text-balance sm:text-6xl xl:text-[5.25rem]">
-                <span className="sr-only">{profile.name}</span>
-                <span aria-hidden="true">
-                  {lastName ? (
-                    <>
-                      <span
-                        className="hero-title-relief hero-title-relief--ink"
-                        data-text={firstName}
-                      >
-                        {firstName}
-                      </span>{' '}
-                      <span
-                        className="hero-title-relief hero-title-relief--azure"
-                        data-text={lastName}
-                      >
-                        {lastName}
-                      </span>
-                    </>
-                  ) : (
-                    profile.name
-                  )}
-                </span>
+                {lastName ? (
+                  <>
+                    <span
+                      className="hero-title-relief hero-title-relief--ink"
+                      data-text={firstName}
+                    >
+                      {firstName}
+                    </span>{' '}
+                    <span
+                      className="hero-title-relief hero-title-relief--azure"
+                      data-text={lastName}
+                    >
+                      {lastName}
+                    </span>
+                  </>
+                ) : (
+                  profile.name
+                )}
               </h1>
             </BlurFade>
 
