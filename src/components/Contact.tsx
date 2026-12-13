@@ -63,13 +63,16 @@ interface ProfileLinkProps {
   handle?: string
   /** Précision lue par les lecteurs d'écran (ex. le format du fichier). */
   ariaLabel?: string
+  /** Télécharge la cible au lieu de l'ouvrir (CV en PDF). */
+  download?: boolean
 }
 
 /** Un lien de profil du bloc contact : icône, libellé, puis flèche de sortie. */
-function ProfileLink({ href, label, icon: Icon, handle, ariaLabel }: ProfileLinkProps) {
+function ProfileLink({ href, label, icon: Icon, handle, ariaLabel, download }: ProfileLinkProps) {
   return (
     <a
       href={href}
+      download={download ? '' : undefined}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={ariaLabel}
@@ -275,6 +278,7 @@ export function Contact() {
                     label={copy.cvLink}
                     icon={Download}
                     ariaLabel={`${copy.cvLink} (PDF)`}
+                    download
                   />
                 )}
               </div>

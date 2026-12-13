@@ -212,8 +212,8 @@ export function Hero({ onOpenProject }: HeroProps) {
                 </a>
               </Magnetic>
 
-              {/* Le partage de rangée ne sert que si le CV est présent : seul,
-                  GitHub garde sa largeur naturelle. */}
+              {/* Sous 640 px, GitHub et le CV partagent la rangée : le libellé
+                  court « Mon CV » tient dans la moitié de la largeur restante. */}
               <Magnetic
                 className={`inline-flex min-w-0 sm:flex-none ${profile.hasCv ? 'flex-1' : ''}`}
               >
@@ -232,13 +232,15 @@ export function Hero({ onOpenProject }: HeroProps) {
                 <Magnetic className="inline-flex min-w-0 flex-1 sm:flex-none">
                   <a
                     href={profile.cvUrl}
+                    download
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${hero.cvCta} (PDF)`}
                     className="btn btn-secondary w-full justify-center px-4 py-3 sm:px-5"
                   >
                     <Download className="size-4 shrink-0" aria-hidden="true" />
-                    {hero.cvCta}
+                    <span className="sm:hidden">{hero.cvCtaShort}</span>
+                    <span className="hidden sm:inline">{hero.cvCta}</span>
                   </a>
                 </Magnetic>
               )}

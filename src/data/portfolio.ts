@@ -35,7 +35,7 @@ export const identity = {
   location: 'Montpellier',
   email: 'thibault.reverger28@gmail.com',
   cvUrl: '/cv.pdf',
-  hasCv: false,
+  hasCv: true,
   githubUrl: 'https://github.com/traxqlf',
   linkedinUrl: 'https://www.linkedin.com/in/thibault-reverger-a8aba7370/',
 } as const
@@ -164,6 +164,8 @@ export interface HeroScene {
 export interface HeroContent {
   projectsCta: string
   cvCta: string
+  /** Variante courte affichée sous 640 px, quand GitHub partage la rangée. */
+  cvCtaShort: string
   githubCta: string
   locationPrefix: string
   dualSkill: string
@@ -644,6 +646,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
     hero: {
       projectsCta: 'Voir mes projets',
       cvCta: 'Télécharger le CV',
+      cvCtaShort: 'Mon CV',
       githubCta: 'GitHub',
       locationPrefix: 'Basé à',
       dualSkill: 'Web & Natif',
@@ -1014,6 +1017,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
     hero: {
       projectsCta: 'View projects',
       cvCta: 'Download CV',
+      cvCtaShort: 'My CV',
       githubCta: 'GitHub',
       locationPrefix: 'Based in',
       dualSkill: 'Web & Native',
