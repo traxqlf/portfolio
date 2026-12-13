@@ -71,6 +71,7 @@ export function CommandPalette({
   const [activeIndex, setActiveIndex] = useState(0)
   const [hasCopied, setHasCopied] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const listId = 'command-palette-list'
 
   useEffect(() => {
     // Sur mobile, ne pas ouvrir le clavier tout seul : la liste serait
@@ -249,6 +250,9 @@ export function CommandPalette({
   ]
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    // Le champ pilote la liste. Une option qui a reçu le focus garde ses
+    // touches natives : Entrée doit exécuter cette option, pas l'active.
+    if (event.target !== inputRef.current) return
     if (filtered.length === 0) return
 
     if (event.key === 'ArrowDown') {
@@ -262,6 +266,9 @@ export function CommandPalette({
       filtered[activeIndex]?.run()
     }
   }
+
+  const activeCommand = filtered[activeIndex]
+  const optionId = (id: string) => `command-option-${id}`
 
   return (
     <motion.div
@@ -303,6 +310,11 @@ export function CommandPalette({
             }}
             placeholder={copy.placeholder}
             aria-label={copy.placeholder}
+            role="combobox"
+            aria-expanded={true}
+            aria-controls={listId}
+            aria-autocomplete="list"
+            aria-activedescendant={activeCommand ? optionId(activeCommand.id) : undefined}
             className="tap-target h-10 w-full bg-transparent px-2 text-base outline-none placeholder:text-subtle [@media(pointer:fine)]:text-sm"
           />
           <kbd className="hidden shrink-0 rounded border border-line bg-surface px-1.5 py-0.5 text-[11px] text-subtle sm:block">
@@ -310,7 +322,12 @@ export function CommandPalette({
           </kbd>
         </div>
 
-        <div role="listbox" aria-label={copy.title} className="max-h-[52vh] overflow-y-auto p-2">
+        <div
+          id={listId}
+          role="listbox"
+          aria-label={copy.title}
+          className="max-h-[52vh] overflow-y-auto p-2"
+        >
           {groups.map((group) => {
             const items = filtered.filter((command) => command.group === group.id)
             if (items.length === 0) return null
@@ -332,6 +349,7 @@ export function CommandPalette({
                   return (
                     <button
                       key={command.id}
+                      id={optionId(command.id)}
                       type="button"
                       role="option"
                       aria-selected={isActive}

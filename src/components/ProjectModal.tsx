@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Check, ExternalLink, Github, X } from 'lucide-react'
 
-import { ProjectImage } from './ProjectImage'
+import { ProjectMedia } from './ProjectMedia'
 import { ProjectTitle } from './ProjectTitle'
 import { projectAccents, projectIcons } from './projectVisuals'
 import { useScrollLock } from '../hooks/useScrollLock'
@@ -88,10 +88,11 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           className={`relative aspect-video overflow-hidden border-b border-line bg-linear-to-br ${accent.preview}`}
         >
           {imageSrc ? (
-            <ProjectImage
+            <ProjectMedia
               src={imageSrc}
               darkSrc={imageDarkSrc}
               alt={`${copy.previewAlt} ${project.title}`}
+              sizes="(min-width: 768px) 48rem, 100vw"
               onError={() => setImageFailed(true)}
               className="size-full object-cover object-top"
             />

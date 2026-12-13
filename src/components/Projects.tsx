@@ -4,7 +4,7 @@ import { ArrowUpRight, ExternalLink, Github } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 import { ClipReveal, SpotlightCard } from './MotionPrimitives'
-import { ProjectImage } from './ProjectImage'
+import { ProjectMedia } from './ProjectMedia'
 import { ProjectShowcase } from './ProjectShowcase'
 import { ProjectTitle } from './ProjectTitle'
 import { projectAccents, projectIcons } from './projectVisuals'
@@ -37,10 +37,11 @@ function ProjectPreview({ project, icon: Icon, accent }: ProjectPreviewProps) {
     >
       {imageSrc ? (
         <>
-          <ProjectImage
+          <ProjectMedia
             src={imageSrc}
             darkSrc={imageDarkSrc}
             alt={`${content.projects.previewAlt} ${project.title}`}
+            sizes="(min-width: 640px) 50vw, 100vw"
             onError={() => setImageFailed(true)}
             className="size-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.02]"
           />

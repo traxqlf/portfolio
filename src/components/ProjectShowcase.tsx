@@ -11,7 +11,7 @@ import {
 import type { MotionValue } from 'framer-motion'
 import { ArrowUpRight, Github } from 'lucide-react'
 
-import { ProjectImage } from './ProjectImage'
+import { ProjectMedia } from './ProjectMedia'
 import { ProjectTitle } from './ProjectTitle'
 import { projectAccents, projectIcons } from './projectVisuals'
 import type { AccentStyles } from './projectVisuals'
@@ -121,6 +121,16 @@ function ShowcaseArtwork({ project, accent, fit = 'cover' }: ShowcaseArtworkProp
   const imageSrc = source && !imageFailed ? source : null
   const imageDarkSrc =
     mobileCapture || !project.imageDark || imageFailed ? undefined : project.imageDark
+  // Largeur réellement occupée par le châssis : le navigateur peut ainsi
+  // choisir une variante adaptée au lieu de la capture pleine résolution.
+  const sizes =
+    project.frame === 'phone'
+      ? '(min-width: 1024px) 20rem, 50vw'
+      : project.frame === 'screen'
+        ? '(min-width: 1024px) 48rem, 90vw'
+        : project.portrait
+          ? '(min-width: 1024px) 26rem, 70vw'
+          : '(min-width: 1024px) 48rem, 90vw'
   const Icon = projectIcons[project.icon]
 
   if (!imageSrc) {
@@ -139,10 +149,11 @@ function ShowcaseArtwork({ project, accent, fit = 'cover' }: ShowcaseArtworkProp
   }
 
   return (
-    <ProjectImage
+    <ProjectMedia
       src={imageSrc}
       darkSrc={imageDarkSrc}
       alt={`${content.projects.previewAlt} ${project.title}`}
+      sizes={sizes}
       onError={() => setImageFailed(true)}
       className={
         fit === 'contain' ? 'size-full object-contain' : 'size-full object-cover object-top'
@@ -530,6 +541,9 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
           {projects.map((project, index) => {
             const step = showcaseSteps[index]
             if (!step) return null
+            // Seules la couche active et ses voisines restent montées : une
+            // capture lointaine ne se télécharge pas au premier écran.
+            if (Math.abs(index - activeIndex) > 1) return null
 
             return (
               <ShowcaseLayer
