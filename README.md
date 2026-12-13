@@ -24,6 +24,14 @@ Ce fil conducteur explique le site : je passe du web au natif, et j’aime compr
 - Palette de commandes (`⌘K`), mode Blueprint (`⌘I`), thème clair/sombre et version FR/EN.
 - Parcours, quatre projets détaillés et un formulaire de contact avec modèles de message.
 
+## 📱 Compatibilité
+
+Base : **iOS 16.2+ / Safari 16.2+**, Chrome 111+, Edge 111+, Firefox 113+.
+`color-mix()` fixe ce minimum ; `svh`, `dvh` et `inert` sont pris en charge.
+`text-wrap: balance` s'applique à partir de Safari 17.5 et reste ignoré avant,
+sans casser la mise en page. La cible est déclarée dans `browserslist`
+(`package.json`) et dans `build.target` / `build.cssTarget` de Vite.
+
 ## 🚀 Lancer le projet
 
 ```bash

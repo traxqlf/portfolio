@@ -11,6 +11,9 @@ const rootDir = fileURLToPath(new URL('.', import.meta.url))
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
+    // Base déclarée : iOS 16.2+ / Safari 16.2+ (color-mix, svh, inert).
+    target: 'safari16.2',
+    cssTarget: 'safari16.2',
     rolldownOptions: {
       // Deux entrées : la page française et la page anglaise statique à /en/,
       // servie aux robots sociaux avant l'exécution du JS.

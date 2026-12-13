@@ -2,6 +2,13 @@
   "name": "portfolio",
   "private": true,
   "version": "0.0.0",
+  "browserslist": [
+    "safari >= 16.2",
+    "ios_saf >= 16.2",
+    "chrome >= 111",
+    "edge >= 111",
+    "firefox >= 113"
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite",
