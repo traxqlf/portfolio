@@ -31,11 +31,11 @@ npm install
 npm run dev       # serveur local
 npm run build     # vérifie les types puis construit dist/
 npm run lint      # oxlint
-npm run cv        # régénère public/cv.pdf (Chrome requis)
+npm run cv        # régénère les deux CV PDF (Chrome requis)
 npm run preview   # sert dist/
 ```
 
-Le CV se modifie dans `scripts/cv-source.html` : mêmes polices et couleurs que le site. `npm run cv` l’exporte en PDF A4 et refuse un rendu qui dépasse une page.
+Le CV se modifie dans `scripts/cv-source.html` (français) et `scripts/cv-source-en.html` (anglais), avec la feuille commune `scripts/cv.css` : mêmes polices et couleurs que le site. `npm run cv` exporte les deux PDF A4 et refuse un rendu qui dépasse une page.
 
 ## 🧱 Structure
 
@@ -46,10 +46,13 @@ src/
   hooks/        thème, langue, état de l’interface
   index.css     tokens de design (Tailwind v4)
 scripts/
-  cv-source.html  source imprimable du CV (A4)
-  build-cv.mjs    export PDF via Chrome
+  cv.css             styles communs des deux CV
+  cv-source.html     source imprimable française (A4)
+  cv-source-en.html  source imprimable anglaise (A4)
+  build-cv.mjs       export des deux PDF via Chrome
 public/
-  cv.pdf          CV téléchargeable depuis le site
+  cv.pdf             CV français téléchargeable
+  cv-en.pdf          CV anglais, quand le site est en anglais
 ```
 
 ## 📬 Me contacter

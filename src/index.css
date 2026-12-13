@@ -445,17 +445,14 @@ h2 {
 }
 
 /*
- * Relief du titre : dégradé vertical zénithal sur le texte, tranche solide et
- * ombre portée sur un pseudo-élément placé derrière. Le texte est transparent
- * (`background-clip: text`), donc les ombres doivent vivre sur `::before`, avec
- * la même chaîne de caractères fournie par `data-text`.
+ * Relief du titre : le remplissage vient du modificateur (encre pleine ou
+ * dégradé azur), la tranche solide et l'ombre portée d'un pseudo-élément
+ * placé derrière. Le texte est transparent (`background-clip: text`), donc
+ * les ombres vivent sur `::before`, avec la même chaîne via `data-text`.
  */
 .hero-title-relief {
   position: relative;
   display: inline-block;
-  /* Mode clair : le gris clair final garde l'intérieur des lettres lisible
-     sur le fond `--canvas` très pâle. */
-  background-image: linear-gradient(to bottom, #ffffff 0%, #cbd5e1 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -477,11 +474,15 @@ h2 {
     var(--relief-lift);
 }
 
-.hero-title-relief--pearl {
+/* Prénom à l'encre : noir en thème clair, blanc cassé en thème sombre. */
+.hero-title-relief--ink {
   --relief-edge-1: #94a3b8;
   --relief-edge-2: #64748b;
   --relief-edge-3: #475569;
   --relief-lift: 0 8px 18px rgba(15, 23, 42, 0.2);
+  background-image: none;
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
 }
 
 .hero-title-relief--azure {
@@ -492,9 +493,8 @@ h2 {
   background-image: linear-gradient(to bottom, #7dd3fc 0%, #38bdf8 100%);
 }
 
-/* Mode sombre : nacre plus claire, tranche profonde et ombre large. */
-.dark .hero-title-relief--pearl {
-  background-image: linear-gradient(to bottom, #ffffff 0%, #e2e8f0 100%);
+/* Mode sombre : la couleur suit `--ink`, seule la tranche change. */
+.dark .hero-title-relief--ink {
   --relief-edge-1: #cbd5e1;
   --relief-edge-2: #94a3b8;
   --relief-edge-3: #64748b;

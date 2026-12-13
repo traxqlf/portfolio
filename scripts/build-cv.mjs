@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * Génère `public/cv.pdf` à partir de `scripts/cv-source.html`.
+ * Génère les deux CV PDF à partir de `scripts/cv-source.html` (français) et
+ * `scripts/cv-source-en.html` (anglais), avec la feuille `scripts/cv.css`.
  *
  * Le rendu passe par Chrome en mode impression : les polices (Syne, Ranade,
- * Spline Sans Mono) sont chargées comme sur le site, puis la page A4 est
+ * Spline Sans Mono) sont chargées comme sur le site, puis chaque page A4 est
  * exportée avec ses fonds et ses liens cliquables.
  *
  * Usage : `npm run cv`
@@ -16,8 +17,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import puppeteer from 'puppeteer-core'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const source = path.join(root, 'scripts/cv-source.html')
-const output = path.join(root, 'public/cv.pdf')
+
+/** Une entrée par langue : la source imprimable et le PDF public. */
+const jobs = [
+  { label: 'français', source: 'scripts/cv-source.html', output: 'public/cv.pdf' },
+  { label: 'anglais', source: 'scripts/cv-source-en.html', output: 'public/cv-en.pdf' },
+]
 
 /** Cherche un Chrome utilisable : variable d'environnement, puis caches locaux. */
 function findBrowser() {
@@ -65,31 +70,34 @@ const browser = await puppeteer.launch({
 })
 
 try {
-  const page = await browser.newPage()
-  await page.goto(pathToFileURL(source).href, { waitUntil: 'networkidle0' })
-  await page.evaluate(() => document.fonts.ready)
+  for (const job of jobs) {
+    const page = await browser.newPage()
+    await page.goto(pathToFileURL(path.join(root, job.source)).href, { waitUntil: 'networkidle0' })
+    await page.evaluate(() => document.fonts.ready)
 
-  // Garde-fou : le CV doit tenir sur une seule page A4 (297 mm = 1122,5 px à 96 dpi).
-  const height = await page.evaluate(() => {
-    const sheet = document.querySelector('.page')
-    return sheet ? sheet.getBoundingClientRect().height : 0
-  })
-  const a4Height = (297 * 96) / 25.4
-  if (height > a4Height + 1) {
-    throw new Error(
-      `Le CV dépasse une page A4 (${Math.round(height)} px pour ${Math.round(a4Height)} px). ` +
-        'Réduisez le contenu de scripts/cv-source.html avant de regénérer.',
-    )
+    // Garde-fou : chaque CV doit tenir sur une seule page A4 (297 mm = 1122,5 px à 96 dpi).
+    const height = await page.evaluate(() => {
+      const sheet = document.querySelector('.page')
+      return sheet ? sheet.getBoundingClientRect().height : 0
+    })
+    const a4Height = (297 * 96) / 25.4
+    if (height > a4Height + 1) {
+      throw new Error(
+        `Le CV ${job.label} dépasse une page A4 (${Math.round(height)} px pour ` +
+          `${Math.round(a4Height)} px). Réduisez le contenu de ${job.source}.`,
+      )
+    }
+
+    await page.pdf({
+      path: path.join(root, job.output),
+      format: 'A4',
+      printBackground: true,
+      preferCSSPageSize: true,
+      margin: { top: 0, right: 0, bottom: 0, left: 0 },
+    })
+    await page.close()
+    console.log(`CV ${job.label} généré : ${job.output}`)
   }
-
-  await page.pdf({
-    path: output,
-    format: 'A4',
-    printBackground: true,
-    preferCSSPageSize: true,
-    margin: { top: 0, right: 0, bottom: 0, left: 0 },
-  })
-  console.log(`CV généré : ${path.relative(root, output)}`)
 } finally {
   await browser.close()
 }

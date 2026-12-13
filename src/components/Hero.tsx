@@ -164,7 +164,7 @@ export function Hero({ onOpenProject }: HeroProps) {
                   {lastName ? (
                     <>
                       <span
-                        className="hero-title-relief hero-title-relief--pearl"
+                        className="hero-title-relief hero-title-relief--ink"
                         data-text={firstName}
                       >
                         {firstName}

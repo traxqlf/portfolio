@@ -19,8 +19,8 @@ export interface Profile {
   email: string
   cvUrl: string
   /**
-   * Passe à `true` une fois le PDF déposé dans `public/cv.pdf`.
-   * Tant que c'est `false`, les boutons de téléchargement sont masqués.
+   * Passe à `true` une fois les PDF déposés dans `public/cv.pdf` et
+   * `public/cv-en.pdf`. Tant que c'est `false`, les boutons sont masqués.
    */
   hasCv: boolean
   intro: string
@@ -34,7 +34,6 @@ export const identity = {
   name: 'Thibault Reverger',
   location: 'Montpellier',
   email: 'thibault.reverger28@gmail.com',
-  cvUrl: '/cv.pdf',
   hasCv: true,
   githubUrl: 'https://github.com/traxqlf',
   linkedinUrl: 'https://www.linkedin.com/in/thibault-reverger-a8aba7370/',
@@ -560,6 +559,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
     },
     profile: {
       ...identity,
+      cvUrl: '/cv.pdf',
       role: 'Développeur Web & Logiciel',
       availability: 'Ouvert aux opportunités',
       intro:
@@ -931,6 +931,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
     },
     profile: {
       ...identity,
+      cvUrl: '/cv-en.pdf',
       role: 'Web & Software Developer',
       availability: 'Open to opportunities',
       intro:
