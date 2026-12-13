@@ -1,12 +1,23 @@
+import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+
+const rootDir = fileURLToPath(new URL('.', import.meta.url))
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     rolldownOptions: {
+      // Deux entrées : la page française et la page anglaise statique à /en/,
+      // servie aux robots sociaux avant l'exécution du JS.
+      input: {
+        main: resolve(rootDir, 'index.html'),
+        en: resolve(rootDir, 'en/index.html'),
+      },
       output: {
         /*
          * Trois familles stables (React, Framer Motion, icônes) sortent du

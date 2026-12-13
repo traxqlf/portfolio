@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thibault Reverger — Web &amp; Software Developer</title>
+    <meta
+      name="description"
+      content="Portfolio of Thibault Reverger, web and software developer based in Montpellier: React, TypeScript, native macOS apps in SwiftUI, and Rust / Tauri software."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#f3f6fb" />
+
+    <!-- URL canonique de la version anglaise. -->
+    <link rel="canonical" href="https://thibaultreverger.vercel.app/en/" />
+
+    <!-- Aperçus de partage anglais, servis avant tout script. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://thibaultreverger.vercel.app/en/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="fr_FR" />
+    <meta property="og:title" content="Thibault Reverger — Web &amp; Software Developer" />
+    <meta
+      property="og:description"
+      content="Portfolio of Thibault Reverger: React, TypeScript, native macOS apps in SwiftUI, and Rust / Tauri software."
+    />
+    <meta property="og:image" content="https://thibaultreverger.vercel.app/og-image-en.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Share card: Thibault Reverger, web and software developer, in front of a terminal listing his projects."
+    />
+
+    <link rel="alternate" hreflang="fr" href="https://thibaultreverger.vercel.app/" />
+    <link rel="alternate" hreflang="en" href="https://thibaultreverger.vercel.app/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://thibaultreverger.vercel.app/" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Thibault Reverger — Web &amp; Software Developer" />
+    <meta
+      name="twitter:description"
+      content="Portfolio of Thibault Reverger: React, TypeScript, native macOS apps in SwiftUI, and Rust / Tauri software."
+    />
+    <meta name="twitter:image" content="https://thibaultreverger.vercel.app/og-image-en.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Share card: Thibault Reverger, web and software developer, in front of a terminal listing his projects."
+    />
+
+    <!-- Polices auto-hébergées : plus aucun domaine tiers avant le premier
+         rendu. Les deux fichiers critiques partent en préchargement. -->
+    <link
+      rel="preload"
+      href="/fonts/syne-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/ranade.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+
+    <!-- Applique le thème avant le premier rendu pour éviter tout flash. -->
+    <script>
+      ;(function () {
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+        var stored = null
+        try {
+          stored = localStorage.getItem('portfolio.theme')
+        } catch {
+          /* localStorage indisponible : la préférence système décide. */
+        }
+        var dark = stored === 'dark' || (stored !== 'light' && prefersDark)
+        document.documentElement.classList.toggle('dark', dark)
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+        var themeColor = document.querySelector('meta[name="theme-color"]')
+        if (themeColor) themeColor.setAttribute('content', dark ? '#050914' : '#f3f6fb')
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
