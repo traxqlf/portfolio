@@ -107,10 +107,14 @@ export function Navbar({ onOpenProject }: NavbarProps) {
                 {String(activeShowcaseProject.index + 1).padStart(2, '0')}/
                 {String(activeShowcaseProject.total).padStart(2, '0')}
               </span>
-              <span aria-hidden="true" className="text-subtle">
+              {/* Le titre est déjà affiché dans la scène : sur mobile, l'îlot
+                  reste compact pour ne pas passer sur l'en-tête du projet. */}
+              <span aria-hidden="true" className="hidden text-subtle sm:inline">
                 ·
               </span>
-              <span className="max-w-[9rem] truncate">{activeShowcaseProject.title}</span>
+              <span className="hidden max-w-[9rem] truncate sm:inline">
+                {activeShowcaseProject.title}
+              </span>
             </motion.button>
           ) : (
             /* Hors vitrine, l'îlot reste affiché : il porte l'identité du site
@@ -132,7 +136,9 @@ export function Navbar({ onOpenProject }: NavbarProps) {
               >
                 {initials}
               </span>
-              <span className="max-w-[9rem] truncate">{content.profile.name}</span>
+              <span className="hidden max-w-[9rem] truncate sm:inline">
+                {content.profile.name}
+              </span>
             </motion.a>
           )}
         </AnimatePresence>
