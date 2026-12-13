@@ -9,8 +9,12 @@ export function Footer() {
   const { content } = useLanguage()
 
   return (
-    /* Marge de sécurité basse : le Dock flottant ne doit jamais masquer les mentions. */
-    <footer data-blueprint-label={content.blueprint.sections.footer} className="pb-24 md:pb-28">
+    /* Marge de sécurité basse : le Dock flottant ne doit jamais masquer les
+       mentions. Elle inclut l'encoche et la barre gestuelle des téléphones. */
+    <footer
+      data-blueprint-label={content.blueprint.sections.footer}
+      className="pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-28"
+    >
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
         <div className="hairline-divider" />
       </div>

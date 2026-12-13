@@ -9,7 +9,7 @@ import {
   useVelocity,
 } from 'framer-motion'
 import type { MotionValue } from 'framer-motion'
-import { ArrowUpRight, ExternalLink, Github } from 'lucide-react'
+import { ArrowUpRight, Github } from 'lucide-react'
 
 import { ProjectImage } from './ProjectImage'
 import { ProjectTitle } from './ProjectTitle'
@@ -286,7 +286,8 @@ function ShowcaseLayer({
             <ProjectTitle title={project.title} />
           </h3>
 
-          <p className="showcase-copy-desc mt-2 line-clamp-3 max-w-md text-sm leading-relaxed text-pretty text-muted sm:mt-3 lg:mt-4 lg:line-clamp-none lg:text-base">
+          {/* Mobile : la description complète reste lisible, sans coupure. */}
+          <p className="showcase-copy-desc mt-2 max-w-md text-sm leading-relaxed text-pretty text-muted sm:mt-3 lg:mt-4 lg:text-base">
             {project.description}
           </p>
 
@@ -298,33 +299,25 @@ function ShowcaseLayer({
             ))}
           </ul>
 
+          {/* Deux actions seulement : ouvrir la fiche (l'architecture y est
+              détaillée) et le code source. La maquette reste cliquable. */}
           <div className="mt-3 flex flex-wrap items-center gap-1.5 sm:mt-4 lg:mt-8 lg:gap-2">
             <button
               type="button"
               onClick={() => onOpenProject(project)}
+              aria-label={`${copy.viewProject} : ${project.title}`}
+              aria-haspopup="dialog"
               className="btn btn-primary tap-target px-3 py-1.5 text-[0.7rem] sm:text-xs lg:px-4 lg:py-2.5"
             >
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              {copy.architectureCta}
+              {copy.viewProject}
             </button>
-
-            {project.demoUrl && (
-              <a
-                href={project.demoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-secondary tap-target px-3 py-1.5 text-[0.7rem] sm:text-xs lg:px-4 lg:py-2.5"
-              >
-                <ExternalLink className="size-3.5" aria-hidden="true" />
-                {copy.demo}
-              </a>
-            )}
 
             <a
               href={project.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-ghost tap-target px-2.5 py-1.5 text-[0.7rem] sm:text-xs lg:px-3.5 lg:py-2.5"
+              className="btn btn-secondary tap-target px-3 py-1.5 text-[0.7rem] sm:text-xs lg:px-4 lg:py-2.5"
             >
               <Github className="size-3.5" aria-hidden="true" />
               {copy.code}
@@ -355,14 +348,10 @@ function ShowcaseLayer({
               type="button"
               onClick={() => onOpenProject(project)}
               aria-label={`${copy.openDetail} : ${project.title}`}
+              aria-haspopup="dialog"
               className="group relative flex h-full max-h-full max-w-full cursor-pointer items-center justify-center"
             >
               <ShowcaseFrame project={project} accent={accent} />
-
-              <span className="pointer-events-none absolute right-3 bottom-3 flex items-center gap-1 rounded-full border border-white/20 bg-zinc-950/70 px-2.5 py-1 text-[0.65rem] font-medium text-white opacity-0 shadow-sm backdrop-blur-md transition-opacity duration-300 group-hover:opacity-100">
-                {copy.viewDetail}
-                <ArrowUpRight className="size-3" aria-hidden="true" />
-              </span>
             </button>
           </motion.div>
         </motion.div>
@@ -523,7 +512,7 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
           Hauteur en `svh` : stable quand la barre du navigateur se replie. */}
       <div
         ref={stageRef}
-        className="showcase-stage sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden pt-4 pb-20 md:pt-16 md:pb-28"
+        className="showcase-stage sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden pt-4 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] md:pt-16 md:pb-28"
       >
         {/* Décor : trame discrète et halo diffus */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">

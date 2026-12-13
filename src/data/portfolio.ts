@@ -25,6 +25,8 @@ export interface Profile {
   hasCv: boolean
   intro: string
   githubUrl: string
+  /** Profil LinkedIn public, ouvert dans un nouvel onglet. */
+  linkedinUrl: string
 }
 
 /** Coordonnées et nom, identiques dans les deux langues. */
@@ -35,6 +37,7 @@ export const identity = {
   cvUrl: '/cv.pdf',
   hasCv: false,
   githubUrl: 'https://github.com/traxqlf',
+  linkedinUrl: 'https://www.linkedin.com/in/thibault-reverger-a8aba7370/',
 } as const
 
 /* -------------------------------------------------------------------------- */
@@ -391,7 +394,8 @@ export interface ProjectsContent {
   demo: string
   openDetail: string
   viewDetail: string
-  architectureCta: string
+  /** Action principale d'un projet : ouvre sa fiche de détail. */
+  viewProject: string
   showcaseNav: string
   closeDetail: string
   architectureTitle: string
@@ -477,6 +481,10 @@ export interface ContactContent {
   copied: string
   /** Libellé du lien direct vers le profil GitHub. */
   github: string
+  /** Libellé du lien direct vers le profil LinkedIn. */
+  linkedin: string
+  /** Libellé du lien vers le CV (PDF). */
+  cvLink: string
   /** Légende du badge qui affiche l'heure locale en direct. */
   liveTimeLabel: string
   /** Titre de la barre de fenêtre quand aucun objet n'est saisi. */
@@ -635,7 +643,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
     },
     hero: {
       projectsCta: 'Voir mes projets',
-      cvCta: 'Télécharger mon CV',
+      cvCta: 'Télécharger le CV',
       githubCta: 'GitHub',
       locationPrefix: 'Basé à',
       dualSkill: 'Web & Natif',
@@ -661,7 +669,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       demo: 'Démo en ligne',
       openDetail: 'Ouvrir le détail du projet',
       viewDetail: 'Voir le détail',
-      architectureCta: 'Voir l’architecture',
+      viewProject: 'Voir le projet',
       showcaseNav: 'Projets de la vitrine',
       closeDetail: 'Fermer le détail',
       architectureTitle: 'Architecture technique',
@@ -817,6 +825,8 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
         'Échanger autour d’un projet, d’une alternance ou d’une opportunité en ingénierie logicielle ? Écrivez-moi directement.',
       copied: 'Copié ✓',
       github: 'GitHub',
+      linkedin: 'LinkedIn',
+      cvLink: 'Télécharger le CV',
       liveTimeLabel: 'Heure locale · Alès / Montpellier',
       windowFallbackTitle: 'Nouveau message',
       toLabel: 'À :',
@@ -1003,7 +1013,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
     },
     hero: {
       projectsCta: 'View projects',
-      cvCta: 'Download resume',
+      cvCta: 'Download CV',
       githubCta: 'GitHub',
       locationPrefix: 'Based in',
       dualSkill: 'Web & Native',
@@ -1029,7 +1039,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       demo: 'Live demo',
       openDetail: 'Open project details',
       viewDetail: 'View details',
-      architectureCta: 'View architecture',
+      viewProject: 'View project',
       showcaseNav: 'Showcase projects',
       closeDetail: 'Close project details',
       architectureTitle: 'Technical architecture',
@@ -1187,6 +1197,8 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
         'A project, a work-study contract or an opportunity in software engineering? Write to me directly.',
       copied: 'Copied ✓',
       github: 'GitHub',
+      linkedin: 'LinkedIn',
+      cvLink: 'Download CV',
       liveTimeLabel: 'Local time · Alès / Montpellier',
       windowFallbackTitle: 'New Message',
       toLabel: 'To:',

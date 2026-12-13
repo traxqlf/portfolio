@@ -24,6 +24,7 @@ import { scrollToProjects } from './components/sectionNavigation'
 import { Skills } from './components/Skills'
 import { Timeline } from './components/Timeline'
 import type { Project } from './data/portfolio'
+import { useDockAutoHide } from './hooks/useDockAutoHide'
 import { useLanguage } from './hooks/useLanguage'
 import { useTheme } from './hooks/useTheme'
 
@@ -35,6 +36,8 @@ export default function App() {
   const readingProgress = useSpring(scrollYProgress, { stiffness: 200, damping: 30 })
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
   const [isPaletteOpen, setIsPaletteOpen] = useState(false)
+  // Un seul état pour les deux docks : un seul écouteur de défilement.
+  const { isDockHidden, revealDock } = useDockAutoHide()
 
   // Une seule surface modale à la fois : tout le reste de la page devient inerte
   // (focus clavier et pointeur), et les deux dialogues ne se superposent jamais.
@@ -142,6 +145,8 @@ export default function App() {
           theme={theme}
           onToggleTheme={toggleTheme}
           onOpenPalette={openPalette}
+          isDockHidden={isDockHidden}
+          onRevealDock={revealDock}
         />
 
         {/* Barre de commandes mobile : mêmes bascules, toujours au doigt. */}
@@ -149,6 +154,8 @@ export default function App() {
           theme={theme}
           onToggleTheme={toggleTheme}
           onOpenPalette={openPalette}
+          isDockHidden={isDockHidden}
+          onRevealDock={revealDock}
         />
 
         {/* Curseur morphique : désactivé de lui-même hors pointeur fin. */}

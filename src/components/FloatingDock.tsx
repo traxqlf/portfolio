@@ -24,6 +24,9 @@ interface FloatingDockProps {
   theme: Theme
   onToggleTheme: () => void
   onOpenPalette: () => void
+  /** Masqué au défilement vers le bas (état porté par App). */
+  isDockHidden: boolean
+  onRevealDock: () => void
 }
 
 interface DockAction {
@@ -98,7 +101,13 @@ function DockIcon({ action, mouseX }: DockIconProps) {
  * `md`, la page se parcourt au défilement et le header ne revient que pendant
  * la scène des projets.
  */
-export function FloatingDock({ theme, onToggleTheme, onOpenPalette }: FloatingDockProps) {
+export function FloatingDock({
+  theme,
+  onToggleTheme,
+  onOpenPalette,
+  isDockHidden,
+  onRevealDock,
+}: FloatingDockProps) {
   const { content, toggleLocale } = useLanguage()
   const { isBlueprint, toggleBlueprint } = useUiState()
   const copy = content.dock
@@ -169,14 +178,19 @@ export function FloatingDock({ theme, onToggleTheme, onOpenPalette }: FloatingDo
     /*
      * Le positionnement vit sur le conteneur : `.glass-top-highlight` pose
      * `position: relative` et écraserait le `fixed` posé sur le même élément.
+     * Le Dock se replie au défilement vers le bas et revient quand on remonte,
+     * pour ne jamais masquer le contenu ; la marge basse suit l'encoche.
      */
-    <div className="fixed bottom-5 left-1/2 z-40 hidden -translate-x-1/2 md:block">
+    <div className="fixed inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom,0px))] z-40 hidden justify-center px-3 md:flex">
       <div
         role="toolbar"
         aria-label={copy.label}
+        onFocusCapture={onRevealDock}
         onPointerMove={(event) => mouseX.set(event.pageX)}
         onPointerLeave={() => mouseX.set(Infinity)}
-        className="glass-top-highlight flex max-w-[calc(100vw-1.25rem)] items-end gap-1 rounded-2xl border border-line bg-surface/70 p-1.5 shadow-2xl shadow-blue-950/20 backdrop-blur-xl dark:bg-surface/60 dark:shadow-black/50"
+        className={`glass-top-highlight flex max-w-[calc(100vw-1.25rem)] items-end gap-1 rounded-2xl border border-line bg-surface/70 p-1.5 shadow-2xl shadow-blue-950/20 backdrop-blur-xl transition-[transform,opacity] duration-300 ease-out dark:bg-surface/60 dark:shadow-black/50 ${
+          isDockHidden ? 'pointer-events-none translate-y-[150%] opacity-0' : 'translate-y-0 opacity-100'
+        }`}
       >
         {actions.map((action) => (
           <Fragment key={action.id}>

@@ -9,6 +9,9 @@ interface MobileDockProps {
   theme: Theme
   onToggleTheme: () => void
   onOpenPalette: () => void
+  /** Masqué au défilement vers le bas (état porté par App). */
+  isDockHidden: boolean
+  onRevealDock: () => void
 }
 
 /**
@@ -16,7 +19,13 @@ interface MobileDockProps {
  * Ces quatre commandes restent donc toujours accessibles au doigt, et la
  * palette ouvre ensuite la navigation, les projets et les actions restantes.
  */
-export function MobileDock({ theme, onToggleTheme, onOpenPalette }: MobileDockProps) {
+export function MobileDock({
+  theme,
+  onToggleTheme,
+  onOpenPalette,
+  isDockHidden,
+  onRevealDock,
+}: MobileDockProps) {
   const { content, toggleLocale } = useLanguage()
   const prefersReduced = useReducedMotion()
   const copy = content.dock
@@ -41,11 +50,17 @@ export function MobileDock({ theme, onToggleTheme, onOpenPalette }: MobileDockPr
   return (
     <nav
       aria-label={copy.label}
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] md:hidden"
     >
       {/* Sans `pointer-events-auto`, la barre pleine largeur capterait tous les
-          taps de la bande basse de l'écran, en dehors de la pilule. */}
-      <div className="glass-top-highlight pointer-events-auto flex items-center gap-1 rounded-2xl border border-line bg-surface/80 p-1.5 shadow-2xl shadow-blue-950/20 backdrop-blur-xl dark:bg-surface/60 dark:shadow-black/50">
+          taps de la bande basse de l'écran, en dehors de la pilule.
+          Elle se replie au défilement vers le bas, comme le Dock desktop. */}
+      <div
+        onFocusCapture={onRevealDock}
+        className={`glass-top-highlight pointer-events-auto flex items-center gap-1 rounded-2xl border border-line bg-surface/80 p-1.5 shadow-2xl shadow-blue-950/20 backdrop-blur-xl transition-[transform,opacity] duration-300 ease-out dark:bg-surface/60 dark:shadow-black/50 ${
+          isDockHidden ? 'translate-y-[150%] opacity-0' : 'translate-y-0 opacity-100'
+        }`}
+      >
         {actions.map((action) => {
           const Icon = action.icon
 

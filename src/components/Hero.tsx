@@ -173,37 +173,49 @@ export function Hero({ onOpenProject }: HeroProps) {
               </p>
             </BlurFade>
 
+            {/* Mobile : la CTA principale occupe sa rangée, les actions
+                secondaires suivent sans jamais déborder. */}
             <BlurFade delay={0.24} className="mt-8 flex flex-wrap items-center gap-3">
-              <Magnetic className="inline-flex">
+              <Magnetic className="inline-flex w-full sm:w-auto">
                 <a
                   href="#projects"
                   onClick={(event) => {
                     event.preventDefault()
                     scrollToProjects(prefersReduced ? 'auto' : 'smooth')
                   }}
-                  className="btn btn-primary px-5 py-3"
+                  className="btn btn-primary w-full justify-center px-5 py-3 sm:w-auto"
                 >
                   {hero.projectsCta}
                   <ArrowDown className="size-4" aria-hidden="true" />
                 </a>
               </Magnetic>
 
-              <Magnetic className="inline-flex">
+              {/* Le partage de rangée ne sert que si le CV est présent : seul,
+                  GitHub garde sa largeur naturelle. */}
+              <Magnetic
+                className={`inline-flex min-w-0 sm:flex-none ${profile.hasCv ? 'flex-1' : ''}`}
+              >
                 <a
                   href={profile.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn btn-secondary px-5 py-3"
+                  className="btn btn-secondary w-full justify-center px-4 py-3 sm:px-5"
                 >
-                  <Github className="size-4" aria-hidden="true" />
+                  <Github className="size-4 shrink-0" aria-hidden="true" />
                   {hero.githubCta}
                 </a>
               </Magnetic>
 
               {profile.hasCv && (
-                <Magnetic className="inline-flex">
-                  <a href={profile.cvUrl} download className="btn btn-secondary px-5 py-3">
-                    <Download className="size-4" aria-hidden="true" />
+                <Magnetic className="inline-flex min-w-0 flex-1 sm:flex-none">
+                  <a
+                    href={profile.cvUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${hero.cvCta} (PDF)`}
+                    className="btn btn-secondary w-full justify-center px-4 py-3 sm:px-5"
+                  >
+                    <Download className="size-4 shrink-0" aria-hidden="true" />
                     {hero.cvCta}
                   </a>
                 </Magnetic>

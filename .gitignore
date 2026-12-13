@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 .link/
 /freebuff-sites-build/
+
+# Captures de vérification locale (non versionnées)
+/screenshots/

@@ -1,5 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Check, Copy, ExternalLink, Github, Mail, Send } from 'lucide-react'
+import {
+  ArrowUpRight,
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  Github,
+  Linkedin,
+  Mail,
+  Send,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 
 import { BlurFade, ClipReveal } from './MotionPrimitives'
 import { identity } from '../data/portfolio'
@@ -43,6 +54,37 @@ const encodeMailtoText = (value: string) =>
 /** Pilule compacte des raccourcis webmail, alignée sur le bouton de copie. */
 const webmailButtonClass =
   'inline-flex items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-2 py-2 font-mono text-[0.65rem] tracking-[0.02em] text-muted transition-colors duration-200 hover:bg-elevated hover:text-ink sm:px-2.5'
+
+interface ProfileLinkProps {
+  href: string
+  label: string
+  icon: LucideIcon
+  /** Pseudonyme affiché après le libellé, en mono. */
+  handle?: string
+  /** Précision lue par les lecteurs d'écran (ex. le format du fichier). */
+  ariaLabel?: string
+}
+
+/** Un lien de profil du bloc contact : icône, libellé, puis flèche de sortie. */
+function ProfileLink({ href, label, icon: Icon, handle, ariaLabel }: ProfileLinkProps) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={ariaLabel}
+      className="group inline-flex max-w-full items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
+    >
+      <Icon className="size-4 shrink-0" aria-hidden="true" />
+      {label}
+      {handle && <span className="font-mono text-xs text-subtle">{handle}</span>}
+      <ArrowUpRight
+        className="size-3.5 shrink-0 text-subtle transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+        aria-hidden="true"
+      />
+    </a>
+  )
+}
 
 /**
  * Construit les trois liens d'envoi à partir du même destinataire, du même objet
@@ -212,21 +254,30 @@ export function Contact() {
               </div>
             </BlurFade>
 
+            {/* Les trois liens restent dans la même famille visuelle : icône,
+                libellé, puis flèche de sortie. */}
             <BlurFade delay={0.24}>
-              <a
-                href={profile.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group mt-6 inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
-              >
-                <Github className="size-4 shrink-0" aria-hidden="true" />
-                {copy.github}
-                <span className="font-mono text-xs text-subtle">{githubHandle}</span>
-                <ArrowUpRight
-                  className="size-3.5 shrink-0 text-subtle transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  aria-hidden="true"
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <ProfileLink
+                  href={profile.githubUrl}
+                  label={copy.github}
+                  icon={Github}
+                  handle={githubHandle}
                 />
-              </a>
+                <ProfileLink
+                  href={profile.linkedinUrl}
+                  label={copy.linkedin}
+                  icon={Linkedin}
+                />
+                {profile.hasCv && (
+                  <ProfileLink
+                    href={profile.cvUrl}
+                    label={copy.cvLink}
+                    icon={Download}
+                    ariaLabel={`${copy.cvLink} (PDF)`}
+                  />
+                )}
+              </div>
             </BlurFade>
           </div>
 
