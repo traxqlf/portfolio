@@ -2,6 +2,37 @@ import { useEffect } from 'react'
 
 /** Nombre de surfaces actuellement ouvertes qui verrouillent le défilement. */
 let lockCount = 0
+/** Valeur d'`overflow` du body avant le premier verrou. */
+let previousOverflow = ''
+let touchMoveHandler: ((event: TouchEvent) => void) | null = null
+
+/**
+ * iOS Safari ignore `overflow: hidden` sur le body pour le toucher. Un
+ * `touchmove` non passif bloque donc le fond, sauf dans les surfaces marquées
+ * `data-scroll-lock-allow` (contenu de modale, liste de la palette).
+ *
+ * Le défilement programmatique (`scrollIntoView`, `scrollTo`) reste possible,
+ * donc les liens de navigation de la palette continuent de fonctionner.
+ */
+function handleTouchMove(event: TouchEvent) {
+  if (!event.cancelable) return
+
+  const target = event.target
+  if (!(target instanceof Element)) {
+    event.preventDefault()
+    return
+  }
+
+  // Le fond cliquable de la modale ne doit jamais faire défiler la page.
+  if (target.closest('[data-scroll-lock-block]')) {
+    event.preventDefault()
+    return
+  }
+
+  if (target.closest('[data-scroll-lock-allow]')) return
+
+  event.preventDefault()
+}
 
 /**
  * Verrouille le défilement du body tant que le composant est monté.
@@ -10,12 +41,23 @@ let lockCount = 0
  */
 export function useScrollLock() {
   useEffect(() => {
+    if (lockCount === 0) {
+      previousOverflow = document.body.style.overflow
+      document.body.style.overflow = 'hidden'
+      touchMoveHandler = handleTouchMove
+      document.addEventListener('touchmove', touchMoveHandler, { passive: false })
+    }
     lockCount += 1
-    document.body.style.overflow = 'hidden'
 
     return () => {
-      lockCount -= 1
-      if (lockCount === 0) document.body.style.overflow = ''
+      lockCount = Math.max(0, lockCount - 1)
+      if (lockCount > 0) return
+
+      document.body.style.overflow = previousOverflow
+      if (touchMoveHandler) {
+        document.removeEventListener('touchmove', touchMoveHandler)
+        touchMoveHandler = null
+      }
     }
   }, [])
 }

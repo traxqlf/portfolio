@@ -326,7 +326,8 @@ export function CommandPalette({
           id={listId}
           role="listbox"
           aria-label={copy.title}
-          className="max-h-[52vh] overflow-y-auto p-2"
+          data-scroll-lock-allow
+          className="max-h-[52vh] overflow-y-auto overscroll-contain p-2"
         >
           {groups.map((group) => {
             const items = filtered.filter((command) => command.group === group.id)

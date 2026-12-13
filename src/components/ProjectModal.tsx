@@ -40,7 +40,8 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
   return (
     <motion.div
       ref={dialogRef}
-      className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto p-4 sm:p-6 md:p-8"
+      data-scroll-lock-allow
+      className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto overscroll-contain p-4 sm:p-6 md:p-8"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -52,6 +53,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
       {/* Fond assombri en verre dépoli */}
       <div
         aria-hidden="true"
+        data-scroll-lock-block
         onClick={onClose}
         className="fixed inset-0 bg-slate-950/50 backdrop-blur-md"
       />
