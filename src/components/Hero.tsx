@@ -143,11 +143,7 @@ export function Hero({ onOpenProject }: HeroProps) {
               empiète sinon sur la gouttière. */}
           <div className="lg:col-span-6 xl:col-span-7">
             <BlurFade>
-              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-700 shadow-[0_0_24px_-8px_rgba(16,185,129,0.55)] backdrop-blur-sm dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300 dark:shadow-[0_0_24px_-6px_rgba(52,211,153,0.45)]">
-                <span className="relative flex size-2" aria-hidden="true">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-75" />
-                  <span className="relative inline-flex size-2 rounded-full bg-emerald-500 shadow-[0_0_10px_1px_rgba(16,185,129,0.65)] dark:bg-emerald-400" />
-                </span>
+              <span className="inline-flex items-center rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-700 shadow-[0_0_24px_-8px_rgba(16,185,129,0.55)] backdrop-blur-sm dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300 dark:shadow-[0_0_24px_-6px_rgba(52,211,153,0.45)]">
                 {profile.availability}
               </span>
             </BlurFade>
