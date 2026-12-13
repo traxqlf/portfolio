@@ -64,10 +64,21 @@ function startServer() {
   })
 }
 
-/** Une entrée par langue : la source imprimable et le PDF public. */
+/**
+ * Une entrée par langue : la source imprimable et le PDF public.
+ * Noms de fichiers stables : les liens du site pointent dessus, ne pas renommer.
+ */
 const jobs = [
-  { label: 'français', source: 'scripts/cv-source.html', output: 'public/cv.pdf' },
-  { label: 'anglais', source: 'scripts/cv-source-en.html', output: 'public/cv-en.pdf' },
+  {
+    label: 'français',
+    source: 'scripts/cv-source.html',
+    output: 'public/Thibault-Reverger-CV.pdf',
+  },
+  {
+    label: 'anglais',
+    source: 'scripts/cv-source-en.html',
+    output: 'public/Thibault-Reverger-CV-EN.pdf',
+  },
 ]
 
 /** Cherche un Chrome utilisable : variable d'environnement, puis caches locaux. */

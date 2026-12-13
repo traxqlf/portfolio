@@ -657,17 +657,17 @@
 
       .side-qr img {
         flex: none;
-        width: 13mm;
-        height: 13mm;
+        width: 14mm;
+        height: 14mm;
         border-radius: 0.8mm;
         box-shadow: 0 0 0 0.2mm var(--panel-line);
       }
 
       .side-qr-label {
         font-family: 'Spline Sans Mono', ui-monospace, monospace;
-        font-size: 5.6pt;
+        font-size: 5.2pt;
         line-height: 1.45;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.04em;
         text-transform: uppercase;
         color: var(--subtle);
         overflow-wrap: anywhere;

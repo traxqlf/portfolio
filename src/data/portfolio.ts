@@ -18,8 +18,9 @@ export interface Profile {
   email: string
   cvUrl: string
   /**
-   * Passe à `true` une fois les PDF déposés dans `public/cv.pdf` et
-   * `public/cv-en.pdf`. Tant que c'est `false`, les boutons sont masqués.
+   * Passe à `true` une fois les PDF déposés dans
+   * `public/Thibault-Reverger-CV.pdf` et `public/Thibault-Reverger-CV-EN.pdf`.
+   * Tant que c'est `false`, les boutons sont masqués.
    */
   hasCv: boolean
   intro: string
@@ -558,7 +559,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
     },
     profile: {
       ...identity,
-      cvUrl: '/cv.pdf',
+      cvUrl: '/Thibault-Reverger-CV.pdf',
       role: 'Développeur Web & Logiciel',
       intro:
         'Étudiant en BTS SIO à Montpellier et développeur en alternance. Je conçois des applications web en React/TypeScript et des logiciels natifs sur macOS et Windows en Swift et Rust — par curiosité technique et pour résoudre des besoins concrets.',
@@ -929,7 +930,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
     },
     profile: {
       ...identity,
-      cvUrl: '/cv-en.pdf',
+      cvUrl: '/Thibault-Reverger-CV-EN.pdf',
       role: 'Web & Software Developer',
       intro:
         'BTS SIO student in Montpellier and developer on a work-study contract. I build React/TypeScript web applications and native software on macOS and Windows in Swift and Rust — out of technical curiosity and to solve concrete needs.',

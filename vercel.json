@@ -1,5 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/cv.pdf", "destination": "/Thibault-Reverger-CV.pdf", "permanent": true },
+    {
+      "source": "/cv-en.pdf",
+      "destination": "/Thibault-Reverger-CV-EN.pdf",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",

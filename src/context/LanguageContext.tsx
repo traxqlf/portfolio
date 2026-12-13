@@ -19,8 +19,20 @@ function isLocale(value: string | null): value is Locale {
   return value === 'fr' || value === 'en'
 }
 
-/** Choix explicite enregistré, sinon français : langue par défaut du portfolio. */
+/** Langue demandée dans l'URL (`?lang=en`), sinon `null`. */
+function readUrlLocale(): Locale | null {
+  const value = new URLSearchParams(window.location.search).get('lang')
+  return isLocale(value) ? value : null
+}
+
+/**
+ * La langue de l'URL prime sur le choix enregistré, qui prime sur le français.
+ * Un lien `?lang=en` ouvre donc toujours la version anglaise.
+ */
 function detectLocale(): Locale {
+  const fromUrl = readUrlLocale()
+  if (fromUrl) return fromUrl
+
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY)
     if (isLocale(stored)) return stored
@@ -45,6 +57,32 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       .querySelector('meta[name="description"]')
       ?.setAttribute('content', meta.description)
   }, [locale])
+
+  /*
+   * La langue vit aussi dans l'URL, pour qu'un lien partage la version affichée.
+   * Le français garde l'URL canonique, sans paramètre. `replaceState` évite
+   * d'empiler une entrée d'historique à chaque bascule.
+   */
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    if (locale === 'en') url.searchParams.set('lang', 'en')
+    else url.searchParams.delete('lang')
+
+    if (url.href !== window.location.href) {
+      window.history.replaceState(window.history.state, '', url.href)
+    }
+  }, [locale])
+
+  // Précédent / suivant : la langue de l'entrée d'historique reprend la main.
+  useEffect(() => {
+    const handlePopState = () => {
+      hasChosenLocale.current = true
+      setLocaleState(readUrlLocale() ?? 'fr')
+    }
+
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
 
   // Seul un choix explicite est enregistré : sans clé, le français s'applique.
   useEffect(() => {
