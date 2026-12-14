@@ -62,6 +62,8 @@ function isGlobalSource(source) {
 }
 
 function isCaseStudySource(source) {
+  if (typeof source !== 'string') return false
+
   return (
     source === '/projets' ||
     source === '/en/projects' ||

@@ -108,6 +108,12 @@ test('une redirection avec un motif large est refusée', () => {
   expectFailure(config, /redirection inattendue/)
 })
 
+test('une redirection sans source est refusée', () => {
+  const config = clone()
+  config.redirects.push({ destination: '/404.html', permanent: true })
+  expectFailure(config, /source invalide/)
+})
+
 test('une redirection sans slash manquante est refusée', () => {
   const config = clone()
   config.redirects = config.redirects.filter((rule) => rule.source !== '/projets/:project')
