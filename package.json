@@ -16,7 +16,7 @@
   "scripts": {
     "dev": "vite",
     "predev": "node --experimental-strip-types --no-warnings scripts/build-en-html.mjs && node --experimental-strip-types --no-warnings scripts/build-case-html.mjs",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/write-build-commit.mjs",
     "prebuild": "node --experimental-strip-types --no-warnings scripts/build-en-html.mjs && node --experimental-strip-types --no-warnings scripts/build-case-html.mjs && node scripts/check-cv.mjs && node --experimental-strip-types --no-warnings scripts/check-seo.mjs && node scripts/check-vercel.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
@@ -26,9 +26,12 @@
     "check:html": "html-validate \"dist/**/*.html\"",
     "check:links": "node --experimental-strip-types --no-warnings scripts/check-links.mjs",
     "check:vercel": "node scripts/check-vercel.mjs",
+    "check:production": "node scripts/check-production.mjs",
+    "wait:production": "node scripts/wait-for-production.mjs",
     "test:vercel": "node --test scripts/check-vercel.test.mjs",
     "check": "npm run check:vercel && npm run check:html && npm run check:links",
-    "test:a11y": "playwright test"
+    "test:a11y": "playwright test",
+    "test:production": "playwright test --config=playwright.production.config.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

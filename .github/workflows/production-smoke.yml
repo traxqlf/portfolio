@@ -1,0 +1,58 @@
+name: Production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-smoke
+  cancel-in-progress: true
+
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PRODUCTION_URL: https://thibaultreverger.vercel.app
+      EXPECTED_COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Attendre le déploiement de production
+        run: node scripts/wait-for-production.mjs
+
+      - name: Vérifier les en-têtes et les redirections
+        run: npm run check:production
+
+      - name: Installer Chromium pour Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Rejouer les 24 scans d’accessibilité
+        run: npm run test:production
+
+      - name: Vérifier que la production n’a pas changé pendant les scans
+        run: node scripts/wait-for-production.mjs
+        env:
+          WAIT_TIMEOUT_MS: '30000'
+
+      - name: Conserver le rapport Playwright en cas d’échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: production-playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
