@@ -917,11 +917,25 @@ h2 {
 /* -------------------------------------------------------------------------- */
 
 /*
- * Sur les téléphones, les quatre libellés ne tiennent pas sur une ligne : la
+ * Sur les téléphones, les libellés ne tiennent pas sur une ligne : la
  * barre peut passer sur deux rangées centrées. Dans ce cas, la forme quitte la
  * pilule pour un rectangle arrondi, sinon les pastilles de la première rangée
  * dépasseraient de la courbe des extrémités.
  */
+/*
+ * La hauteur suit le nombre de projets : un écran de défilement par projet.
+ * Les valeurs à 4 projets restent 340svh et 400svh.
+ */
+.showcase-scroll {
+  height: calc(var(--showcase-projects, 4) * 85svh);
+}
+
+@media (min-width: 64rem) {
+  .showcase-scroll {
+    height: calc(var(--showcase-projects, 4) * 100svh);
+  }
+}
+
 @media (max-width: 30rem) {
   .showcase-pills {
     flex-wrap: wrap;

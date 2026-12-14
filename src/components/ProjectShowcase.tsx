@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import {
   motion,
   useMotionValueEvent,
@@ -33,43 +34,78 @@ interface ShowcaseStep {
 }
 
 /**
- * Séquences calées sur les 4 projets. Les fondus sont décalés dans les fenêtres
- * de transition : le projet sortant s'efface entièrement avant que le suivant
- * n'apparaisse, sinon les deux narrations se superposeraient au même endroit.
+ * Part du segment consacrée aux fondus, et avance du point de bascule sur le
+ * segment. Ces proportions reproduisent exactement la scène à 4 projets.
  */
-const showcaseSteps: ShowcaseStep[] = [
-  {
-    fade: { input: [0, 0.2, 0.235], output: [1, 1, 0] },
-    parallax: [0, 0.12, 0.2, 0.235],
-    anchor: 0.1,
-  },
-  {
-    fade: { input: [0.235, 0.265, 0.45, 0.485], output: [0, 1, 1, 0] },
-    parallax: [0.235, 0.265, 0.45, 0.485],
-    anchor: 0.355,
-  },
-  {
-    fade: { input: [0.485, 0.515, 0.7, 0.735], output: [0, 1, 1, 0] },
-    parallax: [0.485, 0.515, 0.7, 0.735],
-    anchor: 0.605,
-  },
-  {
-    fade: { input: [0.735, 0.765, 1], output: [0, 1, 1] },
-    parallax: [0.735, 0.765, 0.88, 1],
-    anchor: 0.88,
-  },
-]
+const FADE_IN = 0.12
+const FADE_OUT = 0.14
+const BOUNDARY_LEAD = 0.06
 
-/** Points de bascule du projet actif, à chaque passation de relais. */
-const ACTIVE_BREAKPOINTS = [0.235, 0.485, 0.735]
-
-function activeIndexAt(progress: number): number {
-  const index = ACTIVE_BREAKPOINTS.findIndex((breakpoint) => progress < breakpoint)
-  return index === -1 ? ACTIVE_BREAKPOINTS.length : index
+interface ShowcaseChoreography {
+  /** Une séquence de fondu et de parallaxe par projet. */
+  steps: ShowcaseStep[]
+  /** Points de bascule du projet actif, à chaque passation de relais. */
+  breakpoints: number[]
+  /** Fenêtre de défilement propre à chaque projet, bornes incluses. */
+  boundaries: number[]
 }
 
-/** Fenêtre de défilement propre à chaque projet, bornes incluses. */
-const PROJECT_BOUNDARIES: number[] = [0, ...ACTIVE_BREAKPOINTS, 1]
+/**
+ * Répartit la scène sur le nombre de projets. Les fondus restent décalés dans
+ * les fenêtres de transition : le projet sortant s'efface entièrement avant
+ * que le suivant n'apparaisse, sinon les deux narrations se superposeraient.
+ */
+function createShowcaseChoreography(total: number): ShowcaseChoreography {
+  const count = Math.max(1, total)
+  const segment = 1 / count
+  const fadeIn = FADE_IN * segment
+  const fadeOut = FADE_OUT * segment
+  const breakpoints = Array.from(
+    { length: count - 1 },
+    (_, index) => (index + 1 - BOUNDARY_LEAD) / count,
+  )
+  const boundaries = [0, ...breakpoints, 1]
+
+  const steps: ShowcaseStep[] = Array.from({ length: count }, (_, index) => {
+    const start = boundaries[index]
+    const end = boundaries[index + 1]
+
+    // Dernier projet (ou seul projet) : il entre puis reste jusqu'au bout.
+    if (index === count - 1) {
+      return {
+        fade: { input: [start, start + fadeIn, 1], output: [0, 1, 1] },
+        parallax: [start, start + fadeIn, start + 0.58 * segment, 1],
+        anchor: start + 0.58 * segment,
+      }
+    }
+
+    // Premier projet : il est déjà visible au chargement, puis s'efface.
+    if (index === 0) {
+      const settle = 0.6 * (end - fadeOut)
+      return {
+        fade: { input: [0, end - fadeOut, end], output: [1, 1, 0] },
+        parallax: [0, settle, end - fadeOut, end],
+        anchor: 0.4 * segment,
+      }
+    }
+
+    return {
+      fade: {
+        input: [start, start + fadeIn, end - fadeOut, end],
+        output: [0, 1, 1, 0],
+      },
+      parallax: [start, start + fadeIn, end - fadeOut, end],
+      anchor: start + 0.48 * segment,
+    }
+  })
+
+  return { steps, breakpoints, boundaries }
+}
+
+function activeIndexAt(progress: number, breakpoints: number[]): number {
+  const index = breakpoints.findIndex((breakpoint) => progress < breakpoint)
+  return index === -1 ? breakpoints.length : index
+}
 
 /**
  * Sous `lg`, la maquette et le sélecteur se partagent une hauteur trop juste
@@ -91,11 +127,9 @@ function useCompactScene() {
 }
 
 /** Progression 0 → 1 à l'intérieur du projet, pour l'anneau de l'îlot. */
-function projectProgressAt(progress: number, index: number): number {
-  const start = PROJECT_BOUNDARIES[index] ?? 0
-  const end = PROJECT_BOUNDARIES[index + 1] ?? 1
-
-  if (end <= start) return 1
+function projectProgressAt(progress: number, index: number, boundaries: number[]): number {
+  const start = boundaries[index]
+  const end = boundaries[index + 1]
   return Math.min(1, Math.max(0, (progress - start) / (end - start)))
 }
 
@@ -395,13 +429,18 @@ interface ProjectShowcaseProps {
 
 /**
  * Scène verrouillée au défilement (façon page produit Apple) : le conteneur
- * mesure 340svh (400svh dès `lg`), la scène reste collée en haut de l'écran et
- * la progression du scroll fait défiler les projets en fondu croisé.
+ * mesure un écran de défilement par projet, la scène reste collée en haut de
+ * l'écran et la progression du scroll fait défiler les projets en fondu croisé.
  */
 export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShowcaseProps) {
   const { content } = useLanguage()
   const copy = content.projects
   const projects = copy.items
+  const choreography = useMemo(
+    () => createShowcaseChoreography(projects.length),
+    [projects.length],
+  )
+  const { steps, breakpoints, boundaries } = choreography
   const showcaseRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const pillsRef = useRef<HTMLUListElement>(null)
@@ -416,7 +455,7 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
   })
 
   useMotionValueEvent(scrollYProgress, 'change', (value) => {
-    const nextIndex = activeIndexAt(value)
+    const nextIndex = activeIndexAt(value, breakpoints)
     setActiveIndex((current) => (current === nextIndex ? current : nextIndex))
   })
 
@@ -475,7 +514,7 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
         return
       }
 
-      const index = activeIndexAt(value)
+      const index = activeIndexAt(value, breakpoints)
       const project = projects[index]
       if (!project) {
         onShowcaseChange(null)
@@ -486,13 +525,13 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
         index,
         total: projects.length,
         title: project.title,
-        progress: projectProgressAt(value, index),
+        progress: projectProgressAt(value, index, boundaries),
       })
     }
 
     emit(scrollYProgress.get())
     return scrollYProgress.on('change', emit)
-  }, [isInView, onShowcaseChange, projects, scrollYProgress])
+  }, [isInView, onShowcaseChange, projects, scrollYProgress, breakpoints, boundaries])
 
   // Démontage (mouvement réduit activé en cours de visite) : on nettoie l'îlot.
   useEffect(() => () => onShowcaseChange(null), [onShowcaseChange])
@@ -500,8 +539,8 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
   // Les pilules amènent au centre de la fenêtre du projet choisi.
   const scrollToProject = (index: number) => {
     const container = showcaseRef.current
-    const step = showcaseSteps[index]
-    if (!container || !step) return
+    const step = steps[index]
+    if (!container) return
 
     const containerTop = window.scrollY + container.getBoundingClientRect().top
     // La scène est calée sur `svh`, pas sur `innerHeight` : on mesure la scène
@@ -517,7 +556,11 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
   }
 
   return (
-    <div ref={showcaseRef} className="relative h-[340svh] lg:h-[400svh]">
+    <div
+      ref={showcaseRef}
+      style={{ '--showcase-projects': projects.length } as CSSProperties}
+      className="showcase-scroll relative"
+    >
       {/* Le Dock s'efface pendant cette scène : plus besoin de lui réserver
           une bande basse. Seuls l'encoche et un petit respire restent, ce qui
           rend la maquette plus grande sur les téléphones courts.
@@ -539,8 +582,7 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
         {/* Les couches occupent l'espace entre la navbar et le sélecteur. */}
         <div className="relative min-h-0 flex-1">
           {projects.map((project, index) => {
-            const step = showcaseSteps[index]
-            if (!step) return null
+            const step = steps[index]
             // Seules la couche active et ses voisines restent montées : une
             // capture lointaine ne se télécharge pas au premier écran.
             if (Math.abs(index - activeIndex) > 1) return null
