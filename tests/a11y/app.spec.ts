@@ -99,6 +99,10 @@ for (const project of projects) {
   })
 }
 
+test('échec temporaire volontaire pour vérifier le téléversement du rapport', () => {
+  expect('artefact').toBe('échec attendu')
+})
+
 test('lire l’étude de cas : navigation React sans rechargement', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('#main')).toBeVisible()
