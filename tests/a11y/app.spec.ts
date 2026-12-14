@@ -9,9 +9,15 @@ for (const project of projects) {
     await page.goto('/')
     await expect(page.locator('#main')).toBeVisible()
 
-    await page.getByRole('button', { name: `Voir le projet : ${project}` }).first().click()
+    const trigger = page.getByRole('button', { name: `Voir le projet : ${project}` }).first()
+    await trigger.click()
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
+    await expect(dialog.locator('#project-modal-title')).toHaveText(project)
+    await expect(dialog.locator('.project-modal-preview img:visible').first()).toHaveAttribute(
+      'alt',
+      `Aperçu du projet ${project}`,
+    )
 
     // La capture visible peut être la variante claire ou sombre : on attend
     // celle qui est réellement affichée, pas seulement son élément dans le DOM.
@@ -89,6 +95,7 @@ for (const project of projects) {
     await expect(close).toBeInViewport({ ratio: 1 })
     await close.click()
     await expect(dialog).toBeHidden()
+    await expect(trigger).toBeFocused()
   })
 }
 
