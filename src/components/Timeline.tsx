@@ -88,7 +88,7 @@ export function Timeline() {
           </div>
         </div>
 
-        <div className="relative mt-5 grid gap-y-8 sm:mt-6 lg:grid-cols-[3fr_7fr] lg:gap-y-0">
+        <div className="defer-render relative mt-5 grid gap-y-8 sm:mt-6 lg:grid-cols-[3fr_7fr] lg:gap-y-0">
           {/* Repère pivot : début du parcours actif, aligné à 30 %. */}
           <span
             aria-hidden="true"

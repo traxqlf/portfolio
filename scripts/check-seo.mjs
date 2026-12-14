@@ -2,7 +2,14 @@ import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { personSchema, shareImage } from './seo.mjs'
+import { portfolioData } from '../src/data/portfolio.ts'
+import {
+  personSchema,
+  projectShareImage,
+  projectShareImageAlt,
+  shareImage,
+  shareImageAlt,
+} from './seo.mjs'
 
 /*
  * Contrôle de fin de génération : la carte Person de index.html et les pages
@@ -50,13 +57,27 @@ function personFromHtml(html, file) {
   return null
 }
 
-function checkSocial(html, file, locale) {
-  const image = shareImage(locale)
-  check(html.includes(`property="og:image" content="${image}"`), `${file} : og:image incorrect`)
-  check(html.includes('property="og:image:type" content="image/png"'), `${file} : og:image:type manquant`)
-  check(html.includes('property="og:image:width" content="1200"'), `${file} : largeur OG incorrecte`)
-  check(html.includes('property="og:image:height" content="630"'), `${file} : hauteur OG incorrecte`)
-  check(html.includes(`name="twitter:image" content="${image}"`), `${file} : twitter:image incorrect`)
+function hasMeta(html, key, content) {
+  return [...html.matchAll(/<meta\b[^>]*>/gi)].some((match) => {
+    const tag = match[0]
+    const name = tag.match(/\b(?:property|name)=["']([^"']+)["']/i)?.[1]
+    const value = tag.match(/\bcontent=["']([^"']*)["']/i)?.[1]
+    return name === key && value === content
+  })
+}
+
+function checkSocial(html, file, locale, project) {
+  const image = project ? projectShareImage(project.id, locale) : shareImage(locale)
+  const imageAlt = project
+    ? projectShareImageAlt(project.title, locale)
+    : shareImageAlt(locale)
+  check(hasMeta(html, 'og:image', image), `${file} : og:image incorrect`)
+  check(hasMeta(html, 'og:image:type', 'image/png'), `${file} : og:image:type manquant`)
+  check(hasMeta(html, 'og:image:width', '1200'), `${file} : largeur OG incorrecte`)
+  check(hasMeta(html, 'og:image:height', '630'), `${file} : hauteur OG incorrecte`)
+  check(hasMeta(html, 'og:image:alt', imageAlt), `${file} : og:image:alt incorrect`)
+  check(hasMeta(html, 'twitter:image', image), `${file} : twitter:image incorrect`)
+  check(hasMeta(html, 'twitter:image:alt', imageAlt), `${file} : twitter:image:alt incorrect`)
 }
 
 const pages = [
@@ -65,15 +86,19 @@ const pages = [
 ]
 
 for (const locale of ['fr', 'en']) {
-  for (const projectId of ['le-plein', 'pulseps4', 'cactmd', 'trxqlf-autoclicker']) {
+  for (const project of portfolioData[locale].projects.items) {
     pages.push({
-      file: locale === 'fr' ? `projets/${projectId}/index.html` : `en/projects/${projectId}/index.html`,
+      file:
+        locale === 'fr'
+          ? `projets/${project.id}/index.html`
+          : `en/projects/${project.id}/index.html`,
       locale,
+      project,
     })
   }
 }
 
-for (const { file, locale } of pages) {
+for (const { file, locale, project } of pages) {
   if (!existsSync(resolve(root, file))) {
     check(false, `${file} est absent`)
     continue
@@ -89,7 +114,7 @@ for (const { file, locale } of pages) {
     )
   }
 
-  checkSocial(html, file, locale)
+  checkSocial(html, file, locale, project)
 }
 
 const sitemap = read('public/sitemap.xml')
@@ -130,11 +155,18 @@ function checkPng(relativePath) {
   check(bytes.readUInt32BE(20) === 630, `${relativePath} doit faire 630 px de haut`)
 }
 
-checkPng('public/og-image.png')
-checkPng('public/og-image-en.png')
+const socialCards = ['public/og-image.png', 'public/og-image-en.png']
+for (const project of portfolioData.fr.projects.items) {
+  for (const locale of ['fr', 'en']) {
+    socialCards.push(`public/og/projects/${project.id}-${locale}.png`)
+  }
+}
+for (const card of socialCards) checkPng(card)
 
 if (failed) {
   process.exitCode = 1
 } else {
-  console.log(`SEO OK : ${pages.length} pages, ${locations.length} URL, 2 cartes sociales 1200 × 630.`)
+  console.log(
+    `SEO OK : ${pages.length} pages, ${locations.length} URL, ${socialCards.length} cartes sociales 1200 × 630.`,
+  )
 }

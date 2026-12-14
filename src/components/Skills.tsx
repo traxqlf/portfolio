@@ -340,7 +340,7 @@ export function Skills({ onOpenProject }: SkillsProps) {
         </header>
 
         {/* Ligne haute : trois pôles de même poids. */}
-        <div className="mt-10 grid grid-cols-1 gap-4 lg:mt-12 lg:grid-cols-3 lg:gap-6">
+        <div className="defer-render mt-10 grid grid-cols-1 gap-4 lg:mt-12 lg:grid-cols-3 lg:gap-6">
           {copy.poles.map((pole) => (
             <PoleCard
               key={pole.id}

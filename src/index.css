@@ -939,12 +939,31 @@ h2 {
  * La hauteur suit le nombre de projets : un écran de défilement par projet.
  * Les valeurs à 4 projets restent 340svh et 400svh.
  */
+/*
+ * Sections basses : le navigateur peut différer leur mise en page et leur
+ * peinture tant qu'elles sont hors écran. La taille estimée évite un saut de
+ * barre de défilement au premier passage ; les navigateurs qui ne connaissent
+ * pas `content-visibility` l'ignorent simplement.
+ */
+.defer-render {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+  overflow-anchor: none;
+}
+
+.showcase-deferred {
+  min-height: calc(var(--showcase-projects, 4) * 85svh);
+}
+
 .showcase-scroll {
   height: calc(var(--showcase-projects, 4) * 85svh);
+  content-visibility: auto;
 }
 
 @media (min-width: 64rem) {
+  .showcase-deferred,
   .showcase-scroll {
+    min-height: calc(var(--showcase-projects, 4) * 100svh);
     height: calc(var(--showcase-projects, 4) * 100svh);
   }
 }

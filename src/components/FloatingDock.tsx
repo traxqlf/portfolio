@@ -16,7 +16,7 @@ import {
 import type { LucideIcon } from 'lucide-react'
 
 import { dockTransition, dockVariants } from './dockMotion'
-import { scrollToProjects } from './sectionNavigation'
+import { scrollToProjects, scrollToSection } from './sectionNavigation'
 import { useLanguage } from '../hooks/useLanguage'
 import type { Theme } from '../hooks/useTheme'
 import { useUiState } from '../hooks/useUiState'
@@ -116,14 +116,17 @@ export function FloatingDock({
   const mouseX = useMotionValue(Infinity)
 
   const scrollToId = (id: string) => {
+    const behavior = prefersReduced ? 'auto' : 'smooth'
     if (id === 'projects') {
-      scrollToProjects(prefersReduced ? 'auto' : 'smooth')
+      scrollToProjects(behavior)
+      return
+    }
+    if (id === 'top') {
+      window.scrollTo({ top: 0, left: 0, behavior })
       return
     }
 
-    document
-      .getElementById(id)
-      ?.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' })
+    scrollToSection(id, behavior)
   }
 
   const focusTerminal = () => {

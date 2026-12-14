@@ -1,12 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import {
-  AnimatePresence,
-  MotionConfig,
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-} from 'framer-motion'
+import { AnimatePresence, MotionConfig, motion, useReducedMotion, useSpring } from 'framer-motion'
 
 import { BlueprintHud } from './components/BlueprintHud'
 import { CommandPalette } from './components/CommandPalette'
@@ -22,11 +15,13 @@ import { NotFoundPage } from './components/NotFoundPage'
 import { ProjectCaseStudyPage } from './components/ProjectCaseStudy'
 import { ProjectModal } from './components/ProjectModal'
 import { Projects } from './components/Projects'
-import { scrollToProjects } from './components/sectionNavigation'
+import { revealDeferredSections, scrollToProjects } from './components/sectionNavigation'
 import { Skills } from './components/Skills'
 import { Timeline } from './components/Timeline'
 import type { Project } from './data/portfolio'
 import { useLanguage } from './hooks/useLanguage'
+import { useMediaQuery } from './hooks/useMediaQuery'
+import { useScrollProgress } from './hooks/useScrollProgress'
 import { useSectionAtBottom } from './hooks/useSectionAtBottom'
 import { useTheme } from './hooks/useTheme'
 import { trackNotFound } from './lib/analytics'
@@ -37,10 +32,13 @@ function HomePage() {
   const { theme, toggleTheme } = useTheme()
   const { content } = useLanguage()
   const prefersReduced = useReducedMotion()
+  // Une seule variante du Dock est montée : les neuf ressorts du Dock de
+  // bureau n'ont rien à faire sur un téléphone, où il reste masqué en CSS.
+  const isDesktop = useMediaQuery('(min-width: 768px)')
   // Le Dock laisse la place à la scène de projets dès qu'elle atteint le bas.
   const isProjectsAtBottom = useSectionAtBottom('projects')
-  const { scrollYProgress } = useScroll()
-  const readingProgress = useSpring(scrollYProgress, { stiffness: 200, damping: 30 })
+  const pageProgress = useScrollProgress()
+  const readingProgress = useSpring(pageProgress, { stiffness: 200, damping: 30 })
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
   const [isPaletteOpen, setIsPaletteOpen] = useState(false)
 
@@ -78,6 +76,51 @@ function HomePage() {
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [closePalette, isPaletteOpen, openPalette])
+
+  // Les sections basses diffèrent leur mise en page. Un fragment direct doit
+  // les révéler avant de mesurer, sinon le navigateur vise une hauteur
+  // provisoire. `#projects` a son propre recalage ci-dessous.
+  useEffect(() => {
+    let cancelled = false
+    let frame = 0
+
+    const scrollToHash = () => {
+      const hash = window.location.hash.slice(1)
+      if (!hash || hash === 'projects') return
+
+      let id = hash
+      try {
+        id = decodeURIComponent(id)
+      } catch {
+        return
+      }
+      const target = document.getElementById(id)
+      if (!target) return
+
+      revealDeferredSections()
+      if (frame !== 0) window.cancelAnimationFrame(frame)
+      frame = window.requestAnimationFrame(() => {
+        frame = window.requestAnimationFrame(() => {
+          frame = 0
+          if (!cancelled) target.scrollIntoView({ behavior: 'auto', block: 'start' })
+        })
+      })
+    }
+
+    scrollToHash()
+    window.addEventListener('hashchange', scrollToHash)
+    window.addEventListener('load', scrollToHash)
+    void document.fonts.ready.then(() => {
+      if (!cancelled) scrollToHash()
+    })
+
+    return () => {
+      cancelled = true
+      if (frame !== 0) window.cancelAnimationFrame(frame)
+      window.removeEventListener('hashchange', scrollToHash)
+      window.removeEventListener('load', scrollToHash)
+    }
+  }, [])
 
   // Arrivée sur /#projects : le navigateur restaure le fragment à sa façon
   // (parfois après les polices), on recale donc la scène sur son point de
@@ -146,20 +189,24 @@ function HomePage() {
         <ContextMenu onOpenPalette={openPalette} isDialogOpen={isDialogOpen} />
 
         {/* Dock flottant : navigation et bascules sur desktop. */}
-        <FloatingDock
-          theme={theme}
-          onToggleTheme={toggleTheme}
-          onOpenPalette={openPalette}
-          isHidden={isProjectsAtBottom}
-        />
+        {isDesktop === true && (
+          <FloatingDock
+            theme={theme}
+            onToggleTheme={toggleTheme}
+            onOpenPalette={openPalette}
+            isHidden={isProjectsAtBottom}
+          />
+        )}
 
         {/* Barre de commandes mobile : mêmes bascules, toujours au doigt. */}
-        <MobileDock
-          theme={theme}
-          onToggleTheme={toggleTheme}
-          onOpenPalette={openPalette}
-          isHidden={isProjectsAtBottom}
-        />
+        {isDesktop === false && (
+          <MobileDock
+            theme={theme}
+            onToggleTheme={toggleTheme}
+            onOpenPalette={openPalette}
+            isHidden={isProjectsAtBottom}
+          />
+        )}
 
         {/* Curseur morphique : désactivé de lui-même hors pointeur fin. */}
         <MorphCursor />

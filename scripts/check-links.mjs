@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { portfolioData } from '../src/data/portfolio.ts'
 import { projectImageWidths } from '../src/data/projectImageWidths.ts'
 import { caseStudyPath, homePath, projectsPath } from '../src/lib/routes.ts'
-import { shareImage } from './seo.mjs'
+import { projectShareImage, shareImage } from './seo.mjs'
 
 /*
  * Contrôle des liens internes avant une mise en ligne.
@@ -273,6 +273,9 @@ for (const locale of ['fr', 'en']) {
   }
   checkAsset(portfolioData[locale].profile.cvUrl, `profil ${locale}`)
   checkAsset(shareImage(locale), `partage ${locale}`)
+  for (const project of portfolioData[locale].projects.items) {
+    checkAsset(projectShareImage(project.id, locale), `partage ${project.id} ${locale}`)
+  }
 }
 
 for (const [src, widths] of Object.entries(projectImageWidths)) {

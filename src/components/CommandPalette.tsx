@@ -16,7 +16,7 @@ import {
 import type { LucideIcon } from 'lucide-react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 
-import { scrollToProjects } from './sectionNavigation'
+import { scrollToProjects, scrollToSection as scrollToPageSection } from './sectionNavigation'
 import { useScrollLock } from '../hooks/useScrollLock'
 import { useDialogFocus } from '../hooks/useDialogFocus'
 import type { Theme } from '../hooks/useTheme'
@@ -104,12 +104,13 @@ export function CommandPalette({
 
   const scrollToSection = useCallback(
     (id: string) => {
+      const behavior = prefersReduced ? 'auto' : 'smooth'
       if (id === 'projects') {
-        scrollToProjects(prefersReduced ? 'auto' : 'smooth')
+        scrollToProjects(behavior)
+      } else if (id === 'top') {
+        window.scrollTo({ top: 0, left: 0, behavior })
       } else {
-        document
-          .getElementById(id)
-          ?.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' })
+        scrollToPageSection(id, behavior)
       }
       onClose()
     },

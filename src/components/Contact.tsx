@@ -211,7 +211,7 @@ export function Contact() {
           </p>
         </BlurFade>
 
-        <div className="mt-6 grid items-start gap-10 lg:grid-cols-12 lg:gap-14">
+        <div className="defer-render mt-6 grid items-start gap-10 lg:grid-cols-12 lg:gap-14">
           {/* Accroche et disponibilité, à gauche */}
           <div className="min-w-0 lg:col-span-5">
             <ClipReveal delay={0.06}>

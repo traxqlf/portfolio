@@ -4,7 +4,6 @@ import {
   motion,
   useMotionValueEvent,
   useReducedMotion,
-  useScroll,
   useSpring,
   useTransform,
   useVelocity,
@@ -17,6 +16,7 @@ import { ProjectTitle } from './ProjectTitle'
 import { projectAccents, projectIcons } from './projectVisuals'
 import type { AccentStyles } from './projectVisuals'
 import { useLanguage } from '../hooks/useLanguage'
+import { useScrollProgress } from '../hooks/useScrollProgress'
 import type { ShowcaseProjectState } from '../hooks/useUiState'
 import type { Project } from '../data/portfolio'
 
@@ -459,10 +459,7 @@ export function ProjectShowcase({ onOpenProject, onShowcaseChange }: ProjectShow
   const [activeIndex, setActiveIndex] = useState(0)
   const [isInView, setIsInView] = useState(false)
 
-  const { scrollYProgress } = useScroll({
-    target: showcaseRef,
-    offset: ['start start', 'end end'],
-  })
+  const scrollYProgress = useScrollProgress(showcaseRef, 'through')
 
   useMotionValueEvent(scrollYProgress, 'change', (value) => {
     const nextIndex = activeIndexAt(value, breakpoints)

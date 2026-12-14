@@ -1,16 +1,18 @@
 import { portfolioData } from '../src/data/portfolio.ts'
+import {
+  SITE_URL,
+  shareImage,
+  shareImageAlt,
+  projectShareImage,
+  projectShareImageAlt,
+} from '../src/lib/share.ts'
 
-/** Origine publique utilisée par toutes les métadonnées statiques. */
-export const SITE_URL = 'https://thibaultreverger.vercel.app'
-
-export function shareImage(locale) {
-  return `${SITE_URL}${locale === 'en' ? '/og-image-en.png' : '/og-image.png'}`
-}
-
-export function shareImageAlt(locale) {
-  return locale === 'en'
-    ? 'Share card: Thibault Reverger, web and software developer, in front of a terminal listing his projects.'
-    : 'Carte de partage : Thibault Reverger, développeur web et logiciel, devant un terminal listant ses projets.'
+export {
+  SITE_URL,
+  shareImage,
+  shareImageAlt,
+  projectShareImage,
+  projectShareImageAlt,
 }
 
 /**
