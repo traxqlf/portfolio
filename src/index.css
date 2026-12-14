@@ -165,6 +165,15 @@
     @apply inline-flex size-9 items-center justify-center rounded-full border border-control-line bg-surface text-muted transition-colors duration-200 hover:bg-elevated hover:text-ink;
   }
 
+  /*
+   * Aperçu d'une fiche projet : un bandeau compact, recadré sur le haut de la
+   * capture. La fiche entière défile dans le même flux ; l'image ne crée plus
+   * un bloc immobile séparé du texte.
+   */
+  .project-modal-preview {
+    height: clamp(9.375rem, min(42vw, 26svh), 15rem);
+  }
+
   /* Tags de stack : toujours en mono, c'est un identifiant technique. */
   .chip {
     @apply inline-flex items-center rounded-md border border-line bg-elevated px-2 py-1 font-mono text-[0.68rem] font-normal text-muted;
@@ -973,26 +982,6 @@ h2 {
  * rogner le châssis par `overflow-hidden`. Uniquement sous `lg` : sur un
  * desktop peu haut, les deux colonnes restent côte à côte et tiennent.
  */
-/*
- * Paysage court : l'aperçu d'une fiche projet prenait toute la hauteur, et le
- * titre passait sous la ligne de flottaison. On borne l'image et le contenu.
- */
-@media (max-height: 640px) and (orientation: landscape) {
-  .project-modal-preview {
-    max-height: 38svh;
-  }
-
-  /* Le rapport 16:9 est volontairement abandonné : l'image entière tient dans
-     une bannière courte, plutôt qu'un gros plan rogné sur son titre. */
-  .project-modal-preview img {
-    object-fit: contain;
-  }
-
-  .project-modal-content {
-    max-height: 50svh;
-  }
-}
-
 /*
  * Paysage court : la colonne unique laisse la maquette minuscule. Le texte
  * passe à gauche et la maquette à droite, où elle peut utiliser toute la

@@ -2,13 +2,15 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { expectNoWcagViolations, expectTheme, setTheme } from './helpers'
+import { HOMES } from './locales'
 
 const THEMES = ['light', 'dark'] as const
 
-async function openPalette(page: Page) {
+async function openPalette(page: Page, expectedName: string) {
   await page.keyboard.press('Control+k')
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
+  await expect(dialog).toHaveAccessibleName(expectedName)
   await expect(dialog).toHaveCSS('opacity', '1')
 
   // Sur mobile, le focus part sur le panneau pour ne pas ouvrir le clavier.
@@ -44,65 +46,86 @@ async function expectFocusTrap(page: Page, dialog: Locator) {
 
 for (const theme of THEMES) {
   test.describe(`dialogues — thème ${theme}`, () => {
-    test('palette : contraste, piège de focus et retour au contenu', async ({ page }) => {
-      await setTheme(page, theme)
-      await page.goto('/')
-      await expect(page.locator('#main')).toBeVisible()
-      await expectTheme(page, theme)
+    for (const home of HOMES) {
+      test(`palette ${home.name} : nom traduit, contraste et retour au contenu`, async ({
+        page,
+      }) => {
+        await setTheme(page, theme)
+        await page.goto(home.path)
+        await expect(page.locator('#main')).toBeVisible()
+        await expectTheme(page, theme)
+        await expect(page.locator('html')).toHaveAttribute('lang', home.lang)
 
-      await openPalette(page)
-      await expectNoWcagViolations(page)
+        await openPalette(page, home.paletteName)
+        const themeAction =
+          theme === 'dark'
+            ? home.name === 'EN'
+              ? 'Switch to light theme'
+              : 'Passer en thème clair'
+            : home.name === 'EN'
+              ? 'Switch to dark theme'
+              : 'Passer en thème sombre'
+        await expect(page.getByRole('option', { name: themeAction })).toBeAttached()
+        await expectNoWcagViolations(page)
 
-      const dialog = page.getByRole('dialog')
-      // Le conteneur est la cible du focus sur mobile : Tab doit rester dedans.
-      await page.evaluate(() => {
-        ;(document.querySelector('[role="dialog"]') as HTMLElement | null)?.focus()
+        const dialog = page.getByRole('dialog')
+        // Le conteneur est la cible du focus sur mobile : Tab doit rester dedans.
+        await page.evaluate(() => {
+          ;(document.querySelector('[role="dialog"]') as HTMLElement | null)?.focus()
+        })
+        await page.keyboard.press('Shift+Tab')
+        expect(await focusInsideDialog(page)).toBe(true)
+        await expectFocusTrap(page, dialog)
+
+        await page.keyboard.press('Escape')
+        await expect(page.getByRole('dialog')).toHaveCount(0)
+        await expect(page.locator('#main')).toBeFocused()
       })
-      await page.keyboard.press('Shift+Tab')
-      expect(await focusInsideDialog(page)).toBe(true)
-      await expectFocusTrap(page, dialog)
 
-      await page.keyboard.press('Escape')
-      await expect(page.getByRole('dialog')).toHaveCount(0)
-      await expect(page.locator('#main')).toBeFocused()
-    })
+      test(`modale ${home.name} : nom traduit, contraste et retour au déclencheur`, async ({
+        page,
+      }) => {
+        await setTheme(page, theme)
+        await page.goto(home.path)
+        await expect(page.locator('#main')).toBeVisible()
+        await expectTheme(page, theme)
+        await expect(page.locator('html')).toHaveAttribute('lang', home.lang)
 
-    test('modale : contraste, piège de focus et retour au déclencheur', async ({ page }) => {
-      await setTheme(page, theme)
-      await page.goto('/')
-      await expect(page.locator('#main')).toBeVisible()
-      await expectTheme(page, theme)
+        const trigger = page.locator('button[aria-haspopup="dialog"]').first()
+        await trigger.click()
+        const dialog = page.getByRole('dialog')
+        await expect(dialog).toBeVisible()
+        await expect(page.getByRole('button', { name: home.closeLabel })).toBeFocused()
+        await expect(dialog).toHaveCSS('opacity', '1')
+        await expectNoWcagViolations(page)
 
-      const trigger = page.locator('button[aria-haspopup="dialog"]').first()
-      await trigger.click()
-      const dialog = page.getByRole('dialog')
-      await expect(dialog).toBeVisible()
-      await expect(page.getByRole('button', { name: /fermer le détail/i })).toBeFocused()
-      await expect(dialog).toHaveCSS('opacity', '1')
-      await expectNoWcagViolations(page)
+        await expectFocusTrap(page, dialog)
 
-      await expectFocusTrap(page, dialog)
-
-      await page.keyboard.press('Escape')
-      await expect(page.getByRole('dialog')).toHaveCount(0)
-      await expect(trigger).toBeFocused()
-    })
+        await page.keyboard.press('Escape')
+        await expect(page.getByRole('dialog')).toHaveCount(0)
+        await expect(trigger).toBeFocused()
+      })
+    }
   })
 }
 
-test('palette vers modale : le focus revient au contenu principal', async ({ page }) => {
-  await setTheme(page, 'light')
-  await page.goto('/')
-  await expect(page.locator('#main')).toBeVisible()
+for (const home of HOMES) {
+  test(`palette ${home.name} vers modale : le focus revient au contenu principal`, async ({
+    page,
+  }) => {
+    await setTheme(page, 'light')
+    await page.goto(home.path)
+    await expect(page.locator('#main')).toBeVisible()
 
-  await openPalette(page)
-  await page.getByRole('option', { name: /Le Plein/ }).first().click()
-  const modal = page.getByRole('dialog', { name: /Le Plein/ })
-  await expect(modal).toBeVisible()
-  await expect(modal).toHaveCSS('opacity', '1')
-  await expect(page.getByRole('dialog', { name: /Palette de commandes/ })).toHaveCount(0)
+    await openPalette(page, home.paletteName)
+    await page.getByRole('option', { name: /Le Plein/ }).first().click()
+    const modal = page.getByRole('dialog', { name: /Le Plein/ })
+    await expect(modal).toBeVisible()
+    await expect(modal).toHaveCSS('opacity', '1')
+    await expect(page.getByRole('dialog', { name: home.paletteName })).toHaveCount(0)
 
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(page.locator('#main')).toBeFocused()
-})
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page.locator('#main')).toBeFocused()
+  })
+}

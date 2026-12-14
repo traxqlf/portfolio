@@ -31,14 +31,29 @@ export default defineConfig({
       testIgnore: /showcase\.spec\.ts/,
     },
     {
+      // Projet Chromium mobile : `browserName` est explicite pour le
+      // distinguer du projet WebKit mobile ci-dessous.
       name: 'mobile',
       use: {
+        browserName: 'chromium',
         viewport: { width: 390, height: 844 },
         deviceScaleFactor: 3,
         isMobile: true,
         hasTouch: true,
       },
       testIgnore: /showcase\.spec\.ts/,
+    },
+    // La fiche projet est vérifiée dans WebKit, sur bureau et mobile, en plus
+    // des projets Chromium ci-dessus. Les autres tests restent sur Chromium.
+    {
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'] },
+      testMatch: /app\.spec\.ts/,
+    },
+    {
+      name: 'webkit-mobile',
+      use: { ...devices['iPhone 13'] },
+      testMatch: /app\.spec\.ts/,
     },
     {
       name: 'showcase',
