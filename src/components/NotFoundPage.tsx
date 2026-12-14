@@ -4,6 +4,7 @@ import { CaseStudyHeader } from './ProjectCaseStudy'
 import { Footer } from './Footer'
 import { useLanguage } from '../hooks/useLanguage'
 import { useTheme } from '../hooks/useTheme'
+import { Link } from './Link'
 import { caseStudyPath, homePath, projectsPath } from '../lib/routes'
 
 /**
@@ -17,8 +18,13 @@ export function NotFoundPage() {
   const themeLabel =
     theme === 'dark' ? content.commandPalette.themeToLight : content.commandPalette.themeToDark
   const otherLocale = locale === 'fr' ? 'en' : 'fr'
+  // Le code visible EN/FR doit figurer dans le nom accessible : sans lui,
+  // axe signale un écart entre le libellé visible et le nom annoncé. Pas de
+  // parenthèses : axe les retire avant de comparer les mots.
   const languageLabel =
-    locale === 'fr' ? 'Ouvrir l’accueil en anglais' : 'Open the French home page'
+    locale === 'fr'
+      ? 'Ouvrir l’accueil en anglais — EN'
+      : 'Open the French home page — FR'
 
   return (
     <div id="top" className="flex min-h-screen flex-col bg-canvas">
@@ -53,21 +59,21 @@ export function NotFoundPage() {
         <p className="mt-5 max-w-xl text-base leading-relaxed text-muted">{copy.description}</p>
 
         <div className="mt-8 flex flex-wrap items-center gap-2.5">
-          <a href={homePath(locale)} className="btn btn-primary tap-target px-5 py-2.5">
+          <Link href={homePath(locale)} className="btn btn-primary tap-target px-5 py-2.5">
             <Home className="size-4" aria-hidden="true" />
             {copy.home}
-          </a>
-          <a href={projectsPath(locale)} className="btn btn-secondary tap-target px-5 py-2.5">
+          </Link>
+          <Link href={projectsPath(locale)} className="btn btn-secondary tap-target px-5 py-2.5">
             <FolderOpen className="size-4" aria-hidden="true" />
             {copy.projects}
-          </a>
-          <a
+          </Link>
+          <Link
             href={`${homePath(locale)}#contact`}
             className="btn btn-ghost tap-target px-4 py-2.5"
           >
             <Mail className="size-4" aria-hidden="true" />
             {copy.contact}
-          </a>
+          </Link>
         </div>
 
         <nav aria-labelledby="not-found-projects" className="mt-12 border-t border-line pt-7">
@@ -80,7 +86,7 @@ export function NotFoundPage() {
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">
             {content.projects.items.map((project) => (
               <li key={project.id}>
-                <a
+                <Link
                   href={caseStudyPath(project.id, locale)}
                   className="group flex items-center justify-between gap-3 rounded-xl border border-line bg-elevated/40 px-4 py-3 text-sm font-medium text-ink transition-colors hover:bg-elevated"
                 >
@@ -89,7 +95,7 @@ export function NotFoundPage() {
                     className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
                     aria-hidden="true"
                   />
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

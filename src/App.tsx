@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   AnimatePresence,
   MotionConfig,
@@ -30,6 +30,7 @@ import { useLanguage } from './hooks/useLanguage'
 import { useSectionAtBottom } from './hooks/useSectionAtBottom'
 import { useTheme } from './hooks/useTheme'
 import { trackNotFound } from './lib/analytics'
+import { usePathname } from './lib/router'
 import { isUnknownPath, parseCaseStudyPath } from './lib/routes'
 
 function HomePage() {
@@ -197,15 +198,30 @@ function HomePage() {
  * adresses (pas des états internes) et le serveur renvoie le même document.
  */
 export default function App() {
-  const pathname = window.location.pathname
+  const pathname = usePathname()
   const route = parseCaseStudyPath(pathname)
   const isUnknownRoute = isUnknownPath(pathname)
+  const hasMounted = useRef(false)
 
   // Les adresses inconnues affichent une vraie page 404 et sont signalées
   // pour repérer les liens entrants cassés.
   useEffect(() => {
     if (isUnknownRoute) trackNotFound(pathname, 'route')
   }, [isUnknownRoute, pathname])
+
+  // Après une navigation React, le clavier et les lecteurs d'écran arrivent
+  // directement sur le contenu de la nouvelle page.
+  useEffect(() => {
+    if (!hasMounted.current) {
+      hasMounted.current = true
+      return
+    }
+
+    const frame = window.requestAnimationFrame(() => {
+      document.querySelector('main')?.focus({ preventScroll: true })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [pathname])
 
   if (route) return <ProjectCaseStudyPage projectId={route.projectId} />
 

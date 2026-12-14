@@ -5,6 +5,7 @@ import { portfolioData } from '../data/portfolio'
 import type { Locale } from '../data/portfolio'
 import { LanguageContext } from '../hooks/useLanguage'
 import type { LanguageContextValue } from '../hooks/useLanguage'
+import { ROUTE_CHANGE_EVENT } from '../lib/router'
 import { caseStudyPath, isUnknownPath, parseCaseStudyPath } from '../lib/routes'
 
 export type { Locale }
@@ -58,6 +59,7 @@ function detectLocale(): Locale {
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(detectLocale)
+  const [routePath, setRoutePath] = useState(() => window.location.pathname)
   const hasChosenLocale = useRef(false)
 
   // Langue du document, titre, description et aperçus de partage suivent la
@@ -65,13 +67,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const content = portfolioData[locale]
     const { meta } = content
-    const caseRoute = parseCaseStudyPath(window.location.pathname)
+    const caseRoute = parseCaseStudyPath(routePath)
     const project = caseRoute
       ? content.projects.items.find((item) => item.id === caseRoute.projectId)
       : undefined
     const study = project ? content.projects.caseStudies[project.id] : undefined
     const isUnknownCase = caseRoute !== null && project === undefined
-    const isUnknownPage = isUnknownPath(window.location.pathname)
+    const isUnknownPage = isUnknownPath(routePath)
     const isNotFound = isUnknownCase || isUnknownPage
     const canonical = project && caseRoute
       ? `${SITE_URL}${caseStudyPath(project.id, locale)}`
@@ -131,7 +133,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     setMeta('meta[name="twitter:description"]', description)
     setMeta('meta[name="twitter:image"]', image)
     setMeta('meta[name="twitter:image:alt"]', shareAlt)
-  }, [locale])
+  }, [locale, routePath])
 
   /*
    * La langue vit aussi dans l'URL, pour qu'un lien partage la version affichée.
@@ -164,15 +166,21 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
   }, [locale])
 
-  // Précédent / suivant : la langue de l'entrée d'historique reprend la main.
+  // Précédent / suivant et navigation React : la langue de l'URL reprend la
+  // main, et les métadonnées se recalculent pour la nouvelle route.
   useEffect(() => {
-    const handlePopState = () => {
+    const handleRouteChange = () => {
       hasChosenLocale.current = true
+      setRoutePath(window.location.pathname)
       setLocaleState(readUrlLocale() ?? 'fr')
     }
 
-    window.addEventListener('popstate', handlePopState)
-    return () => window.removeEventListener('popstate', handlePopState)
+    window.addEventListener('popstate', handleRouteChange)
+    window.addEventListener(ROUTE_CHANGE_EVENT, handleRouteChange)
+    return () => {
+      window.removeEventListener('popstate', handleRouteChange)
+      window.removeEventListener(ROUTE_CHANGE_EVENT, handleRouteChange)
+    }
   }, [])
 
   // Seul un choix explicite est enregistré : sans clé, le français s'applique.

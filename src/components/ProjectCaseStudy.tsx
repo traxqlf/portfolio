@@ -18,6 +18,7 @@ import { useLanguage } from '../hooks/useLanguage'
 import { useTheme } from '../hooks/useTheme'
 import type { Theme } from '../hooks/useTheme'
 import { trackNotFound } from '../lib/analytics'
+import { Link } from './Link'
 import { caseStudyPath, homePath, projectsPath } from '../lib/routes'
 
 interface CaseStudyHeaderProps {
@@ -43,23 +44,23 @@ export function CaseStudyHeader({
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-xl">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
-        <a
+        <Link
           href={homeHref}
           className="shrink-0 font-display text-xs font-extrabold tracking-tight whitespace-nowrap text-ink sm:text-sm"
         >
           {siteName}
-        </a>
+        </Link>
 
         <div className="flex items-center gap-1.5">
           {otherLocaleHref && (
-            <a
+            <Link
               href={otherLocaleHref}
               aria-label={languageLabel}
               className="tap-target inline-flex items-center gap-1.5 rounded-full border border-control-line px-3 py-1.5 font-mono text-xs font-medium text-muted transition-colors hover:bg-elevated hover:text-ink"
             >
               <Languages className="size-3.5" aria-hidden="true" />
               {otherLocaleHref.startsWith('/en/') ? 'EN' : 'FR'}
-            </a>
+            </Link>
           )}
           <button
             type="button"
@@ -94,8 +95,13 @@ export function ProjectCaseStudyPage({ projectId }: { projectId: string }) {
   const otherLocale = locale === 'fr' ? 'en' : 'fr'
   const themeLabel =
     theme === 'dark' ? content.commandPalette.themeToLight : content.commandPalette.themeToDark
+  // Le code visible EN/FR doit figurer dans le nom accessible : sans lui,
+  // axe signale un écart entre le libellé visible et le nom annoncé. Pas de
+  // parenthèses : axe les retire avant de comparer les mots.
   const languageLabel =
-    locale === 'fr' ? 'Lire cette étude de cas en anglais' : 'Read this case study in French'
+    locale === 'fr'
+      ? 'Lire cette étude de cas en anglais — EN'
+      : 'Read this case study in French — FR'
 
   useEffect(() => {
     if (isMissing) trackNotFound(window.location.pathname, 'project')
@@ -118,10 +124,10 @@ export function ProjectCaseStudyPage({ projectId }: { projectId: string }) {
           <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-ink">
             {copy.notFound}
           </h1>
-          <a href={projectsPath(locale)} className="btn btn-primary tap-target mt-8 px-5 py-2.5">
+          <Link href={projectsPath(locale)} className="btn btn-primary tap-target mt-8 px-5 py-2.5">
             <ArrowLeft className="size-4" aria-hidden="true" />
             {copy.backToProjects}
-          </a>
+          </Link>
         </main>
         <Footer compact />
       </div>
@@ -160,13 +166,13 @@ export function ProjectCaseStudyPage({ projectId }: { projectId: string }) {
         tabIndex={-1}
         className="mx-auto w-full max-w-6xl flex-1 px-5 pt-8 pb-16 focus:outline-none sm:px-8 sm:pt-10"
       >
-        <a
+        <Link
           href={projectsPath(locale)}
           className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           {copy.backToProjects}
-        </a>
+        </Link>
 
         <header className="mt-7">
           <div className="flex flex-wrap items-center gap-3">
@@ -378,7 +384,7 @@ export function ProjectCaseStudyPage({ projectId }: { projectId: string }) {
           aria-label={copy.caseStudyLabel}
           className="mt-14 grid gap-3 border-t border-line pt-8 sm:grid-cols-2"
         >
-          <a
+          <Link
             href={caseStudyPath(previous.id, locale)}
             className="group rounded-2xl border border-line p-5 transition-colors hover:bg-elevated"
           >
@@ -392,8 +398,8 @@ export function ProjectCaseStudyPage({ projectId }: { projectId: string }) {
             <span className="mt-2 block font-display text-lg font-bold text-ink">
               {previous.title}
             </span>
-          </a>
-          <a
+          </Link>
+          <Link
             href={caseStudyPath(next.id, locale)}
             className="group rounded-2xl border border-line p-5 text-right transition-colors hover:bg-elevated"
           >
@@ -407,7 +413,7 @@ export function ProjectCaseStudyPage({ projectId }: { projectId: string }) {
             <span className="mt-2 block font-display text-lg font-bold text-ink">
               {next.title}
             </span>
-          </a>
+          </Link>
         </nav>
       </main>
 
