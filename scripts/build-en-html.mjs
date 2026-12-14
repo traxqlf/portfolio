@@ -1,15 +1,23 @@
-<!doctype html>
-<html lang="en" class="scroll-smooth">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Thibault Reverger — Web &amp; Software Developer</title>
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+
+/*
+ * La page /en/ partage tout le head de la page française (polices, thème,
+ * viewport) et ne remplace que le bloc balisé `locale:start` / `locale:end`.
+ * Une seule source à maintenir : index.html.
+ */
+
+const root = new URL('..', import.meta.url)
+const sourcePath = new URL('index.html', root)
+const outputPath = new URL('en/index.html', root)
+
+const START = '<!-- locale:start -->'
+const END = '<!-- locale:end -->'
+
+const englishHead = `    <title>Thibault Reverger — Web &amp; Software Developer</title>
     <meta
       name="description"
       content="Portfolio of Thibault Reverger, web and software developer based in Montpellier: React, TypeScript, native macOS apps in SwiftUI, and Rust / Tauri software."
     />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#f3f6fb" />
 
     <!-- URL canonique de la version anglaise. -->
     <link rel="canonical" href="https://thibaultreverger.vercel.app/en/" />
@@ -47,46 +55,20 @@
     <meta
       name="twitter:image:alt"
       content="Share card: Thibault Reverger, web and software developer, in front of a terminal listing his projects."
-    />
+    />`
 
-    <!-- Polices auto-hébergées : plus aucun domaine tiers avant le premier
-         rendu. Les deux fichiers critiques partent en préchargement. -->
-    <link
-      rel="preload"
-      href="/fonts/syne-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/ranade.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link rel="stylesheet" href="/fonts/fonts.css" />
+const source = await readFile(sourcePath, 'utf8')
+const start = source.indexOf(START)
+const end = source.indexOf(END)
 
-    <!-- Applique le thème avant le premier rendu pour éviter tout flash. -->
-    <script>
-      ;(function () {
-        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-        var stored = null
-        try {
-          stored = localStorage.getItem('portfolio.theme')
-        } catch {
-          /* localStorage indisponible : la préférence système décide. */
-        }
-        var dark = stored === 'dark' || (stored !== 'light' && prefersDark)
-        document.documentElement.classList.toggle('dark', dark)
-        document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
-        var themeColor = document.querySelector('meta[name="theme-color"]')
-        if (themeColor) themeColor.setAttribute('content', dark ? '#050914' : '#f3f6fb')
-      })()
-    </script>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+if (start === -1 || end === -1 || end < start) {
+  throw new Error('Repères locale:start / locale:end introuvables dans index.html')
+}
+
+const output = `${source.slice(0, start + START.length)}
+${englishHead}
+    ${source.slice(end)}`.replace('<html lang="fr"', '<html lang="en"')
+
+await mkdir(new URL('en/', root), { recursive: true })
+await writeFile(outputPath, output)
+console.log('en/index.html généré depuis index.html')

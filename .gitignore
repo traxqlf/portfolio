@@ -25,5 +25,8 @@ dist-ssr
 .link/
 /freebuff-sites-build/
 
+# Page anglaise générée au build depuis index.html
+/en/index.html
+
 # Captures de vérification locale (non versionnées)
 /screenshots/

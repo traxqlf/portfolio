@@ -1,10 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
+    { "source": "/en", "destination": "/en/", "permanent": true },
     {
       "source": "/",
       "has": [{ "type": "query", "key": "lang", "value": "en" }],
       "destination": "/en/",
+      "preserveQueryParams": false,
       "permanent": true
     },
     { "source": "/cv.pdf", "destination": "/Thibault-Reverger-CV.pdf", "permanent": true },

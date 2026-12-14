@@ -12,7 +12,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "predev": "node scripts/build-en-html.mjs",
     "build": "tsc -b && vite build",
+    "prebuild": "node scripts/build-en-html.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "cv": "node scripts/build-cv.mjs"
