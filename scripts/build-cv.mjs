@@ -15,14 +15,15 @@
  * Navigateur : `CHROME_BIN=/chemin/vers/chrome npm run cv` pour en imposer un.
  */
 import { existsSync, readdirSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
+import { readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import puppeteer from 'puppeteer-core'
+import QRCode from 'qrcode'
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+import { cvJobs, manifestFile, qrJobs, root } from './cv-config.mjs'
+import { writeCvManifest } from './cv-manifest.mjs'
 
 /** Types servis au navigateur : HTML, CSS, polices et images du CV. */
 const contentTypes = {
@@ -64,23 +65,6 @@ function startServer() {
   })
 }
 
-/**
- * Une entrée par langue : la source imprimable et le PDF public.
- * Noms de fichiers stables : les liens du site pointent dessus, ne pas renommer.
- */
-const jobs = [
-  {
-    label: 'français',
-    source: 'scripts/cv-source.html',
-    output: 'public/Thibault-Reverger-CV.pdf',
-  },
-  {
-    label: 'anglais',
-    source: 'scripts/cv-source-en.html',
-    output: 'public/Thibault-Reverger-CV-EN.pdf',
-  },
-]
-
 /** Cherche un Chrome utilisable : variable d'environnement, puis caches locaux. */
 function findBrowser() {
   if (process.env.CHROME_BIN) return process.env.CHROME_BIN
@@ -95,10 +79,14 @@ function findBrowser() {
   if (known) return known
 
   const caches = [
+    path.join(root, 'chrome-headless-shell'),
     path.join(process.env.HOME ?? '', '.cache/puppeteer'),
     path.join(process.env.HOME ?? '', '.cache/ms-playwright'),
   ]
   const names = new Set(['chrome', 'chrome-headless-shell', 'Chromium'])
+
+  // Le binaire local installé par `npx @puppeteer/browsers` porte le nom du
+  // paquet dans son dossier de version ; la recherche récursive le trouve.
 
   for (const cache of caches) {
     if (!existsSync(cache)) continue
@@ -121,70 +109,133 @@ if (!browserPath) {
   process.exit(1)
 }
 
+// Les anciens fichiers sont gardés en mémoire. En cas d'échec (Chrome, police,
+// page trop longue), QR et PDF sont restaurés : aucun état à moitié généré.
+const qrBackups = new Map()
+const pdfBackups = new Map()
+for (const job of qrJobs) {
+  const file = path.join(root, job.output)
+  qrBackups.set(file, existsSync(file) ? await readFile(file) : null)
+}
+for (const job of cvJobs) {
+  const file = path.join(root, job.output)
+  pdfBackups.set(file, existsSync(file) ? await readFile(file) : null)
+}
+
 const server = await startServer()
 const port = server.address().port
-
-const browser = await puppeteer.launch({
-  executablePath: browserPath,
-  args: [
-    '--no-sandbox',
-    '--disable-dev-shm-usage',
-    '--force-color-profile=srgb',
-    // Un proxy système ne doit pas intercepter le serveur local des polices.
-    '--no-proxy-server',
-  ],
-})
+const temporaryPdfs = []
+let browser = null
+let succeeded = false
 
 try {
-  for (const job of jobs) {
-    const page = await browser.newPage()
-    await page.goto(`http://127.0.0.1:${port}/${job.source}`, { waitUntil: 'networkidle0' })
-    await page.evaluate(() => document.fonts.ready)
+  // Le navigateur est lancé avant toute écriture. S'il manque une bibliothèque
+  // système, les QR et PDF livrés restent intacts.
+  browser = await puppeteer.launch({
+    executablePath: browserPath,
+    args: [
+      '--no-sandbox',
+      '--disable-dev-shm-usage',
+      '--force-color-profile=srgb',
+      // Un proxy système ne doit pas intercepter le serveur local des polices.
+      '--no-proxy-server',
+    ],
+  })
 
-    // Garde-fou : chaque CV doit tenir sur une seule page A4 (297 mm = 1122,5 px à 96 dpi).
-    const height = await page.evaluate(() => {
-      const sheet = document.querySelector('.page')
-      return sheet ? sheet.getBoundingClientRect().height : 0
+  // Le QR est une source du PDF : il est régénéré avant chaque page, jamais
+  // réutilisé à l'aveugle. Les fichiers restent dans scripts/ pour le rendu.
+  for (const job of qrJobs) {
+    await QRCode.toFile(path.join(root, job.output), job.url, {
+      type: 'png',
+      width: 512,
+      margin: 2,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#000000', light: '#ffffff' },
     })
-    if (height === 0) {
-      throw new Error(`La feuille .page est introuvable dans ${job.source} : export annulé.`)
-    }
-
-    // Sans cette vérification, une police manquante produirait un CV en Arial
-    // sans que rien ne le signale.
-    const fonts = await page.evaluate(() => ({
-      syne: document.fonts.check('800 12pt Syne'),
-      ranade: document.fonts.check('400 8.6pt Ranade'),
-      spline: document.fonts.check('500 6.6pt "Spline Sans Mono"'),
-    }))
-    const missingFonts = Object.entries(fonts)
-      .filter(([, loaded]) => !loaded)
-      .map(([name]) => name)
-    if (missingFonts.length > 0) {
-      throw new Error(
-        `Polices non chargées pour le CV ${job.label} (${missingFonts.join(', ')}) : export annulé.`,
-      )
-    }
-
-    const a4Height = (297 * 96) / 25.4
-    if (height > a4Height + 1) {
-      throw new Error(
-        `Le CV ${job.label} dépasse une page A4 (${Math.round(height)} px pour ` +
-          `${Math.round(a4Height)} px). Réduisez le contenu de ${job.source}.`,
-      )
-    }
-
-    await page.pdf({
-      path: path.join(root, job.output),
-      format: 'A4',
-      printBackground: true,
-      preferCSSPageSize: true,
-      margin: { top: 0, right: 0, bottom: 0, left: 0 },
-    })
-    await page.close()
-    console.log(`CV ${job.label} généré : ${job.output}`)
+    console.log(`QR ${job.label} généré : ${job.output} (${job.url})`)
   }
+
+  for (const job of cvJobs) {
+    const page = await browser.newPage()
+    try {
+      await page.goto(`http://127.0.0.1:${port}/${job.source}`, { waitUntil: 'networkidle0' })
+      await page.evaluate(() => document.fonts.ready)
+
+      // Garde-fou : chaque CV doit tenir sur une page A4 (297 mm = 1122,5 px à 96 dpi).
+      const height = await page.evaluate(() => {
+        const sheet = document.querySelector('.page')
+        return sheet ? sheet.getBoundingClientRect().height : 0
+      })
+      if (height === 0) {
+        throw new Error(`La feuille .page est introuvable dans ${job.source} : export annulé.`)
+      }
+
+      // Sans cette vérification, une police manquante produirait un CV en Arial
+      // sans que rien ne le signale.
+      const fonts = await page.evaluate(() => ({
+        syne: document.fonts.check('800 12pt Syne'),
+        ranade: document.fonts.check('400 8.6pt Ranade'),
+        spline: document.fonts.check('500 6.6pt "Spline Sans Mono"'),
+      }))
+      const missingFonts = Object.entries(fonts)
+        .filter(([, loaded]) => !loaded)
+        .map(([name]) => name)
+      if (missingFonts.length > 0) {
+        throw new Error(
+          `Polices non chargées pour le CV ${job.label} (${missingFonts.join(', ')}) : export annulé.`,
+        )
+      }
+
+      const a4Height = (297 * 96) / 25.4
+      if (height > a4Height + 1) {
+        throw new Error(
+          `Le CV ${job.label} dépasse une page A4 (${Math.round(height)} px pour ` +
+            `${Math.round(a4Height)} px). Réduisez le contenu de ${job.source}.`,
+        )
+      }
+
+      // Écriture dans un fichier temporaire, puis remplacement en bloc : un
+      // export interrompu ne laisse jamais un PDF à moitié écrit à la place
+      // d'un ancien fichier valide.
+      const output = path.join(root, job.output)
+      const temporary = path.join(
+        root,
+        'public',
+        `.${path.basename(job.output)}.${process.pid}.tmp`,
+      )
+      await page.pdf({
+        path: temporary,
+        format: 'A4',
+        printBackground: true,
+        preferCSSPageSize: true,
+        margin: { top: 0, right: 0, bottom: 0, left: 0 },
+      })
+      temporaryPdfs.push({ temporary, output, label: job.label })
+    } finally {
+      await page.close()
+    }
+  }
+
+  // Toutes les pages sont prêtes : les PDF finaux basculent ensemble.
+  for (const pdf of temporaryPdfs) await rename(pdf.temporary, pdf.output)
+  for (const pdf of temporaryPdfs) console.log(`CV ${pdf.label} généré : ${pdf.output}`)
+  succeeded = true
 } finally {
-  await browser.close()
-  server.close()
+  if (!succeeded) {
+    for (const [file, content] of qrBackups) {
+      if (content === null) await unlink(file).catch(() => {})
+      else await writeFile(file, content)
+    }
+    for (const [file, content] of pdfBackups) {
+      if (content === null) await unlink(file).catch(() => {})
+      else await writeFile(file, content)
+    }
+    for (const pdf of temporaryPdfs) await unlink(pdf.temporary).catch(() => {})
+  }
+
+  await browser?.close()
+  await new Promise((resolve) => server.close(resolve))
 }
+
+await writeCvManifest()
+console.log(`Empreinte des CV écrite : ${manifestFile}`)

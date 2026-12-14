@@ -18,6 +18,8 @@ import { Hero } from './components/Hero'
 import { MobileDock } from './components/MobileDock'
 import { MorphCursor } from './components/MorphCursor'
 import { Navbar } from './components/Navbar'
+import { NotFoundPage } from './components/NotFoundPage'
+import { ProjectCaseStudyPage } from './components/ProjectCaseStudy'
 import { ProjectModal } from './components/ProjectModal'
 import { Projects } from './components/Projects'
 import { scrollToProjects } from './components/sectionNavigation'
@@ -27,8 +29,10 @@ import type { Project } from './data/portfolio'
 import { useLanguage } from './hooks/useLanguage'
 import { useSectionAtBottom } from './hooks/useSectionAtBottom'
 import { useTheme } from './hooks/useTheme'
+import { trackNotFound } from './lib/analytics'
+import { isUnknownPath, parseCaseStudyPath } from './lib/routes'
 
-export default function App() {
+function HomePage() {
   const { theme, toggleTheme } = useTheme()
   const { content } = useLanguage()
   const prefersReduced = useReducedMotion()
@@ -117,7 +121,7 @@ export default function App() {
 
           <Navbar onOpenProject={openProject} />
 
-          <main id="main" className="flex-1">
+          <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
             <Hero onOpenProject={openProject} />
             <Projects onOpenProject={openProject} />
             <Timeline />
@@ -185,4 +189,27 @@ export default function App() {
       </AnimatePresence>
     </MotionConfig>
   )
+}
+
+/**
+ * Deux vues seulement : la page d'accueil et une étude de cas par projet.
+ * Le choix se fait au chargement, car les liens de projet sont de vraies
+ * adresses (pas des états internes) et le serveur renvoie le même document.
+ */
+export default function App() {
+  const pathname = window.location.pathname
+  const route = parseCaseStudyPath(pathname)
+  const isUnknownRoute = isUnknownPath(pathname)
+
+  // Les adresses inconnues affichent une vraie page 404 et sont signalées
+  // pour repérer les liens entrants cassés.
+  useEffect(() => {
+    if (isUnknownRoute) trackNotFound(pathname, 'route')
+  }, [isUnknownRoute, pathname])
+
+  if (route) return <ProjectCaseStudyPage projectId={route.projectId} />
+
+  if (isUnknownRoute) return <NotFoundPage />
+
+  return <HomePage />
 }

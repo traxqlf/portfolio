@@ -41,12 +41,12 @@ export interface AccentStyles {
 export const projectAccents: Record<ProjectAccent, AccentStyles> = {
   emerald: {
     preview: 'from-emerald-500/15 via-emerald-500/5 to-transparent',
-    icon: 'text-emerald-600 dark:text-emerald-400',
+    icon: 'text-emerald-700 dark:text-emerald-400',
     badge:
       'border-emerald-500/30 text-emerald-700 dark:border-emerald-400/30 dark:text-emerald-300',
     card: 'hover:border-emerald-500/40 hover:shadow-lg hover:shadow-emerald-500/10',
     pill: 'border-emerald-500/30 bg-emerald-50/95 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-200',
-    bullet: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400',
+    bullet: 'bg-emerald-500/12 text-emerald-800 dark:text-emerald-400',
     bar: 'from-emerald-500 via-teal-500 to-cyan-500',
     glow: 'bg-emerald-500/20',
     scene: 'bg-[radial-gradient(closest-side,rgba(16,185,129,0.34),transparent_78%)]',

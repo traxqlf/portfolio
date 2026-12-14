@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Check, ExternalLink, Github, X } from 'lucide-react'
+import { BookOpen, Check, ExternalLink, Github, X } from 'lucide-react'
 
 import { ProjectMedia } from './ProjectMedia'
 import { ProjectTitle } from './ProjectTitle'
@@ -9,6 +9,7 @@ import { useScrollLock } from '../hooks/useScrollLock'
 import { useDialogFocus } from '../hooks/useDialogFocus'
 import { useLanguage } from '../hooks/useLanguage'
 import type { Project } from '../data/portfolio'
+import { caseStudyPath } from '../lib/routes'
 
 interface ProjectModalProps {
   project: Project
@@ -16,7 +17,7 @@ interface ProjectModalProps {
 }
 
 export function ProjectModal({ project, onClose }: ProjectModalProps) {
-  const { content } = useLanguage()
+  const { content, locale } = useLanguage()
   const copy = content.projects
   const [imageFailed, setImageFailed] = useState(false)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
@@ -167,12 +168,19 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           </ul>
 
           <div className="mt-7 flex flex-wrap items-center gap-2">
+            <a
+              href={caseStudyPath(project.id, locale)}
+              className="btn btn-primary tap-target px-4 py-2 text-xs"
+            >
+              <BookOpen className="size-3.5" aria-hidden="true" />
+              {copy.caseStudyCta}
+            </a>
             {project.demoUrl && (
               <a
                 href={project.demoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-primary tap-target px-4 py-2 text-xs"
+                className="btn btn-secondary tap-target px-4 py-2 text-xs"
               >
                 <ExternalLink className="size-3.5" aria-hidden="true" />
                 {copy.demo}

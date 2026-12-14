@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowRight,
   Check,
@@ -59,6 +59,7 @@ export function CommandPalette({
   const { content, toggleLocale } = useLanguage()
   const { isBlueprint, toggleBlueprint } = useUiState()
   const copy = content.commandPalette
+  const prefersReduced = useReducedMotion()
   const { profile } = content
   const projects = content.projects.items
   const navigation = content.nav.items
@@ -104,13 +105,15 @@ export function CommandPalette({
   const scrollToSection = useCallback(
     (id: string) => {
       if (id === 'projects') {
-        scrollToProjects()
+        scrollToProjects(prefersReduced ? 'auto' : 'smooth')
       } else {
-        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        document
+          .getElementById(id)
+          ?.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' })
       }
       onClose()
     },
-    [onClose],
+    [onClose, prefersReduced],
   )
 
   const commands = useMemo<PaletteCommand[]>(() => {
@@ -315,7 +318,7 @@ export function CommandPalette({
             aria-controls={listId}
             aria-autocomplete="list"
             aria-activedescendant={activeCommand ? optionId(activeCommand.id) : undefined}
-            className="tap-target h-10 w-full bg-transparent px-2 text-base outline-none placeholder:text-subtle [@media(pointer:fine)]:text-sm"
+            className="tap-target h-10 w-full bg-transparent px-2 text-base outline-none placeholder:text-subtle focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset [@media(pointer:fine)]:text-sm"
           />
           <kbd className="hidden shrink-0 rounded border border-line bg-surface px-1.5 py-0.5 text-[11px] text-subtle sm:block">
             {copy.closeHint}

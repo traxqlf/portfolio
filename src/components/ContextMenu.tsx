@@ -74,6 +74,7 @@ export function ContextMenu({ onOpenPalette, isDialogOpen }: ContextMenuProps) {
   const prefersReduced = useReducedMotion()
 
   const menuRef = useRef<HTMLDivElement>(null)
+  const previousFocusRef = useRef<HTMLElement | null>(null)
   const [point, setPoint] = useState<MenuPoint | null>(null)
   const [activeIndex, setActiveIndex] = useState(-1)
   const [hasCopied, setHasCopied] = useState(false)
@@ -195,6 +196,8 @@ export function ContextMenu({ onOpenPalette, isDialogOpen }: ContextMenuProps) {
       if (isDialogOpen) return
 
       event.preventDefault()
+      previousFocusRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null
       setActiveIndex(-1)
       setHasCopied(false)
       setPoint(getMenuPoint(event.clientX, event.clientY))
@@ -203,6 +206,28 @@ export function ContextMenu({ onOpenPalette, isDialogOpen }: ContextMenuProps) {
     window.addEventListener('contextmenu', handleContextMenu)
     return () => window.removeEventListener('contextmenu', handleContextMenu)
   }, [isDialogOpen])
+
+  // Le panneau reçoit le focus : les flèches restent utilisables au clavier
+  // et `aria-activedescendant` annonce l'entrée active.
+  useEffect(() => {
+    if (point) menuRef.current?.focus()
+  }, [point])
+
+  // À la fermeture, rend le focus à l'élément d'origine. Le délai évite de
+  // voler le focus quand le menu vient d'ouvrir la palette.
+  useEffect(() => {
+    if (point) return
+
+    const target = previousFocusRef.current
+    previousFocusRef.current = null
+    if (!target?.isConnected) return
+
+    const frame = window.requestAnimationFrame(() => {
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return
+      target.focus({ preventScroll: true })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [point])
 
   // Navigation clavier, active tant que le menu est ouvert.
   useEffect(() => {
@@ -275,9 +300,13 @@ export function ContextMenu({ onOpenPalette, isDialogOpen }: ContextMenuProps) {
       <div
         ref={menuRef}
         role="menu"
+        tabIndex={-1}
         aria-label={copy.header}
+        aria-activedescendant={
+          activeIndex >= 0 ? `context-menu-${actions[activeIndex]?.id}` : undefined
+        }
         onMouseLeave={() => setActiveIndex(-1)}
-        className="max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-xl border border-slate-900/15 bg-white p-1.5 shadow-2xl dark:border-sky-400/25 dark:bg-[#0A1224]"
+        className="max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-xl border border-slate-900/15 bg-white p-1.5 shadow-2xl outline-none dark:border-sky-400/25 dark:bg-[#0A1224]"
       >
         <p className="px-2.5 pt-1 pb-2 font-mono text-[11px] tracking-wider text-subtle uppercase">
           {copy.header}
@@ -297,6 +326,7 @@ export function ContextMenu({ onOpenPalette, isDialogOpen }: ContextMenuProps) {
               )}
 
               <button
+                id={`context-menu-${action.id}`}
                 type="button"
                 role="menuitem"
                 onMouseEnter={() => setActiveIndex(index)}

@@ -88,8 +88,22 @@ interface ProjectCopy {
   highlights: string[]
 }
 
+/** Contenu long d'une page d'étude de cas, décliné par langue. */
+export interface ProjectCaseStudy {
+  /** Pourquoi le projet existe et pour qui. */
+  context: string
+  /** Trois contraintes concrètes qui ont guidé les choix. */
+  constraints: string[]
+  /** Trois décisions techniques, avec leur justification. */
+  choices: { title: string; body: string }[]
+  /** Ce qui est livré et ce que le projet démontre. */
+  result: string
+  role: string
+  status: string
+}
+
 export interface Project extends ProjectBase, ProjectCopy {
-  id: string
+  id: ProjectId
 }
 
 export type ProjectId = 'le-plein' | 'pulseps4' | 'cactmd' | 'trxqlf-autoclicker'
@@ -402,7 +416,21 @@ export interface ProjectsContent {
   architectureTitle: string
   highlightsTitle: string
   code: string
+  caseStudyLabel: string
+  caseStudyCta: string
+  backToProjects: string
+  contextTitle: string
+  constraintsTitle: string
+  choicesTitle: string
+  resultTitle: string
+  roleLabel: string
+  statusLabel: string
+  stackLabel: string
+  previousProject: string
+  nextProject: string
+  notFound: string
   categories: Record<ProjectCategory, string>
+  caseStudies: Record<ProjectId, ProjectCaseStudy>
   items: Project[]
 }
 
@@ -530,6 +558,15 @@ export interface PortfolioContent {
     title: string
     description: string
   }
+  notFoundPage: {
+    eyebrow: string
+    title: string
+    description: string
+    home: string
+    projects: string
+    contact: string
+    suggestions: string
+  }
   profile: Profile
   skipToContent: string
   nav: NavContent
@@ -556,6 +593,16 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       title: 'Thibault Reverger — Développeur Web & Logiciel',
       description:
         'Portfolio de Thibault Reverger, développeur web et logiciel à Montpellier : React, TypeScript, applications natives macOS en SwiftUI et logiciels Rust / Tauri.',
+    },
+    notFoundPage: {
+      eyebrow: 'Erreur 404',
+      title: 'Cette page n’existe pas.',
+      description:
+        'Le lien est peut-être ancien ou mal orthographié. Voici les pages les plus utiles pour continuer.',
+      home: 'Revenir à l’accueil',
+      projects: 'Voir tous les projets',
+      contact: 'Me contacter',
+      suggestions: 'Projets à découvrir',
     },
     profile: {
       ...identity,
@@ -677,9 +724,132 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       architectureTitle: 'Architecture technique',
       highlightsTitle: 'Points clés',
       code: 'Code source',
+      caseStudyLabel: 'Étude de cas',
+      caseStudyCta: 'Lire l’étude de cas',
+      backToProjects: 'Retour aux projets',
+      contextTitle: 'Contexte',
+      constraintsTitle: 'Contraintes',
+      choicesTitle: 'Choix techniques',
+      resultTitle: 'Résultat',
+      roleLabel: 'Rôle',
+      statusLabel: 'Statut',
+      stackLabel: 'Stack',
+      previousProject: 'Projet précédent',
+      nextProject: 'Projet suivant',
+      notFound: 'Étude de cas introuvable',
       categories: {
         web: 'Web',
         native: 'Natif & Desktop',
+      },
+      caseStudies: {
+        'le-plein': {
+          context:
+            'Trouver une station-service moins chère demande souvent d’ouvrir plusieurs sites, puis de refaire le calcul soi-même. Le Plein réunit la carte, les prix et le calcul du plein dans une seule PWA, pensée d’abord pour le téléphone.',
+          constraints: [
+            'Fonctionner sans backend : les prix viennent d’une API publique et l’interface doit rester utilisable sur un réseau lent.',
+            'Rester lisible sur un écran de téléphone, avec une carte et plusieurs filtres.',
+            'Éviter de charger tout le moteur cartographique avant que l’utilisateur en ait besoin.',
+          ],
+          choices: [
+            {
+              title: 'React + TypeScript, Vite',
+              body: 'Une SPA typée, découpée en composants, servie en PWA. Le build Vite garde un premier chargement court.',
+            },
+            {
+              title: 'Cache local des prix',
+              body: 'Les stations et les filtres sont conservés côté client pour que la liste reste consultable hors connexion.',
+            },
+            {
+              title: 'Carte chargée à la demande',
+              body: 'Leaflet n’est chargé qu’au moment où la carte devient utile, pour alléger le premier rendu mobile.',
+            },
+          ],
+          result:
+            'La PWA est en ligne. Elle rassemble carte, filtres par carburant et calculateur, et le code reste public. Le projet m’a servi à travailler le chargement progressif et le cache dans une application réelle.',
+          role: 'Solo — conception, développement et mise en ligne',
+          status: 'En ligne',
+        },
+        pulseps4: {
+          context:
+            'Rejouer à sa bibliothèque PC avec une interface proche de la PS4, sans souris ni clavier. PulsePS4 rassemble les jeux installés dans les launchers du quotidien et propose une navigation entièrement à la manette.',
+          constraints: [
+            'Lire plusieurs bibliothèques (Steam, Epic, GOG) sans API commune.',
+            'Lancer les jeux sans alourdir l’application ni bloquer l’interface.',
+            'Tout piloter à la manette, y compris les retours et le focus.',
+          ],
+          choices: [
+            {
+              title: 'Tauri v2 + Rust',
+              body: 'Le cœur Rust scanne les dossiers et lance les exécutables ; l’interface React reste légère et communique par commandes IPC.',
+            },
+            {
+              title: 'Scan hors du thread UI',
+              body: 'La lecture des manifestes et des dossiers tourne en arrière-plan ; l’interface reste fluide pendant la détection.',
+            },
+            {
+              title: 'Focus manette explicite',
+              body: 'Chaque écran définit ses zones de focus et ses raccourcis, plutôt que de compter sur le comportement du navigateur.',
+            },
+          ],
+          result:
+            'L’application est publiée en open source. Elle m’a permis de travailler le pont Rust ↔ WebView, la gestion du focus et l’intégration de plusieurs sources de jeux dans une seule interface.',
+          role: 'Solo — architecture, développement et design de l’interface',
+          status: 'Open source',
+        },
+        cactmd: {
+          context:
+            'Prendre des notes en Markdown sans quitter macOS, tout en gardant les liens entre les notes visibles. cactMD réunit l’édition, la lecture et un graphe de notes dans une application native.',
+          constraints: [
+            'Rester natif et fluide sur macOS, y compris avec de longues notes.',
+            'Rendre le Markdown et les wikilinks sans serveur ni conversion manuelle.',
+            'Indexer et rechercher localement, sans envoyer les notes ailleurs.',
+          ],
+          choices: [
+            {
+              title: 'SwiftUI + AppKit',
+              body: 'L’interface et les fenêtres suivent les conventions macOS ; AppKit gère les parties que SwiftUI ne couvre pas encore.',
+            },
+            {
+              title: 'WKWebView pour le rendu',
+              body: 'Le Markdown est rendu dans une WKWebView, pilotée par un pont JavaScript pour le scroll et les liens.',
+            },
+            {
+              title: 'Index local',
+              body: 'Les notes, les backlinks et le graphe sont indexés côté Swift, avec une mise à jour incrémentale à chaque sauvegarde.',
+            },
+          ],
+          result:
+            'L’application est disponible en open source. Elle m’a fait travailler le pont Swift ↔ JavaScript, la recherche locale et la représentation d’un graphe de connaissances dans une app native.',
+          role: 'Solo — développement et design de l’application',
+          status: 'Open source',
+        },
+        'trxqlf-autoclicker': {
+          context:
+            'Répéter les mêmes clics à intervalle régulier est vite pénible. trxqlf AutoClicker est un utilitaire macOS minimal : intervalle précis, raccourcis globaux et aucune fenêtre superflue.',
+          constraints: [
+            'Respecter des intervalles courts sans bloquer l’interface.',
+            'Fonctionner depuis n’importe quelle application, avec des raccourcis globaux.',
+            'Rester léger et discret, sans dépendance lourde.',
+          ],
+          choices: [
+            {
+              title: 'SwiftUI + CoreGraphics',
+              body: 'L’interface est native ; les événements de clic passent par CoreGraphics pour atteindre l’application active.',
+            },
+            {
+              title: 'Raccourcis globaux',
+              body: 'Les raccourcis sont enregistrés au niveau système et déclenchent le cycle sans voler le focus.',
+            },
+            {
+              title: 'Réglages persistants',
+              body: 'L’intervalle et les options sont conservés localement, pour retrouver la même configuration au lancement.',
+            },
+          ],
+          result:
+            'L’utilitaire est publié en open source. Il m’a permis de travailler les événements système, les permissions macOS et une interface réduite à l’essentiel.',
+          role: 'Solo — développement et design de l’utilitaire',
+          status: 'Open source',
+        },
       },
       items: buildProjects({
         'le-plein': {
@@ -928,6 +1098,16 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       description:
         'Portfolio of Thibault Reverger, web and software developer based in Montpellier: React, TypeScript, native macOS apps in SwiftUI, and Rust / Tauri software.',
     },
+    notFoundPage: {
+      eyebrow: '404 error',
+      title: 'This page does not exist.',
+      description:
+        'The link may be old or misspelled. Here are the most useful pages to continue.',
+      home: 'Back to home',
+      projects: 'View all projects',
+      contact: 'Contact me',
+      suggestions: 'Projects to explore',
+    },
     profile: {
       ...identity,
       cvUrl: '/Thibault-Reverger-CV-EN.pdf',
@@ -1048,9 +1228,132 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       architectureTitle: 'Technical architecture',
       highlightsTitle: 'Key highlights',
       code: 'Source code',
+      caseStudyLabel: 'Case study',
+      caseStudyCta: 'Read the case study',
+      backToProjects: 'Back to projects',
+      contextTitle: 'Context',
+      constraintsTitle: 'Constraints',
+      choicesTitle: 'Technical choices',
+      resultTitle: 'Result',
+      roleLabel: 'Role',
+      statusLabel: 'Status',
+      stackLabel: 'Stack',
+      previousProject: 'Previous project',
+      nextProject: 'Next project',
+      notFound: 'Case study not found',
       categories: {
         web: 'Web',
         native: 'Native & Desktop',
+      },
+      caseStudies: {
+        'le-plein': {
+          context:
+            'Finding a cheaper petrol station often means opening several sites and doing the maths yourself. Le Plein brings the map, prices and fill-up calculator into one PWA designed for the phone first.',
+          constraints: [
+            'Work without a backend: prices come from a public API, and the interface must remain usable on a slow network.',
+            'Stay readable on a phone screen with a map and several filters.',
+            'Avoid loading the whole map engine before the user needs it.',
+          ],
+          choices: [
+            {
+              title: 'React + TypeScript, Vite',
+              body: 'A typed SPA split into components and shipped as a PWA. The Vite build keeps the first load short.',
+            },
+            {
+              title: 'Local price cache',
+              body: 'Stations and filters are kept on the client so the list stays usable offline.',
+            },
+            {
+              title: 'Map loaded on demand',
+              body: 'Leaflet loads only when the map becomes useful, which keeps the first mobile render light.',
+            },
+          ],
+          result:
+            'The PWA is live. It combines a map, fuel filters and a calculator, and the code is public. The project let me work on progressive loading and caching in a real application.',
+          role: 'Solo — design, development and shipping',
+          status: 'Live',
+        },
+        pulseps4: {
+          context:
+            'Playing a PC library again with a PS4-like interface, without a mouse or keyboard. PulsePS4 gathers the games installed in everyday launchers and offers gamepad-only navigation.',
+          constraints: [
+            'Read several libraries (Steam, Epic, GOG) without a shared API.',
+            'Launch games without making the app heavy or blocking the interface.',
+            'Drive everything from the gamepad, including back actions and focus.',
+          ],
+          choices: [
+            {
+              title: 'Tauri v2 + Rust',
+              body: 'The Rust core scans folders and launches executables; the React interface stays light and talks to it through IPC commands.',
+            },
+            {
+              title: 'Scan off the UI thread',
+              body: 'Manifests and folders are read in the background, so the interface stays smooth during detection.',
+            },
+            {
+              title: 'Explicit gamepad focus',
+              body: 'Each screen defines its focus zones and shortcuts instead of relying on browser behaviour.',
+            },
+          ],
+          result:
+            'The app is published as open source. It let me work on the Rust ↔ WebView bridge, focus management and the integration of several game sources in one interface.',
+          role: 'Solo — architecture, development and interface design',
+          status: 'Open source',
+        },
+        cactmd: {
+          context:
+            'Taking Markdown notes without leaving macOS, while keeping the links between notes visible. cactMD combines editing, reading and a note graph in a native application.',
+          constraints: [
+            'Stay native and smooth on macOS, including with long notes.',
+            'Render Markdown and wikilinks without a server or manual conversion.',
+            'Index and search locally, without sending notes anywhere else.',
+          ],
+          choices: [
+            {
+              title: 'SwiftUI + AppKit',
+              body: 'The interface and windows follow macOS conventions; AppKit handles the parts SwiftUI does not cover yet.',
+            },
+            {
+              title: 'WKWebView for rendering',
+              body: 'Markdown is rendered in a WKWebView driven by a JavaScript bridge for scrolling and links.',
+            },
+            {
+              title: 'Local index',
+              body: 'Notes, backlinks and the graph are indexed in Swift and updated incrementally on each save.',
+            },
+          ],
+          result:
+            'The app is available as open source. It made me work on the Swift ↔ JavaScript bridge, local search and the representation of a knowledge graph in a native app.',
+          role: 'Solo — product design and development',
+          status: 'Open source',
+        },
+        'trxqlf-autoclicker': {
+          context:
+            'Repeating the same clicks at a regular interval gets tedious. trxqlf AutoClicker is a minimal macOS utility: precise interval, global shortcuts and no unnecessary window.',
+          constraints: [
+            'Honour short intervals without blocking the interface.',
+            'Work from any application through global shortcuts.',
+            'Stay light and discreet, without a heavy dependency.',
+          ],
+          choices: [
+            {
+              title: 'SwiftUI + CoreGraphics',
+              body: 'The interface is native; click events go through CoreGraphics to reach the active application.',
+            },
+            {
+              title: 'Global shortcuts',
+              body: 'Shortcuts are registered at system level and trigger the cycle without stealing focus.',
+            },
+            {
+              title: 'Persistent settings',
+              body: 'The interval and options are stored locally, so the same configuration returns at launch.',
+            },
+          ],
+          result:
+            'The utility is published as open source. It let me work on system events, macOS permissions and an interface reduced to the essentials.',
+          role: 'Solo — development and interface design',
+          status: 'Open source',
+        },
       },
       items: buildProjects({
         'le-plein': {

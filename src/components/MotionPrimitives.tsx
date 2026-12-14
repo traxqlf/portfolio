@@ -26,6 +26,12 @@ interface BlurFadeProps {
  * Se déclenche une seule fois, à l'entrée dans le viewport.
  */
 export function BlurFade({ children, delay = 0, className }: BlurFadeProps) {
+  const prefersReduced = useReducedMotion()
+
+  if (prefersReduced) {
+    return <div className={className}>{children}</div>
+  }
+
   return (
     <motion.div
       className={className}

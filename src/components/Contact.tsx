@@ -343,7 +343,7 @@ export function Contact() {
                     onChange={(event) => setFrom(event.target.value)}
                     placeholder={copy.fromPlaceholder}
                     autoComplete="email"
-                    className="w-full bg-transparent text-sm text-ink placeholder:text-subtle/70 focus-visible:outline-none"
+                    className="w-full bg-transparent text-sm text-ink placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset"
                   />
                 </div>
 
@@ -362,7 +362,7 @@ export function Contact() {
                     value={subject}
                     onChange={(event) => handleSubjectChange(event.target.value)}
                     placeholder={copy.subjectPlaceholder}
-                    className="w-full bg-transparent text-sm font-medium text-ink placeholder:font-normal placeholder:text-subtle/70 focus-visible:outline-none"
+                    className="w-full bg-transparent text-sm font-medium text-ink placeholder:font-normal placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset"
                   />
                 </div>
 
@@ -412,7 +412,7 @@ export function Contact() {
                   value={body}
                   onChange={(event) => handleBodyChange(event.target.value)}
                   placeholder={copy.bodyPlaceholder}
-                  className="mt-3 block w-full resize-none rounded-lg bg-transparent px-1 py-1 text-sm leading-relaxed text-ink transition-colors duration-200 placeholder:text-subtle/70 focus-visible:bg-blue-500/[0.03] focus-visible:outline-none"
+                  className="mt-3 block w-full resize-none rounded-lg bg-transparent px-1 py-1 text-sm leading-relaxed text-ink transition-colors duration-200 placeholder:text-subtle focus-visible:bg-blue-500/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset"
                 />
               </div>
 

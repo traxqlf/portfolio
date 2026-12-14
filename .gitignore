@@ -25,8 +25,18 @@ dist-ssr
 .link/
 /freebuff-sites-build/
 
-# Page anglaise générée au build depuis index.html
+# Pages générées au build depuis index.html
 /en/index.html
+/projets/
+/en/projects/
+
+# Secrets locaux (l'identifiant public Umami peut rester en exemple)
+.env
+.env.*
+!.env.example
+
+# Navigateur local pour générer les CV (non versionné)
+/chrome-headless-shell/
 
 # Captures de vérification locale (non versionnées)
 /screenshots/

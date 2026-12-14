@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-14T10:06:10.952Z",
+  "sources": {
+    "public/fonts/fonts.css": "f406fd6c152902712fcf1429c16128922c3d929b3a70576cc5ca672d37657656",
+    "public/fonts/ranade.woff2": "da3970143a7504c5a789ba42c7b36269aaee36e11f36222c4b9bf7c47ec1436f",
+    "public/fonts/spline-latin-ext.woff2": "bde42c142265c31a450781d82cc72e1859bd42cba8e438fb96f77f1d69ebc8d6",
+    "public/fonts/spline-latin.woff2": "2b193a4f0fef3fc4c6a3fa756bb5dab6c10b489acd5e0718736847755077e9ec",
+    "public/fonts/syne-latin-ext.woff2": "79bc839264c4a3c9b988de4acbc0dcf0d9ca4b41e2df523940f81b78e3d6fdb3",
+    "public/fonts/syne-latin.woff2": "cfff412005eed2f0152d1c110c78ac564642b943e64322fbd687083177d6fa70",
+    "scripts/cv-qr-en.png": "d758c5dd36b8d83e50ad50e4c302602fe4f75da5a9a1507ccba081fba2c65f71",
+    "scripts/cv-qr.png": "7c574cd17c9ffbae23ad803ef136d7238970abe623082304f709cc4884703ec2",
+    "scripts/cv-source-en.html": "77ed480125ee9d55bad535a4e674aeb5fecf7b0a086e99ac040d614a887acacd",
+    "scripts/cv-source.html": "3c059dcf138ba777959f34ca887736fc1d1f2c5b98d6f0af839a1be171a42024",
+    "scripts/cv.css": "518b4e37be91d104107d72911df656b41c53e830ea07eb57d07db7724ec9cf6a"
+  },
+  "outputs": {
+    "public/Thibault-Reverger-CV.pdf": "8dc8c1296459e17312d4a7564c6b547101e48904250c70a314fdbed51e3f6fce",
+    "public/Thibault-Reverger-CV-EN.pdf": "8a1d139b44d69289baf57808b42228e31c60f7338b6e0485091ce82e77f2c039"
+  }
+}

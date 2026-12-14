@@ -5,7 +5,12 @@ import { useLanguage } from '../hooks/useLanguage'
 // Calculé une seule fois au chargement du module (évite un appel impur au rendu).
 const currentYear = new Date().getFullYear()
 
-export function Footer() {
+interface FooterProps {
+  /** Retire la réserve du dock, absente sur les pages d'étude de cas. */
+  compact?: boolean
+}
+
+export function Footer({ compact = false }: FooterProps = {}) {
   const { content } = useLanguage()
 
   return (
@@ -13,7 +18,9 @@ export function Footer() {
        mentions. Elle inclut l'encoche et la barre gestuelle des téléphones. */
     <footer
       data-blueprint-label={content.blueprint.sections.footer}
-      className="pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-28"
+      className={
+        compact ? 'pb-10' : 'pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-28'
+      }
     >
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
         <div className="hairline-divider" />

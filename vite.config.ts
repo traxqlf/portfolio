@@ -1,3 +1,4 @@
+import { existsSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -6,6 +7,32 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 const rootDir = fileURLToPath(new URL('.', import.meta.url))
+
+/**
+ * Les pages d'étude de cas sont générées par `scripts/build-case-html.mjs`
+ * avant Vite. On les déclare comme entrées pour que le build conserve leur
+ * chemin (`/projets/<id>/`) et leur head propre.
+ */
+function caseStudyInputs(): Record<string, string> {
+  const inputs: Record<string, string> = {}
+
+  for (const [directory, prefix] of [
+    ['projets', 'case-fr'],
+    ['en/projects', 'case-en'],
+  ] as const) {
+    const absoluteDirectory = resolve(rootDir, directory)
+    if (!existsSync(absoluteDirectory)) continue
+
+    for (const entry of readdirSync(absoluteDirectory, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue
+
+      const file = resolve(absoluteDirectory, entry.name, 'index.html')
+      if (existsSync(file)) inputs[`${prefix}-${entry.name}`] = file
+    }
+  }
+
+  return inputs
+}
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -20,6 +47,8 @@ export default defineConfig({
       input: {
         main: resolve(rootDir, 'index.html'),
         en: resolve(rootDir, 'en/index.html'),
+        notFound: resolve(rootDir, '404.html'),
+        ...caseStudyInputs(),
       },
       output: {
         /*

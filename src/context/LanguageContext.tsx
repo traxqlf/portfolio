@@ -5,6 +5,7 @@ import { portfolioData } from '../data/portfolio'
 import type { Locale } from '../data/portfolio'
 import { LanguageContext } from '../hooks/useLanguage'
 import type { LanguageContextValue } from '../hooks/useLanguage'
+import { caseStudyPath, isUnknownPath, parseCaseStudyPath } from '../lib/routes'
 
 export type { Locale }
 
@@ -24,11 +25,17 @@ function isLocale(value: string | null): value is Locale {
 
 /** Langue demandée par l'URL (`/en/` ou ancien `?lang=en`), sinon `null`. */
 function readUrlLocale(): Locale | null {
-  const { pathname } = window.location
-  if (pathname === '/en' || pathname.startsWith('/en/')) return 'en'
+      // Le paramètre explicite garde la priorité sur le chemin, y compris sur
+    // une étude de cas : `/projets/x/?lang=en` bascule bien en anglais.
+    const value = new URLSearchParams(window.location.search).get('lang')
+    if (isLocale(value)) return value
 
-  const value = new URLSearchParams(window.location.search).get('lang')
-  return isLocale(value) ? value : null
+    const { pathname } = window.location
+    const caseRoute = parseCaseStudyPath(pathname)
+    if (caseRoute) return caseRoute.locale
+    if (pathname === '/en' || pathname.startsWith('/en/')) return 'en'
+
+    return null
 }
 
 /**
@@ -56,32 +63,72 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   // Langue du document, titre, description et aperçus de partage suivent la
   // langue active. Les robots lisent ainsi la bonne carte et la bonne URL.
   useEffect(() => {
-    const { meta } = portfolioData[locale]
-    const canonical = locale === 'en' ? `${SITE_URL}/en/` : `${SITE_URL}/`
+    const content = portfolioData[locale]
+    const { meta } = content
+    const caseRoute = parseCaseStudyPath(window.location.pathname)
+    const project = caseRoute
+      ? content.projects.items.find((item) => item.id === caseRoute.projectId)
+      : undefined
+    const study = project ? content.projects.caseStudies[project.id] : undefined
+    const isUnknownCase = caseRoute !== null && project === undefined
+    const isUnknownPage = isUnknownPath(window.location.pathname)
+    const isNotFound = isUnknownCase || isUnknownPage
+    const canonical = project && caseRoute
+      ? `${SITE_URL}${caseStudyPath(project.id, locale)}`
+      : isNotFound
+        ? null
+        : locale === 'en'
+          ? `${SITE_URL}/en/`
+          : `${SITE_URL}/`
+    // Une carte 1200 × 630 reste lisible sur tous les réseaux. Les captures
+    // verticales des projets servent dans la page, pas dans un aperçu social.
     const image = `${SITE_URL}${locale === 'en' ? '/og-image-en.png' : '/og-image.png'}`
+    const title = project
+      ? `${project.title} — ${content.projects.caseStudyLabel} · ${content.profile.name}`
+      : isUnknownCase
+        ? `${content.projects.notFound} · ${content.profile.name}`
+        : isUnknownPage
+          ? `${content.notFoundPage.title} · ${content.profile.name}`
+          : meta.title
+    const description =
+      study?.context ?? project?.description ?? (isNotFound ? content.notFoundPage.description : meta.description)
     const shareAlt =
       locale === 'en'
         ? 'Share card: Thibault Reverger, web and software developer, in front of a terminal listing his projects.'
         : 'Carte de partage : Thibault Reverger, développeur web et logiciel, devant un terminal listant ses projets.'
-    const setMeta = (selector: string, content: string) =>
-      document.querySelector(selector)?.setAttribute('content', content)
+    const setMeta = (selector: string, value: string) =>
+      document.querySelector(selector)?.setAttribute('content', value)
 
     document.documentElement.lang = locale
-    document.title = meta.title
+    document.title = title
     document
       .querySelector('meta[name="description"]')
-      ?.setAttribute('content', meta.description)
-    document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonical)
+      ?.setAttribute('content', description)
+    const canonicalLink = document.querySelector('link[rel="canonical"]')
+    if (canonical) canonicalLink?.setAttribute('href', canonical)
+    else canonicalLink?.remove()
 
-    setMeta('meta[property="og:url"]', canonical)
-    setMeta('meta[property="og:title"]', meta.title)
-    setMeta('meta[property="og:description"]', meta.description)
+    let robots = document.querySelector('meta[name="robots"]')
+    if (!robots) {
+      robots = document.createElement('meta')
+      robots.setAttribute('name', 'robots')
+      document.head.append(robots)
+    }
+    robots.setAttribute('content', isNotFound ? 'noindex, follow' : 'index, follow')
+
+    setMeta('meta[property="og:type"]', project ? 'article' : 'website')
+    setMeta('meta[property="og:url"]', canonical ?? `${SITE_URL}${window.location.pathname}`)
+    setMeta('meta[property="og:title"]', title)
+    setMeta('meta[property="og:description"]', description)
     setMeta('meta[property="og:image"]', image)
+    setMeta('meta[property="og:image:type"]', 'image/png')
+    setMeta('meta[property="og:image:width"]', '1200')
+    setMeta('meta[property="og:image:height"]', '630')
     setMeta('meta[property="og:image:alt"]', shareAlt)
     setMeta('meta[property="og:locale"]', locale === 'en' ? 'en_US' : 'fr_FR')
     setMeta('meta[property="og:locale:alternate"]', locale === 'en' ? 'fr_FR' : 'en_US')
-    setMeta('meta[name="twitter:title"]', meta.title)
-    setMeta('meta[name="twitter:description"]', meta.description)
+    setMeta('meta[name="twitter:title"]', title)
+    setMeta('meta[name="twitter:description"]', description)
     setMeta('meta[name="twitter:image"]', image)
     setMeta('meta[name="twitter:image:alt"]', shareAlt)
   }, [locale])
@@ -93,11 +140,24 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
    */
   useEffect(() => {
     const url = new URL(window.location.href)
-    url.searchParams.delete('lang')
-    const isEnglishPath = url.pathname === '/en' || url.pathname.startsWith('/en/')
+    const caseRoute = parseCaseStudyPath(url.pathname)
 
-    if (locale === 'en' && !isEnglishPath) url.pathname = '/en/'
-    if (locale === 'fr' && isEnglishPath) url.pathname = '/'
+    // Une 404 doit garder son chemin : la réécrire vers /en/ ferait perdre
+    // l'adresse demandée et un rechargement afficherait l'accueil.
+    if (!isUnknownPath(url.pathname)) {
+      url.searchParams.delete('lang')
+
+      if (caseRoute) {
+        // Une étude de cas garde son adresse en changeant de langue.
+        const target = caseStudyPath(caseRoute.projectId, locale)
+        if (url.pathname !== target) url.pathname = target
+      } else {
+        const isEnglishPath = url.pathname === '/en' || url.pathname.startsWith('/en/')
+
+        if (locale === 'en' && !isEnglishPath) url.pathname = '/en/'
+        if (locale === 'fr' && isEnglishPath) url.pathname = '/'
+      }
+    }
 
     if (url.href !== window.location.href) {
       window.history.replaceState(window.history.state, '', url.href)

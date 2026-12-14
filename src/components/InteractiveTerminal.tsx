@@ -211,7 +211,7 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
         </p>
         <span
           aria-hidden="true"
-          className="shrink-0 font-mono text-[0.55rem] tracking-[0.14em] text-subtle/70 uppercase"
+          className="shrink-0 font-mono text-[0.55rem] tracking-[0.14em] text-subtle uppercase"
         >
           zsh
         </span>
@@ -232,7 +232,7 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
           >
             {entry.kind === 'command' ? (
               <>
-                <span className="text-emerald-600 dark:text-emerald-400">{copy.prompt}</span>{' '}
+                <span className="text-emerald-700 dark:text-emerald-400">{copy.prompt}</span>{' '}
                 {entry.text}
               </>
             ) : (
@@ -244,7 +244,7 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
 
       {/* Raccourcis cliquables : passent à la ligne plutôt que de déborder. */}
       <div className="no-scrollbar flex flex-wrap items-center gap-1.5 border-t border-line/60 px-3 pt-2.5 pb-2">
-        <span className="mr-0.5 font-mono text-[0.55rem] tracking-[0.12em] text-subtle/70 uppercase">
+        <span className="mr-0.5 font-mono text-[0.55rem] tracking-[0.12em] text-subtle uppercase">
           {copy.quickLabel}
         </span>
         {quickCommands.map((command) => (
@@ -267,7 +267,7 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
         onSubmit={handleSubmit}
         className="flex items-center gap-2 border-t border-line/60 bg-elevated/30 px-3 py-2.5 font-mono text-[0.7rem] sm:text-xs"
       >
-        <span className="shrink-0 text-emerald-600 dark:text-emerald-400">{copy.prompt}</span>
+        <span className="shrink-0 text-emerald-700 dark:text-emerald-400">{copy.prompt}</span>
         <div className="relative min-w-0 flex-1">
           <input
             ref={inputRef}
@@ -283,7 +283,7 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
-            className="w-full bg-transparent font-mono text-[0.7rem] text-ink caret-transparent outline-none placeholder:text-subtle/60 sm:text-xs"
+            className="w-full bg-transparent font-mono text-[0.7rem] text-ink caret-transparent outline-none placeholder:text-subtle focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset sm:text-xs"
           />
           {isFocused && (
             <span

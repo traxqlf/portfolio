@@ -106,6 +106,10 @@
     background-color: var(--subtle);
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     @apply bg-canvas font-sans text-ink antialiased;
   }

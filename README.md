@@ -47,6 +47,23 @@ Le CV se modifie dans `scripts/cv-source.html` (français) et `scripts/cv-source
 
 Les polices sont dans `public/fonts` : le site ne dépend plus de Google Fonts ni de Fontshare. L'export du CV démarre un petit serveur local pour les charger sans blocage `file://`.
 
+## ✅ Contrôles automatiques
+
+La CI (`.github/workflows/checks.yml`) lance `npm run lint`, `npm run build`,
+`npm run check:html` et `npm run check:links` sur chaque push et chaque pull
+request.
+
+```bash
+npm run check:html   # valide le HTML généré dans dist/
+npm run check:links  # vérifie les liens internes, routes, assets et ancres
+npm run check        # les deux contrôles
+```
+
+Le contrôle de liens est statique : il lit le HTML généré et les chaînes de
+`src/`. Les liens externes sont comptés mais jamais appelés. Les interactions
+React (palette, modale, lien d’évitement) se vérifient à la main dans le
+navigateur.
+
 ## 🧱 Structure
 
 ```

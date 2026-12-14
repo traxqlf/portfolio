@@ -1,5 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
+import { personJsonLd } from './seo.mjs'
+
 /*
  * La page /en/ partage tout le head de la page française (polices, thème,
  * viewport) et ne remplace que le bloc balisé `locale:start` / `locale:end`.
@@ -18,6 +20,9 @@ const englishHead = `    <title>Thibault Reverger — Web &amp; Software Develop
       name="description"
       content="Portfolio of Thibault Reverger, web and software developer based in Montpellier: React, TypeScript, native macOS apps in SwiftUI, and Rust / Tauri software."
     />
+
+    <!-- Personne : même entité que la page française, en anglais. -->
+${personJsonLd('en')}
 
     <!-- URL canonique de la version anglaise. -->
     <link rel="canonical" href="https://thibaultreverger.vercel.app/en/" />

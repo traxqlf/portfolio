@@ -63,12 +63,15 @@ export function useDialogFocus(onClose: () => void) {
       if (!first || !last) return
 
       const active = document.activeElement
-      const isInside = active instanceof Node && container.contains(active)
+      // Le conteneur lui-même n'est pas une cible utile : sur mobile, le focus
+      // part sur le panneau pour que le lecteur d'écran annonce le dialogue.
+      const isOutside =
+        !(active instanceof Node) || !container.contains(active) || active === container
 
-      if (event.shiftKey && (!isInside || active === first)) {
+      if (event.shiftKey && (isOutside || active === first)) {
         event.preventDefault()
         last.focus()
-      } else if (!event.shiftKey && (!isInside || active === last)) {
+      } else if (!event.shiftKey && (isOutside || active === last)) {
         event.preventDefault()
         first.focus()
       }
@@ -80,8 +83,6 @@ export function useDialogFocus(onClose: () => void) {
       document.removeEventListener('keydown', handleKeyDown)
       layerStack = layerStack.filter((entry) => entry !== token)
 
-      if (!previouslyFocused?.isConnected) return
-
       const active = document.activeElement
       // Une autre surface a déjà repris le focus (la palette ouvre une fiche) :
       // ne pas voler le focus de la modale qui vient de s'ouvrir.
@@ -89,7 +90,25 @@ export function useDialogFocus(onClose: () => void) {
         if (!container?.contains(active)) return
       }
 
-      previouslyFocused.focus({ preventScroll: true })
+      // Le déclencheur peut avoir disparu (palette fermée puis fiche ouverte) :
+      // le contenu principal est une cible stable, toujours focusable.
+      const fallback = document.getElementById('main')
+      const canUseTrigger =
+        previouslyFocused !== null &&
+        previouslyFocused !== document.body &&
+        previouslyFocused.isConnected &&
+        !previouslyFocused.closest('[inert]')
+      const target = canUseTrigger ? previouslyFocused : fallback
+      if (!target) return
+
+      const restore = () => {
+        // Une autre surface s'est ouverte entre-temps : elle garde le focus.
+        if (document.querySelector('[role="dialog"][aria-modal="true"]')) return
+        target.focus({ preventScroll: true })
+      }
+
+      if (target === previouslyFocused) restore()
+      else window.requestAnimationFrame(restore)
     }
   }, [])
 
