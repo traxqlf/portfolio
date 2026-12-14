@@ -87,7 +87,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
         {/* Aperçu */}
         <div
-          className={`relative aspect-video overflow-hidden border-b border-line bg-linear-to-br ${accent.preview}`}
+          className={`project-modal-preview relative aspect-video w-full overflow-hidden border-b border-line bg-linear-to-br ${accent.preview}`}
         >
           {imageSrc ? (
             <ProjectMedia
@@ -113,7 +113,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
         </div>
 
         {/* Contenu */}
-        <div className="max-h-[60vh] overflow-y-auto p-6 sm:p-8">
+        <div className="project-modal-content max-h-[60vh] overflow-y-auto p-6 sm:p-8">
           <p className={`font-mono text-[0.7rem] font-medium tracking-[0.18em] uppercase ${accent.icon}`}>
             {copy.categories[project.category]}
           </p>

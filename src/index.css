@@ -969,11 +969,63 @@ h2 {
  * rogner le châssis par `overflow-hidden`. Uniquement sous `lg` : sur un
  * desktop peu haut, les deux colonnes restent côte à côte et tiennent.
  */
-@media (max-width: 1023px) and (max-height: 640px) {
+/*
+ * Paysage court : l'aperçu d'une fiche projet prenait toute la hauteur, et le
+ * titre passait sous la ligne de flottaison. On borne l'image et le contenu.
+ */
+@media (max-height: 640px) and (orientation: landscape) {
+  .project-modal-preview {
+    max-height: 38svh;
+  }
+
+  /* Le rapport 16:9 est volontairement abandonné : l'image entière tient dans
+     une bannière courte, plutôt qu'un gros plan rogné sur son titre. */
+  .project-modal-preview img {
+    object-fit: contain;
+  }
+
+  .project-modal-content {
+    max-height: 50svh;
+  }
+}
+
+/*
+ * Paysage court : la colonne unique laisse la maquette minuscule. Le texte
+ * passe à gauche et la maquette à droite, où elle peut utiliser toute la
+ * hauteur de la scène.
+ */
+@media (max-width: 1023px) and (max-height: 640px) and (orientation: landscape) {
+  .showcase-layer {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .showcase-copy {
+    flex: 0 1 44%;
+    min-width: 0;
+    align-self: center;
+  }
+
+  .showcase-visual {
+    flex: 1 1 0;
+    align-self: stretch;
+    min-height: 0;
+  }
+
+  /* La maquette s'aligne à gauche de sa colonne : l'îlot de la navbar, à
+     droite, ne recouvre plus son coin supérieur. */
+  .showcase-visual-inner {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 1023px) and (max-height: 640px) and (orientation: landscape) {
   .showcase-copy-desc {
     display: none;
   }
+}
 
+@media (max-width: 1023px) and (max-height: 640px) {
   .showcase-copy-title {
     font-size: 1.4rem;
     line-height: 1.15;

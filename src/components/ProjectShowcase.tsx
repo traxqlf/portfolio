@@ -107,23 +107,27 @@ function activeIndexAt(progress: number, breakpoints: number[]): number {
   return index === -1 ? breakpoints.length : index
 }
 
+function useMediaQuery(query: string) {
+  const [matches, setMatches] = useState(false)
+
+  useEffect(() => {
+    const media = window.matchMedia(query)
+    const sync = () => setMatches(media.matches)
+
+    sync()
+    media.addEventListener('change', sync)
+    return () => media.removeEventListener('change', sync)
+  }, [query])
+
+  return matches
+}
+
 /**
  * Sous `lg`, la maquette et le sélecteur se partagent une hauteur trop juste
  * pour la parallaxe verticale : on la réserve aux grands écrans.
  */
 function useCompactScene() {
-  const [isCompact, setIsCompact] = useState(false)
-
-  useEffect(() => {
-    const media = window.matchMedia('(max-width: 1023px)')
-    const sync = () => setIsCompact(media.matches)
-
-    sync()
-    media.addEventListener('change', sync)
-    return () => media.removeEventListener('change', sync)
-  }, [])
-
-  return isCompact
+  return useMediaQuery('(max-width: 1023px)')
 }
 
 /** Progression 0 → 1 à l'intérieur du projet, pour l'anneau de l'îlot. */
@@ -288,6 +292,12 @@ function ShowcaseLayer({
   const { content } = useLanguage()
   const prefersReduced = useReducedMotion()
   const isCompact = useCompactScene()
+  // En portrait court, le texte décalé recouvrait la maquette. Ailleurs, la
+  // parallaxe reste active : le paysage a deux colonnes, les grands écrans
+  // ont assez de place.
+  const isShortPortrait = useMediaQuery(
+    '(max-width: 1023px) and (max-height: 700px) and (orientation: portrait)',
+  )
   const copy = content.projects
   const accent = projectAccents[project.accentColor]
   // Les captures paysage reçoivent une colonne plus large que les portraits.
@@ -318,8 +328,8 @@ function ShowcaseLayer({
       <div className="showcase-layer mx-auto flex h-full w-full max-w-7xl flex-col gap-4 px-5 pt-2 pb-3 sm:gap-5 sm:px-8 sm:pt-4 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-10 lg:pt-0 lg:pb-0">
         {/* Narration & specs */}
         <motion.div
-          style={{ y: textY }}
-          className={`relative shrink-0 ${isWide ? 'lg:col-span-4' : 'lg:col-span-5'}`}
+          style={isShortPortrait ? undefined : { y: textY }}
+          className={`showcase-copy relative shrink-0 ${isWide ? 'lg:col-span-4' : 'lg:col-span-5'}`}
         >
           <div className="flex items-center gap-2.5 sm:gap-3">
             <p className="flex items-baseline gap-1 font-mono text-[0.68rem] tabular-nums text-subtle sm:text-xs">
@@ -385,7 +395,7 @@ function ShowcaseLayer({
         {/* Maquette + halo d'ambiance */}
         <motion.div
           style={isCompact ? { scale: frameScale } : { scale: frameScale, y: frameY }}
-          className={`relative flex min-h-0 flex-1 items-center justify-center ${isWide ? 'lg:col-span-8' : 'lg:col-span-7'}`}
+          className={`showcase-visual relative flex min-h-0 flex-1 items-center justify-center ${isWide ? 'lg:col-span-8' : 'lg:col-span-7'}`}
         >
           <div
             aria-hidden="true"
@@ -399,7 +409,7 @@ function ShowcaseLayer({
                 ? undefined
                 : { rotateX: frameTilt, scale: frameStretch, transformPerspective: 1200 }
             }
-            className="flex h-full max-h-full w-full max-w-full items-center justify-center"
+            className="showcase-visual-inner flex h-full max-h-full w-full max-w-full items-center justify-center"
           >
             <button
               type="button"
