@@ -166,7 +166,7 @@ export function Projects({ onOpenProject }: ProjectsProps) {
                         type="button"
                         onClick={() => onOpenProject(project)}
                         aria-haspopup="dialog"
-                        aria-label={`${copy.openDetail} : ${project.title}`}
+                        aria-label={`${copy.viewProject} : ${project.title}`}
                         className="btn btn-primary tap-target inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
                       >
                         <ArrowUpRight className="size-3.5" aria-hidden="true" />

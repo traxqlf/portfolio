@@ -50,19 +50,32 @@ Les polices sont dans `public/fonts` : le site ne dépend plus de Google Fonts n
 ## ✅ Contrôles automatiques
 
 La CI (`.github/workflows/checks.yml`) lance `npm run lint`, `npm run build`,
-`npm run check:html` et `npm run check:links` sur chaque push et chaque pull
-request.
+`npm run check:html`, `npm run check:links` et `npm run test:a11y` sur chaque
+push sur `main` et sur chaque pull request.
 
 ```bash
 npm run check:html   # valide le HTML généré dans dist/
 npm run check:links  # vérifie les liens internes, routes, assets et ancres
 npm run check        # les deux contrôles
+npm run test:a11y    # axe + clavier, après un build
+```
+
+Les tests d’accessibilité utilisent Playwright et axe-core. Ils couvrent
+l’accueil, une étude de cas et la 404, en clair et en sombre, sur mobile et
+bureau, puis la palette, la modale, le piège de focus et le retour du focus.
+La vitrine est aussi contrôlée en mouvement normal. Une violation WCAG A/AA
+fait échouer la CI.
+
+```bash
+npx playwright install chromium  # une seule fois sur un poste local
+npm run build
+npm run test:a11y
 ```
 
 Le contrôle de liens est statique : il lit le HTML généré et les chaînes de
-`src/`. Les liens externes sont comptés mais jamais appelés. Les interactions
-React (palette, modale, lien d’évitement) se vérifient à la main dans le
-navigateur.
+`src/`. Les liens externes sont comptés mais jamais appelés. Les parcours
+palette, modale et focus sont automatisés ; les lecteurs d’écran et les liens
+externes restent à vérifier à la main.
 
 ## 🧱 Structure
 

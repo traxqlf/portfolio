@@ -223,12 +223,12 @@ export function Hero({ onOpenProject }: HeroProps) {
                     download
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`${hero.cvCta} (PDF)`}
                     className="btn btn-secondary w-full justify-center px-4 py-3 sm:px-5"
                   >
                     <Download className="size-4 shrink-0" aria-hidden="true" />
                     <span className="sm:hidden">{hero.cvCtaShort}</span>
                     <span className="hidden sm:inline">{hero.cvCta}</span>
+                    <span className="sr-only"> (PDF)</span>
                   </a>
                 </Magnetic>
               )}
@@ -290,7 +290,8 @@ export function Hero({ onOpenProject }: HeroProps) {
                       type="button"
                       onClick={() => onOpenProject(featuredProject)}
                       aria-haspopup="dialog"
-                      aria-label={`${scene.featured.cta} : ${featuredProject.title}`}
+                      aria-label={`${scene.featured.eyebrow} ${featuredProject.title}`}
+                      aria-describedby="featured-project-action"
                       whileHover={{ scale: 1.03 }}
                       whileTap={{ scale: 0.98 }}
                       transition={{ type: 'spring', stiffness: 380, damping: 26 }}
@@ -302,9 +303,12 @@ export function Hero({ onOpenProject }: HeroProps) {
                       <span className="min-w-0">
                         <span className="block font-mono text-[10px] tracking-[0.14em] text-subtle uppercase">
                           {scene.featured.eyebrow}
-                        </span>
+                        </span>{' '}
                         <span className="block truncate text-xs font-semibold">
                           <ProjectTitle title={featuredProject.title} />
+                        </span>
+                        <span id="featured-project-action" className="sr-only">
+                          {scene.featured.cta}
                         </span>
                       </span>
                       <ArrowUpRight

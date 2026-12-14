@@ -414,7 +414,7 @@ function ShowcaseLayer({
             <button
               type="button"
               onClick={() => onOpenProject(project)}
-              aria-label={`${copy.openDetail} : ${project.title}`}
+              aria-label={`${copy.viewProject} : ${project.title}`}
               aria-haspopup="dialog"
               className="group relative flex h-full max-h-full max-w-full cursor-pointer items-center justify-center"
             >

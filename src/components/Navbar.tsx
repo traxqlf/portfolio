@@ -95,7 +95,6 @@ export function Navbar({ onOpenProject }: NavbarProps) {
               layout
               type="button"
               onClick={() => onOpenProject(showcasedProject)}
-              aria-label={`${content.projects.openDetail} : ${showcasedProject.title}`}
               initial={prefersReduced ? false : { opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
@@ -115,6 +114,7 @@ export function Navbar({ onOpenProject }: NavbarProps) {
               <span className="hidden max-w-[9rem] truncate sm:inline">
                 {activeShowcaseProject.title}
               </span>
+              <span className="sr-only"> — {content.projects.openDetail}</span>
             </motion.button>
           ) : (
             /* Hors vitrine, l'îlot reste affiché : il porte l'identité du site
@@ -123,7 +123,7 @@ export function Navbar({ onOpenProject }: NavbarProps) {
               key="island-identity"
               layout
               href="#top"
-              aria-label={content.footer.backToTop}
+              aria-label={`${initials} ${content.profile.name} — ${content.footer.backToTop}`}
               initial={prefersReduced ? false : { opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
@@ -135,7 +135,7 @@ export function Navbar({ onOpenProject }: NavbarProps) {
                 className="grid size-5 shrink-0 place-items-center rounded-full bg-blue-600 text-[0.6rem] font-semibold tracking-[0.02em] text-white"
               >
                 {initials}
-              </span>
+              </span>{' '}
               <span className="hidden max-w-[9rem] truncate sm:inline">
                 {content.profile.name}
               </span>

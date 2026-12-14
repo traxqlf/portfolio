@@ -40,3 +40,8 @@ dist-ssr
 
 # Captures de vérification locale (non versionnées)
 /screenshots/
+
+# Rapports et traces Playwright
+/playwright-report/
+/test-results/
+/blob-report/
