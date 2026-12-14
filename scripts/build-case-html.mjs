@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
 import { portfolioData } from '../src/data/portfolio.ts'
 import { caseStudyPath } from '../src/lib/routes.ts'
-import { personJsonLd, shareImage, shareImageAlt, SITE_URL } from './seo.mjs'
+import { personJsonLd, projectShareImage, projectShareImageAlt, SITE_URL } from './seo.mjs'
 
 /*
  * Une page HTML par étude de cas, dans les deux langues. Le corps reste celui
@@ -37,8 +37,8 @@ function buildHead(project, locale) {
   const canonical = `${SITE_URL}${caseStudyPath(project.id, locale)}`
   const frenchUrl = `${SITE_URL}${caseStudyPath(project.id, 'fr')}`
   const englishUrl = `${SITE_URL}${caseStudyPath(project.id, 'en')}`
-  const image = shareImage(locale)
-  const imageAlt = shareImageAlt(locale)
+  const image = projectShareImage(project.id, locale)
+  const imageAlt = projectShareImageAlt(project.title, locale)
   const ogLocale = locale === 'en' ? 'en_US' : 'fr_FR'
   const alternateLocale = locale === 'en' ? 'fr_FR' : 'en_US'
 

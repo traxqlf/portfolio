@@ -15,6 +15,44 @@ interface PageTarget {
   check: PageCheck
 }
 
+const CASE_STUDY_COPY = {
+  fr: {
+    back: 'Retour aux projets',
+    switchLanguage: 'Lire cette étude de cas en anglais — EN',
+    skip: 'Aller au contenu',
+    switchToDark: 'Passer en thème sombre',
+    switchToLight: 'Passer en thème clair',
+  },
+  en: {
+    back: 'Back to projects',
+    switchLanguage: 'Read this case study in French — FR',
+    skip: 'Skip to content',
+    switchToDark: 'Switch to dark theme',
+    switchToLight: 'Switch to light theme',
+  },
+} as const
+
+function caseStudyTarget(name: string, path: string, lang: 'fr' | 'en'): PageTarget {
+  const copy = CASE_STUDY_COPY[lang]
+
+  return {
+    name,
+    path,
+    main: '#case-study-content',
+    lang,
+    skipLabel: copy.skip,
+    check: async (page, theme) => {
+      await expect(page.getByRole('link', { name: copy.back })).toBeVisible()
+      await expect(page.getByRole('link', { name: copy.switchLanguage })).toBeVisible()
+      await expect(
+        page.getByRole('button', {
+          name: theme === 'light' ? copy.switchToDark : copy.switchToLight,
+        }),
+      ).toBeVisible()
+    },
+  }
+}
+
 const PAGES: PageTarget[] = [
   {
     name: 'accueil FR',
@@ -32,24 +70,7 @@ const PAGES: PageTarget[] = [
       await expect(page.getByRole('button', { name: 'Thème clair / sombre' })).toBeVisible()
     },
   },
-  {
-    name: 'étude de cas FR',
-    path: '/projets/le-plein/',
-    main: '#case-study-content',
-    lang: 'fr',
-    skipLabel: 'Aller au contenu',
-    check: async (page: Page, theme: Theme) => {
-      await expect(page.getByRole('link', { name: 'Retour aux projets' })).toBeVisible()
-      await expect(
-        page.getByRole('link', { name: 'Lire cette étude de cas en anglais — EN' }),
-      ).toBeVisible()
-      await expect(
-        page.getByRole('button', {
-          name: theme === 'light' ? 'Passer en thème sombre' : 'Passer en thème clair',
-        }),
-      ).toBeVisible()
-    },
-  },
+  caseStudyTarget('étude de cas Le Plein FR', '/projets/le-plein/', 'fr'),
   {
     name: '404 FR',
     path: '/404.html',
@@ -86,24 +107,21 @@ const PAGES: PageTarget[] = [
       await expect(page.getByRole('button', { name: 'Light / dark theme' })).toBeVisible()
     },
   },
-  {
-    name: 'case study EN',
-    path: '/en/projects/le-plein/',
-    main: '#case-study-content',
-    lang: 'en',
-    skipLabel: 'Skip to content',
-    check: async (page: Page, theme: Theme) => {
-      await expect(page.getByRole('link', { name: 'Back to projects' })).toBeVisible()
-      await expect(
-        page.getByRole('link', { name: 'Read this case study in French — FR' }),
-      ).toBeVisible()
-      await expect(
-        page.getByRole('button', {
-          name: theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme',
-        }),
-      ).toBeVisible()
-    },
-  },
+  caseStudyTarget('case study Le Plein EN', '/en/projects/le-plein/', 'en'),
+  caseStudyTarget('étude de cas PulsePS4 FR', '/projets/pulseps4/', 'fr'),
+  caseStudyTarget('case study PulsePS4 EN', '/en/projects/pulseps4/', 'en'),
+  caseStudyTarget('étude de cas cactMD FR', '/projets/cactmd/', 'fr'),
+  caseStudyTarget('case study cactMD EN', '/en/projects/cactmd/', 'en'),
+  caseStudyTarget(
+    'étude de cas trxqlf AutoClicker FR',
+    '/projets/trxqlf-autoclicker/',
+    'fr',
+  ),
+  caseStudyTarget(
+    'case study trxqlf AutoClicker EN',
+    '/en/projects/trxqlf-autoclicker/',
+    'en',
+  ),
   {
     name: '404 EN',
     // Une vraie adresse anglaise inconnue, pas seulement le document 404 statique.

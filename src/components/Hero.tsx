@@ -4,7 +4,6 @@ import {
   motion,
   useMotionValue,
   useReducedMotion,
-  useScroll,
   useSpring,
   useTransform,
 } from 'framer-motion'
@@ -17,6 +16,7 @@ import { scrollToProjects } from './sectionNavigation'
 import { SpatialMatrix } from './SpatialMatrix'
 import { projectIcons } from './projectVisuals'
 import { useLanguage } from '../hooks/useLanguage'
+import { useScrollProgress } from '../hooks/useScrollProgress'
 import type { Project } from '../data/portfolio'
 
 interface HeroProps {
@@ -43,10 +43,7 @@ export function Hero({ onOpenProject }: HeroProps) {
    */
   const heroRef = useRef<HTMLElement>(null)
   const prefersReduced = useReducedMotion()
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end start'],
-  })
+  const scrollYProgress = useScrollProgress(heroRef, 'exit')
 
   const scale = useSpring(useTransform(scrollYProgress, [0, 1], [1, 0.94]), {
     stiffness: 140,

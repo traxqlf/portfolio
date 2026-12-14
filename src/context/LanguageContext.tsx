@@ -7,6 +7,13 @@ import { LanguageContext } from '../hooks/useLanguage'
 import type { LanguageContextValue } from '../hooks/useLanguage'
 import { ROUTE_CHANGE_EVENT } from '../lib/router'
 import { caseStudyPath, isUnknownPath, parseCaseStudyPath } from '../lib/routes'
+import {
+  SITE_URL,
+  projectShareImage,
+  projectShareImageAlt,
+  shareImage,
+  shareImageAlt,
+} from '../lib/share'
 
 export type { Locale }
 
@@ -16,9 +23,6 @@ export type { Locale }
  * pas seulement un choix. L'ignorer garantit que le français reste le défaut.
  */
 const STORAGE_KEY = 'portfolio-locale'
-
-/** Origine publique : les aperçus et le canonical ne dépendent pas de l'hôte local. */
-const SITE_URL = 'https://thibaultreverger.vercel.app'
 
 function isLocale(value: string | null): value is Locale {
   return value === 'fr' || value === 'en'
@@ -82,9 +86,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         : locale === 'en'
           ? `${SITE_URL}/en/`
           : `${SITE_URL}/`
-    // Une carte 1200 × 630 reste lisible sur tous les réseaux. Les captures
-    // verticales des projets servent dans la page, pas dans un aperçu social.
-    const image = `${SITE_URL}${locale === 'en' ? '/og-image-en.png' : '/og-image.png'}`
+    // Une carte 1200 × 630 reste lisible sur tous les réseaux. Chaque étude de
+    // cas possède sa propre carte, avec sa capture et son titre.
+    const image = project ? projectShareImage(project.id, locale) : shareImage(locale)
     const title = project
       ? `${project.title} — ${content.projects.caseStudyLabel} · ${content.profile.name}`
       : isUnknownCase
@@ -94,10 +98,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
           : meta.title
     const description =
       study?.context ?? project?.description ?? (isNotFound ? content.notFoundPage.description : meta.description)
-    const shareAlt =
-      locale === 'en'
-        ? 'Share card: Thibault Reverger, web and software developer, in front of a terminal listing his projects.'
-        : 'Carte de partage : Thibault Reverger, développeur web et logiciel, devant un terminal listant ses projets.'
+    const shareAlt = project
+      ? projectShareImageAlt(project.title, locale)
+      : shareImageAlt(locale)
     const setMeta = (selector: string, value: string) =>
       document.querySelector(selector)?.setAttribute('content', value)
 

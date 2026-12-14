@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 
+import { revealDeferredSections } from '../components/sectionNavigation'
+
 /** Événement interne : la route a changé sans rechargement du document. */
 export const ROUTE_CHANGE_EVENT = 'portfolio:routechange'
 
@@ -33,6 +35,7 @@ export function navigate(href: string) {
         } catch {
           // Ancre mal encodée : le haut de page reste une cible sûre.
         }
+        revealDeferredSections()
         document.getElementById(id)?.scrollIntoView({ behavior: 'auto', block: 'start' })
       })
     })

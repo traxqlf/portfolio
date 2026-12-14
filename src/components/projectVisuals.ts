@@ -55,12 +55,12 @@ export const projectAccents: Record<ProjectAccent, AccentStyles> = {
   },
   blue: {
     preview: 'from-blue-500/15 via-sky-500/5 to-transparent',
-    icon: 'text-blue-600 dark:text-blue-400',
+    icon: 'text-blue-700 dark:text-blue-400',
     badge:
       'border-blue-500/30 text-blue-700 dark:border-blue-400/30 dark:text-blue-300',
     card: 'hover:border-blue-500/40 hover:shadow-lg hover:shadow-blue-500/10',
     pill: 'border-blue-500/30 bg-blue-50/95 text-blue-700 dark:bg-blue-950/80 dark:text-blue-200',
-    bullet: 'bg-blue-500/12 text-blue-600 dark:text-blue-400',
+    bullet: 'bg-blue-500/12 text-blue-700 dark:text-blue-400',
     bar: 'from-blue-600 via-blue-500 to-sky-400',
     glow: 'bg-blue-500/20',
     scene: 'bg-[radial-gradient(closest-side,rgba(59,130,246,0.34),transparent_78%)]',
@@ -68,12 +68,12 @@ export const projectAccents: Record<ProjectAccent, AccentStyles> = {
   },
   teal: {
     preview: 'from-teal-500/15 via-cyan-500/5 to-transparent',
-    icon: 'text-teal-600 dark:text-teal-400',
+    icon: 'text-teal-700 dark:text-teal-400',
     badge:
       'border-teal-500/30 text-teal-700 dark:border-teal-400/30 dark:text-teal-300',
     card: 'hover:border-teal-500/40 hover:shadow-lg hover:shadow-teal-500/10',
     pill: 'border-teal-500/30 bg-teal-50/95 text-teal-700 dark:bg-teal-950/80 dark:text-teal-200',
-    bullet: 'bg-teal-500/12 text-teal-600 dark:text-teal-400',
+    bullet: 'bg-teal-500/12 text-teal-800 dark:text-teal-400',
     bar: 'from-teal-500 via-cyan-500 to-sky-400',
     glow: 'bg-teal-500/20',
     scene: 'bg-[radial-gradient(closest-side,rgba(20,184,166,0.34),transparent_78%)]',
@@ -81,11 +81,11 @@ export const projectAccents: Record<ProjectAccent, AccentStyles> = {
   },
   sky: {
     preview: 'from-sky-500/15 via-blue-500/5 to-transparent',
-    icon: 'text-sky-600 dark:text-sky-400',
+    icon: 'text-sky-700 dark:text-sky-400',
     badge: 'border-sky-500/30 text-sky-700 dark:border-sky-400/30 dark:text-sky-300',
     card: 'hover:border-sky-500/40 hover:shadow-lg hover:shadow-sky-500/10',
     pill: 'border-sky-500/30 bg-sky-50/95 text-sky-700 dark:bg-sky-950/80 dark:text-sky-200',
-    bullet: 'bg-sky-500/12 text-sky-600 dark:text-sky-400',
+    bullet: 'bg-sky-500/12 text-sky-700 dark:text-sky-400',
     bar: 'from-sky-500 via-blue-500 to-cyan-400',
     glow: 'bg-sky-500/20',
     scene: 'bg-[radial-gradient(closest-side,rgba(14,165,233,0.34),transparent_78%)]',

@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, ExternalLink, Github } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -12,6 +13,7 @@ import type { AccentStyles } from './projectVisuals'
 import type { Project } from '../data/portfolio'
 import { useLanguage } from '../hooks/useLanguage'
 import { useUiStateActions } from '../hooks/useUiState'
+import type { ShowcaseProjectState } from '../hooks/useUiState'
 
 interface ProjectPreviewProps {
   project: Project
@@ -82,6 +84,51 @@ function ProjectPreview({ project, icon: Icon, accent }: ProjectPreviewProps) {
 interface ProjectsProps {
   /** Ouvre la modale de détail (état porté par App, partagé avec la palette). */
   onOpenProject: (project: Project) => void
+}
+
+interface DeferredProjectShowcaseProps extends ProjectsProps {
+  total: number
+  onShowcaseChange: (project: ShowcaseProjectState | null) => void
+}
+
+/**
+ * La scène est montée quand elle approche de l'écran. Sa hauteur est réservée
+ * par le conteneur : le saut vers `#projects` reste exact et la vitrine ne
+ * pèse pas sur le premier rendu mobile.
+ */
+function DeferredProjectShowcase({
+  total,
+  onOpenProject,
+  onShowcaseChange,
+}: DeferredProjectShowcaseProps) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [isVisible, setIsVisible] = useState(false)
+
+  useEffect(() => {
+    const element = ref.current
+    if (!element) return
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return
+      setIsVisible(true)
+      observer.disconnect()
+    })
+
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <div
+      ref={ref}
+      style={{ '--showcase-projects': total } as CSSProperties}
+      className="showcase-deferred"
+    >
+      {isVisible ? (
+        <ProjectShowcase onOpenProject={onOpenProject} onShowcaseChange={onShowcaseChange} />
+      ) : null}
+    </div>
+  )
 }
 
 /**
@@ -202,7 +249,11 @@ export function Projects({ onOpenProject }: ProjectsProps) {
           </div>
         </div>
       ) : (
-        <ProjectShowcase onOpenProject={onOpenProject} onShowcaseChange={reportShowcaseProject} />
+        <DeferredProjectShowcase
+          total={projects.length}
+          onOpenProject={onOpenProject}
+          onShowcaseChange={reportShowcaseProject}
+        />
       )}
     </section>
   )
