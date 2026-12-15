@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion, useReducedMotion, useSpring } from 'framer-motion'
 
 import { BlueprintHud } from './components/BlueprintHud'
@@ -24,9 +24,10 @@ import { useMediaQuery } from './hooks/useMediaQuery'
 import { useScrollProgress } from './hooks/useScrollProgress'
 import { useSectionAtBottom } from './hooks/useSectionAtBottom'
 import { useTheme } from './hooks/useTheme'
-import { trackNotFound } from './lib/analytics'
+import { notesUi } from './data/notesMeta'
+import { trackNotFound, trackProjectOpen } from './lib/analytics'
 import { usePathname } from './lib/router'
-import { isUnknownPath, parseCaseStudyPath } from './lib/routes'
+import { isUnknownPath, parseCaseStudyPath, parseNotesPath } from './lib/routes'
 
 function HomePage() {
   const { theme, toggleTheme } = useTheme()
@@ -47,6 +48,7 @@ function HomePage() {
   const isDialogOpen = selectedProject !== null || isPaletteOpen
 
   const openProject = useCallback((project: Project) => {
+    trackProjectOpen(project.id)
     setIsPaletteOpen(false)
     setSelectedProject(project)
   }, [])
@@ -239,6 +241,30 @@ function HomePage() {
   )
 }
 
+// Les notes et leur texte complet sont chargés à la demande : l'accueil n'a
+// pas à télécharger trois articles qu'il n'affiche pas.
+const NotesPage = lazy(() =>
+  import('./components/NotesPage').then((module) => ({ default: module.NotesPage })),
+)
+
+/** Chargement de la page des notes, pendant que son code arrive. */
+function NotesFallback() {
+  const { locale } = useLanguage()
+  return (
+    <div id="top" className="flex min-h-screen flex-col bg-canvas">
+      <main
+        id="notes-content"
+        tabIndex={-1}
+        className="mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-5 focus:outline-none"
+      >
+        <p role="status" className="text-sm text-muted">
+          {notesUi[locale].loading}
+        </p>
+      </main>
+    </div>
+  )
+}
+
 /**
  * Deux vues seulement : la page d'accueil et une étude de cas par projet.
  * Le choix se fait au chargement, car les liens de projet sont de vraies
@@ -247,6 +273,7 @@ function HomePage() {
 export default function App() {
   const pathname = usePathname()
   const route = parseCaseStudyPath(pathname)
+  const notesRoute = parseNotesPath(pathname)
   const isUnknownRoute = isUnknownPath(pathname)
   const hasMounted = useRef(false)
 
@@ -271,6 +298,14 @@ export default function App() {
   }, [pathname])
 
   if (route) return <ProjectCaseStudyPage projectId={route.projectId} />
+
+  if (notesRoute) {
+    return (
+      <Suspense fallback={<NotesFallback />}>
+        <NotesPage noteId={notesRoute.noteId} />
+      </Suspense>
+    )
+  }
 
   if (isUnknownRoute) return <NotFoundPage />
 

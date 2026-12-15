@@ -5,6 +5,7 @@ import { Footer } from './Footer'
 import { useLanguage } from '../hooks/useLanguage'
 import { useTheme } from '../hooks/useTheme'
 import { Link } from './Link'
+import { prefetchCaseStudy } from '../lib/prefetchCaseStudy'
 import { caseStudyPath, homePath, projectsPath } from '../lib/routes'
 
 /**
@@ -88,6 +89,8 @@ export function NotFoundPage() {
               <li key={project.id}>
                 <Link
                   href={caseStudyPath(project.id, locale)}
+                  onMouseEnter={() => prefetchCaseStudy(project, locale)}
+                  onFocus={() => prefetchCaseStudy(project, locale)}
                   className="group flex items-center justify-between gap-3 rounded-xl border border-line bg-elevated/40 px-4 py-3 text-sm font-medium text-ink transition-colors hover:bg-elevated"
                 >
                   {project.title}

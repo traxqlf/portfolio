@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Technical notes — Thibault Reverger</title>
+    <link>https://thibaultreverger.vercel.app/en/notes/</link>
+    <description>Three concrete problems, measured and fixed: mobile TBT, a strict CSP, and keyboard accessibility. What changed, the numbers, and what is still imperfect.</description>
+    <language>en</language>
+    <lastBuildDate>Mon, 14 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <atom:link href="https://thibaultreverger.vercel.app/en/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Accessibility: the details that change the experience</title>
+      <link>https://thibaultreverger.vercel.app/en/notes/accessibilite/</link>
+      <guid isPermaLink="true">https://thibaultreverger.vercel.app/en/notes/accessibilite/</guid>
+      <pubDate>Sat, 12 Dec 2026 12:00:00 GMT</pubDate>
+      <description>An accessible site is more than ARIA attributes. A look at focus, zoom, keyboard use and the automated checks that keep these gains.</description>
+      <category>Technical notes</category>
+    </item>
+    <item>
+      <title>A strict CSP without breaking the site</title>
+      <link>https://thibaultreverger.vercel.app/en/notes/csp/</link>
+      <guid isPermaLink="true">https://thibaultreverger.vercel.app/en/notes/csp/</guid>
+      <pubDate>Wed, 02 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Blocking inline scripts and third-party domains needs a precise inventory. Here is the final policy, the self-hosted assets and the trade-offs that remain.</description>
+      <category>Technical notes</category>
+    </item>
+    <item>
+      <title>Cutting mobile TBT without killing the motion</title>
+      <link>https://thibaultreverger.vercel.app/en/notes/tbt-mobile/</link>
+      <guid isPermaLink="true">https://thibaultreverger.vercel.app/en/notes/tbt-mobile/</guid>
+      <pubDate>Wed, 18 Nov 2026 12:00:00 GMT</pubDate>
+      <description>The TBT budget was over on a throttled phone. Here are the measurements, the code splits and the trade-offs that reduced main-thread work.</description>
+      <category>Technical notes</category>
+    </item>
+  </channel>
+</rss>

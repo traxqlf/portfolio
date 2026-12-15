@@ -3,8 +3,9 @@ import { join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { portfolioData } from '../src/data/portfolio.ts'
+import { notesMeta } from '../src/data/notesMeta.ts'
 import { projectImageWidths } from '../src/data/projectImageWidths.ts'
-import { caseStudyPath, homePath, projectsPath } from '../src/lib/routes.ts'
+import { caseStudyPath, homePath, notePath, notesPath, projectsPath } from '../src/lib/routes.ts'
 import { projectShareImage, shareImage } from './seo.mjs'
 
 /*
@@ -231,6 +232,11 @@ function collectSource(path) {
   for (const match of source.matchAll(/\bhref=["'](#[^"']*)["']/g)) {
     addLink(match[1], relativePath)
   }
+
+  // Liens internes du contenu des notes : [libellé](/chemin/).
+  for (const match of source.matchAll(/\]\((\/[^)\s]+)\)/g)) {
+    addLink(match[1], relativePath)
+  }
 }
 
 /* Routes connues : sitemap, routes calculées, pages directes et redirections. */
@@ -254,6 +260,16 @@ for (const locale of ['fr', 'en']) {
 
   for (const project of portfolioData[locale].projects.items) {
     const path = caseStudyPath(project.id, locale)
+    addRoute(path)
+    if (!sitemapRoutes.has(path)) fail(`route absente du sitemap : ${path}`)
+  }
+
+  const notesRoot = notesPath(locale)
+  addRoute(notesRoot)
+  if (!sitemapRoutes.has(notesRoot)) fail(`route absente du sitemap : ${notesRoot}`)
+
+  for (const note of notesMeta[locale]) {
+    const path = notePath(note.id, locale)
     addRoute(path)
     if (!sitemapRoutes.has(path)) fail(`route absente du sitemap : ${path}`)
   }

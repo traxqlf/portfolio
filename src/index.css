@@ -108,6 +108,12 @@
 
   html {
     scroll-behavior: smooth;
+    /*
+     * Les barres flottantes (îlot en haut, dock en bas) ne doivent pas cacher
+     * un élément amené au viewport par un lien d'ancre ou par le focus clavier.
+     */
+    scroll-padding-top: 4rem;
+    scroll-padding-bottom: 6.5rem;
   }
 
   body {

@@ -70,4 +70,60 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://thibaultreverger.vercel.app/en/projects/trxqlf-autoclicker/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://thibaultreverger.vercel.app/projets/trxqlf-autoclicker/" />
   </url>
+  <url>
+    <loc>https://thibaultreverger.vercel.app/notes/</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://thibaultreverger.vercel.app/notes/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://thibaultreverger.vercel.app/en/notes/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thibaultreverger.vercel.app/notes/" />
+  </url>
+  <url>
+    <loc>https://thibaultreverger.vercel.app/en/notes/</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://thibaultreverger.vercel.app/notes/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://thibaultreverger.vercel.app/en/notes/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thibaultreverger.vercel.app/notes/" />
+  </url>
+  <url>
+    <loc>https://thibaultreverger.vercel.app/notes/tbt-mobile/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://thibaultreverger.vercel.app/notes/tbt-mobile/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://thibaultreverger.vercel.app/en/notes/tbt-mobile/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thibaultreverger.vercel.app/notes/tbt-mobile/" />
+  </url>
+  <url>
+    <loc>https://thibaultreverger.vercel.app/en/notes/tbt-mobile/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://thibaultreverger.vercel.app/notes/tbt-mobile/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://thibaultreverger.vercel.app/en/notes/tbt-mobile/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thibaultreverger.vercel.app/notes/tbt-mobile/" />
+  </url>
+  <url>
+    <loc>https://thibaultreverger.vercel.app/notes/csp/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://thibaultreverger.vercel.app/notes/csp/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://thibaultreverger.vercel.app/en/notes/csp/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thibaultreverger.vercel.app/notes/csp/" />
+  </url>
+  <url>
+    <loc>https://thibaultreverger.vercel.app/en/notes/csp/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://thibaultreverger.vercel.app/notes/csp/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://thibaultreverger.vercel.app/en/notes/csp/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thibaultreverger.vercel.app/notes/csp/" />
+  </url>
+  <url>
+    <loc>https://thibaultreverger.vercel.app/notes/accessibilite/</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://thibaultreverger.vercel.app/notes/accessibilite/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://thibaultreverger.vercel.app/en/notes/accessibilite/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thibaultreverger.vercel.app/notes/accessibilite/" />
+  </url>
+  <url>
+    <loc>https://thibaultreverger.vercel.app/en/notes/accessibilite/</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://thibaultreverger.vercel.app/notes/accessibilite/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://thibaultreverger.vercel.app/en/notes/accessibilite/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thibaultreverger.vercel.app/notes/accessibilite/" />
+  </url>
 </urlset>

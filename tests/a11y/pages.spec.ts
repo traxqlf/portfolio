@@ -72,6 +72,30 @@ const PAGES: PageTarget[] = [
   },
   caseStudyTarget('étude de cas Le Plein FR', '/projets/le-plein/', 'fr'),
   {
+    name: 'notes FR',
+    path: '/notes/',
+    main: '#notes-content',
+    lang: 'fr',
+    skipLabel: 'Aller au contenu',
+    check: async (page: Page) => {
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Notes techniques')
+      await expect(page.getByRole('link', { name: /Réduire le TBT mobile/ })).toBeVisible()
+    },
+  },
+  {
+    name: 'note TBT FR',
+    path: '/notes/tbt-mobile/',
+    main: '#notes-content',
+    lang: 'fr',
+    skipLabel: 'Aller au contenu',
+    check: async (page: Page) => {
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(
+        'Réduire le TBT mobile',
+      )
+      await expect(page.getByRole('link', { name: /CSP/ }).first()).toBeVisible()
+    },
+  },
+  {
     name: '404 FR',
     path: '/404.html',
     main: '#not-found-content',

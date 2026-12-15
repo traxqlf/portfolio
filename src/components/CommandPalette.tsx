@@ -10,6 +10,7 @@ import {
   Grid2x2,
   Languages,
   Moon,
+  Rss,
   Search,
   Sun,
 } from 'lucide-react'
@@ -22,6 +23,10 @@ import { useDialogFocus } from '../hooks/useDialogFocus'
 import type { Theme } from '../hooks/useTheme'
 import { useLanguage } from '../hooks/useLanguage'
 import { useUiState } from '../hooks/useUiState'
+import { trackCvDownload } from '../lib/analytics'
+import { navigate } from '../lib/router'
+import { notesPath } from '../lib/routes'
+import { notesUi } from '../data/notesMeta'
 import type { Project } from '../data/portfolio'
 
 type CommandGroup = 'navigation' | 'projects' | 'actions'
@@ -56,7 +61,7 @@ export function CommandPalette({
   onToggleTheme,
   onOpenProject,
 }: CommandPaletteProps) {
-  const { content, toggleLocale } = useLanguage()
+  const { content, locale, toggleLocale } = useLanguage()
   const { isBlueprint, toggleBlueprint } = useUiState()
   const copy = content.commandPalette
   const prefersReduced = useReducedMotion()
@@ -139,6 +144,17 @@ export function CommandPalette({
 
     const actionCommands: PaletteCommand[] = [
       {
+        id: 'open-notes',
+        label: notesUi[locale].eyebrow,
+        group: 'actions',
+        icon: Rss,
+        keywords: 'notes articles blog rss',
+        run: () => {
+          navigate(notesPath(locale))
+          onClose()
+        },
+      },
+      {
         id: 'copy-email',
         label: hasCopied ? content.contact.copied : copy.copyEmail,
         group: 'actions',
@@ -203,6 +219,7 @@ export function CommandPalette({
         icon: Download,
         keywords: 'cv pdf curriculum telecharger',
         run: () => {
+          trackCvDownload(locale)
           const link = document.createElement('a')
           link.href = profile.cvUrl
           link.download = ''
@@ -221,6 +238,7 @@ export function CommandPalette({
     handleCopyEmail,
     hasCopied,
     isBlueprint,
+    locale,
     navigation,
     onClose,
     onOpenProject,

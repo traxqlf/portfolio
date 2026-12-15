@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -33,6 +33,12 @@ jobs:
 
       - run: npm run build
 
+      - name: Générer les cartes Open Graph
+        run: npm run og
+
+      - name: Vérifier que les cartes Open Graph sont à jour
+        run: git diff --exit-code -- public/og/projects
+
       - run: npm run check:html
 
       - run: npm run check:links
@@ -42,6 +48,9 @@ jobs:
       - name: Tester l’accessibilité, le clavier et la fiche projet
         run: npm run test:a11y
 
+      - name: Vérifier les budgets de performance et les captures
+        run: npm run test:quality
+
       - name: Conserver le rapport Playwright en cas d’échec
         if: failure()
         uses: actions/upload-artifact@v7
@@ -50,5 +59,6 @@ jobs:
           path: |
             playwright-report/
             test-results/
+            public/og/projects/
           if-no-files-found: ignore
           retention-days: 7

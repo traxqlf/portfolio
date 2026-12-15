@@ -9,6 +9,35 @@ import { defineConfig } from 'vite'
 const rootDir = fileURLToPath(new URL('.', import.meta.url))
 
 /**
+ * Les pages de notes sont générées par `scripts/build-note-html.mjs` avant
+ * Vite. On les déclare comme entrées pour que le build conserve leur chemin
+ * (`/notes/<id>/`) et leur head propre.
+ */
+function noteInputs(): Record<string, string> {
+  const inputs: Record<string, string> = {}
+
+  for (const [directory, prefix] of [
+    ['notes', 'note-fr'],
+    ['en/notes', 'note-en'],
+  ] as const) {
+    const absoluteDirectory = resolve(rootDir, directory)
+    if (!existsSync(absoluteDirectory)) continue
+
+    const indexFile = resolve(absoluteDirectory, 'index.html')
+    if (existsSync(indexFile)) inputs[`${prefix}-index`] = indexFile
+
+    for (const entry of readdirSync(absoluteDirectory, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue
+
+      const file = resolve(absoluteDirectory, entry.name, 'index.html')
+      if (existsSync(file)) inputs[`${prefix}-${entry.name}`] = file
+    }
+  }
+
+  return inputs
+}
+
+/**
  * Les pages d'étude de cas sont générées par `scripts/build-case-html.mjs`
  * avant Vite. On les déclare comme entrées pour que le build conserve leur
  * chemin (`/projets/<id>/`) et leur head propre.
@@ -49,6 +78,7 @@ export default defineConfig({
         en: resolve(rootDir, 'en/index.html'),
         notFound: resolve(rootDir, '404.html'),
         ...caseStudyInputs(),
+        ...noteInputs(),
       },
       output: {
         /*

@@ -5,8 +5,10 @@ import { portfolioData } from '../data/portfolio'
 import type { Locale } from '../data/portfolio'
 import { LanguageContext } from '../hooks/useLanguage'
 import type { LanguageContextValue } from '../hooks/useLanguage'
+import { trackLanguageChange } from '../lib/analytics'
 import { ROUTE_CHANGE_EVENT } from '../lib/router'
-import { caseStudyPath, isUnknownPath, parseCaseStudyPath } from '../lib/routes'
+import { caseStudyPath, feedPath, isUnknownPath, notePath, notesPath, parseCaseStudyPath, parseNotesPath } from '../lib/routes'
+import { findNoteMeta, notesUi } from '../data/notesMeta'
 import {
   SITE_URL,
   projectShareImage,
@@ -72,32 +74,51 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     const content = portfolioData[locale]
     const { meta } = content
     const caseRoute = parseCaseStudyPath(routePath)
+    const notesRoute = parseNotesPath(routePath)
     const project = caseRoute
       ? content.projects.items.find((item) => item.id === caseRoute.projectId)
       : undefined
+    const note = notesRoute?.noteId ? findNoteMeta(notesRoute.noteId, locale) : undefined
     const study = project ? content.projects.caseStudies[project.id] : undefined
     const isUnknownCase = caseRoute !== null && project === undefined
+    const isNotesIndex = notesRoute !== null && notesRoute.noteId === null
+    const isUnknownNote = notesRoute?.noteId != null && note === undefined
     const isUnknownPage = isUnknownPath(routePath)
-    const isNotFound = isUnknownCase || isUnknownPage
+    const isNotFound = isUnknownCase || isUnknownNote || isUnknownPage
     const canonical = project && caseRoute
       ? `${SITE_URL}${caseStudyPath(project.id, locale)}`
-      : isNotFound
-        ? null
-        : locale === 'en'
-          ? `${SITE_URL}/en/`
-          : `${SITE_URL}/`
+      : note
+        ? `${SITE_URL}${notePath(note.id, locale)}`
+        : isNotesIndex
+          ? `${SITE_URL}${notesPath(locale)}`
+          : isNotFound
+            ? null
+            : locale === 'en'
+              ? `${SITE_URL}/en/`
+              : `${SITE_URL}/`
     // Une carte 1200 × 630 reste lisible sur tous les réseaux. Chaque étude de
     // cas possède sa propre carte, avec sa capture et son titre.
     const image = project ? projectShareImage(project.id, locale) : shareImage(locale)
     const title = project
       ? `${project.title} — ${content.projects.caseStudyLabel} · ${content.profile.name}`
-      : isUnknownCase
-        ? `${content.projects.notFound} · ${content.profile.name}`
-        : isUnknownPage
-          ? `${content.notFoundPage.title} · ${content.profile.name}`
-          : meta.title
+      : note
+        ? note.title
+        : isNotesIndex
+          ? `${notesUi[locale].indexTitle} · ${content.profile.name}`
+          : isUnknownCase || isUnknownNote
+            ? `${content.notFoundPage.title} · ${content.profile.name}`
+            : isUnknownPage
+              ? `${content.notFoundPage.title} · ${content.profile.name}`
+              : meta.title
     const description =
-      study?.context ?? project?.description ?? (isNotFound ? content.notFoundPage.description : meta.description)
+      study?.context ??
+      project?.description ??
+      note?.description ??
+      (isNotesIndex
+        ? notesUi[locale].indexDescription
+        : isNotFound
+          ? content.notFoundPage.description
+          : meta.description)
     const shareAlt = project
       ? projectShareImageAlt(project.title, locale)
       : shareImageAlt(locale)
@@ -113,6 +134,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     if (canonical) canonicalLink?.setAttribute('href', canonical)
     else canonicalLink?.remove()
 
+    // Le flux annoncé suit la langue de la page, même après une bascule React.
+    document
+      .querySelector('link[rel="alternate"][type="application/rss+xml"]')
+      ?.setAttribute('href', `${SITE_URL}${feedPath(locale)}`)
+
     let robots = document.querySelector('meta[name="robots"]')
     if (!robots) {
       robots = document.createElement('meta')
@@ -121,7 +147,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
     robots.setAttribute('content', isNotFound ? 'noindex, follow' : 'index, follow')
 
-    setMeta('meta[property="og:type"]', project ? 'article' : 'website')
+    setMeta('meta[property="og:type"]', project || note ? 'article' : 'website')
     setMeta('meta[property="og:url"]', canonical ?? `${SITE_URL}${window.location.pathname}`)
     setMeta('meta[property="og:title"]', title)
     setMeta('meta[property="og:description"]', description)
@@ -146,13 +172,18 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const url = new URL(window.location.href)
     const caseRoute = parseCaseStudyPath(url.pathname)
+    const notesRoute = parseNotesPath(url.pathname)
 
     // Une 404 doit garder son chemin : la réécrire vers /en/ ferait perdre
     // l'adresse demandée et un rechargement afficherait l'accueil.
     if (!isUnknownPath(url.pathname)) {
       url.searchParams.delete('lang')
 
-      if (caseRoute) {
+      if (notesRoute) {
+        // Les notes gardent leur adresse en changeant de langue.
+        const target = notesRoute.noteId ? notePath(notesRoute.noteId, locale) : notesPath(locale)
+        if (url.pathname !== target) url.pathname = target
+      } else if (caseRoute) {
         // Une étude de cas garde son adresse en changeant de langue.
         const target = caseStudyPath(caseRoute.projectId, locale)
         if (url.pathname !== target) url.pathname = target
@@ -204,8 +235,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const toggleLocale = useCallback(() => {
     hasChosenLocale.current = true
-    setLocaleState((current) => (current === 'fr' ? 'en' : 'fr'))
-  }, [])
+    const next = locale === 'fr' ? 'en' : 'fr'
+    setLocaleState(next)
+    trackLanguageChange(next)
+  }, [locale])
 
   const value = useMemo<LanguageContextValue>(
     () => ({ locale, setLocale, toggleLocale, content: portfolioData[locale] }),

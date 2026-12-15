@@ -16,10 +16,22 @@ import { ProjectTitle } from './ProjectTitle'
 import { projectAccents, projectIcons } from './projectVisuals'
 import { useLanguage } from '../hooks/useLanguage'
 import { useTheme } from '../hooks/useTheme'
+import { notesForProject, notesUi } from '../data/notesMeta'
 import type { Theme } from '../hooks/useTheme'
 import { trackNotFound } from '../lib/analytics'
+import { prefetchCaseStudy } from '../lib/prefetchCaseStudy'
+import { CASE_STUDY_IMAGE_SIZES } from '../lib/projectImage'
 import { Link } from './Link'
-import { caseStudyPath, homePath, projectsPath } from '../lib/routes'
+import { caseStudyPath, homePath, notePath, projectsPath } from '../lib/routes'
+
+/** Date de mise à jour de la fiche, dans la langue active. */
+function formatUpdatedAt(value: string, locale: string) {
+  return new Intl.DateTimeFormat(locale === 'fr' ? 'fr-FR' : 'en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(`${value}T12:00:00`))
+}
 
 interface CaseStudyHeaderProps {
   siteName: string
@@ -139,6 +151,8 @@ export function ProjectCaseStudyPage({ projectId }: { projectId: string }) {
   const index = copy.items.indexOf(project)
   const previous = copy.items[(index - 1 + copy.items.length) % copy.items.length]
   const next = copy.items[(index + 1) % copy.items.length]
+  const updatedAt = formatUpdatedAt(study.updatedAt, locale)
+  const relatedNotes = notesForProject(project.id, locale)
 
   return (
     <div id="top" className="flex min-h-screen flex-col bg-canvas">
@@ -215,13 +229,45 @@ export function ProjectCaseStudyPage({ projectId }: { projectId: string }) {
               src={project.image}
               darkSrc={project.imageDark}
               alt={`${copy.previewAlt} ${project.title}`}
-              sizes="(min-width: 1152px) 1088px, 100vw"
-              loading="eager"
+              sizes={CASE_STUDY_IMAGE_SIZES}
+              fetchPriority="high"
               className="aspect-[16/10] w-full object-cover object-top"
               onError={() => setImageFailed(true)}
             />
           )}
         </figure>
+
+        {study.media && (
+          <figure className="mt-6 overflow-hidden rounded-[1.75rem] border border-line bg-elevated">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3">
+              <p className="font-mono text-[0.68rem] font-medium tracking-[0.14em] text-subtle uppercase">
+                {copy.videoTitle}
+              </p>
+              <p className="text-xs text-subtle">{copy.videoNote}</p>
+            </div>
+            <video
+              controls
+              muted
+              playsInline
+              preload="none"
+              poster={study.media.poster}
+              aria-label={study.media.label}
+              className="aspect-[16/10] w-full bg-black object-contain"
+            >
+              <source src={study.media.src} type="video/mp4" />
+              <track
+                kind="captions"
+                src={study.media.captions}
+                srcLang={locale}
+                label={locale === 'fr' ? 'Français' : 'English'}
+                default
+              />
+            </video>
+            <figcaption className="px-5 py-3 text-xs leading-relaxed text-subtle">
+              {study.media.caption}
+            </figcaption>
+          </figure>
+        )}
 
         <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_17rem]">
           <article className="min-w-0 space-y-12">
@@ -234,6 +280,51 @@ export function ProjectCaseStudyPage({ projectId }: { projectId: string }) {
               </h2>
               <p className="mt-4 text-base leading-8 text-muted sm:text-[1.05rem]">
                 {study.context}
+              </p>
+            </section>
+
+            <section aria-labelledby="case-proof">
+              <h2
+                id="case-proof"
+                className="font-mono text-[0.7rem] font-medium tracking-[0.16em] text-subtle uppercase"
+              >
+                {copy.metricTitle}
+              </h2>
+              <div className="mt-4 flex flex-col gap-4 rounded-2xl border border-line bg-elevated/40 p-5 sm:flex-row sm:items-center sm:gap-6">
+                <p
+                  className={`font-display text-4xl font-extrabold tracking-tight ${accent.icon}`}
+                >
+                  {study.metric.value}
+                </p>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-ink">{study.metric.label}</p>
+                  <p className="mt-1 font-mono text-[0.68rem] leading-relaxed text-subtle">
+                    {study.metric.source}
+                  </p>
+                  {study.metric.sourceUrl && (
+                    <a
+                      href={study.metric.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-muted underline decoration-line underline-offset-4 transition-colors hover:text-ink"
+                    >
+                      {copy.sourceLabel}
+                      <ArrowUpRight className="size-3" aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            <section aria-labelledby="case-main-constraint">
+              <h2
+                id="case-main-constraint"
+                className="font-mono text-[0.7rem] font-medium tracking-[0.16em] text-subtle uppercase"
+              >
+                {copy.mainConstraintTitle}
+              </h2>
+              <p className="mt-4 rounded-2xl border border-line bg-elevated/40 p-5 text-base leading-8 text-muted">
+                {study.mainConstraint}
               </p>
             </section>
 
@@ -323,6 +414,49 @@ export function ProjectCaseStudyPage({ projectId }: { projectId: string }) {
                 </>
               )}
             </section>
+
+            <section aria-labelledby="case-limitation">
+              <h2
+                id="case-limitation"
+                className="font-mono text-[0.7rem] font-medium tracking-[0.16em] text-subtle uppercase"
+              >
+                {copy.limitationTitle}
+              </h2>
+              <p className="mt-4 text-base leading-8 text-muted sm:text-[1.05rem]">
+                {study.limitation}
+              </p>
+            </section>
+
+            {relatedNotes.length > 0 && (
+              <section aria-labelledby="case-notes">
+                <h2
+                  id="case-notes"
+                  className="font-mono text-[0.7rem] font-medium tracking-[0.16em] text-subtle uppercase"
+                >
+                  {notesUi[locale].eyebrow}
+                </h2>
+                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {relatedNotes.map((note) => (
+                    <li key={note.id}>
+                      <Link
+                        href={notePath(note.id, locale)}
+                        className="group flex h-full flex-col rounded-2xl border border-line bg-elevated/40 p-5 transition-colors hover:bg-elevated"
+                      >
+                        <span className="font-mono text-[0.65rem] font-medium tracking-[0.1em] text-subtle uppercase">
+                          {note.readingMinutes} {notesUi[locale].minutes}
+                        </span>
+                        <span className="mt-2 font-display text-base font-bold text-ink">
+                          {note.title}
+                        </span>
+                        <span className="mt-2 text-sm leading-relaxed text-muted">
+                          {note.description}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
           </article>
 
           <aside className="lg:sticky lg:top-24 lg:self-start">
@@ -339,6 +473,14 @@ export function ProjectCaseStudyPage({ projectId }: { projectId: string }) {
                     {copy.statusLabel}
                   </dt>
                   <dd className="mt-1 text-sm text-muted">{study.status}</dd>
+                </div>
+                <div>
+                  <dt className="font-mono text-[0.65rem] font-medium tracking-[0.12em] text-subtle uppercase">
+                    {copy.updatedLabel}
+                  </dt>
+                  <dd className="mt-1 text-sm text-muted">
+                    <time dateTime={study.updatedAt}>{updatedAt}</time>
+                  </dd>
                 </div>
                 <div>
                   <dt className="font-mono text-[0.65rem] font-medium tracking-[0.12em] text-subtle uppercase">
@@ -386,6 +528,8 @@ export function ProjectCaseStudyPage({ projectId }: { projectId: string }) {
         >
           <Link
             href={caseStudyPath(previous.id, locale)}
+            onMouseEnter={() => prefetchCaseStudy(previous, locale)}
+            onFocus={() => prefetchCaseStudy(previous, locale)}
             className="group rounded-2xl border border-line p-5 transition-colors hover:bg-elevated"
           >
             <span className="flex items-center gap-2 font-mono text-[0.65rem] font-medium tracking-[0.12em] text-subtle uppercase">
@@ -401,6 +545,8 @@ export function ProjectCaseStudyPage({ projectId }: { projectId: string }) {
           </Link>
           <Link
             href={caseStudyPath(next.id, locale)}
+            onMouseEnter={() => prefetchCaseStudy(next, locale)}
+            onFocus={() => prefetchCaseStudy(next, locale)}
             className="group rounded-2xl border border-line p-5 text-right transition-colors hover:bg-elevated"
           >
             <span className="flex items-center justify-end gap-2 font-mono text-[0.65rem] font-medium tracking-[0.12em] text-subtle uppercase">

@@ -96,6 +96,18 @@ public/
   fonts/             Syne, Spline Sans Mono et Ranade, servies par le site
 ```
 
+## 📈 Mesure
+
+- **Umami Cloud** : pages vues, 404, erreurs, et quatre événements de conversion —
+  `project-open`, `cv-download`, `contact` (copie de l’adresse ou client mail) et
+  `language-change`.
+- **Vercel Speed Insights** : Core Web Vitals des vrais visiteurs, via
+  `@vercel/speed-insights`. À activer aussi dans le tableau de bord Vercel
+  (projet → Speed Insights → Enable).
+- **Search Console** : vérifier le domaine avec la balise HTML fournie par
+  Google (emplacement prévu dans `index.html`), puis soumettre
+  `https://thibaultreverger.vercel.app/sitemap.xml`.
+
 ## 📬 Me contacter
 
 - Email : thibault.reverger28@gmail.com

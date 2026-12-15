@@ -1,4 +1,4 @@
-import { projectImageWidths } from '../data/projectImageWidths'
+import { projectImageSrcSet } from '../lib/projectImage'
 
 interface ProjectMediaProps {
   /** Capture affichée en thème clair. */
@@ -12,17 +12,9 @@ interface ProjectMediaProps {
    */
   sizes: string
   className?: string
-  loading?: 'lazy' | 'eager'
+  /** Priorité de téléchargement de la capture visible. */
+  fetchPriority?: 'high' | 'low' | 'auto'
   onError: () => void
-}
-
-/** Variantes WebP disponibles pour une capture, à partir du module généré. */
-function srcSetFor(src: string): string | undefined {
-  const widths = projectImageWidths[src]
-  if (!widths || widths.length === 0) return undefined
-
-  const base = src.replace(/\.(jpe?g|png)$/i, '')
-  return widths.map((width) => `${base}-${width}.webp ${width}w`).join(', ')
 }
 
 /**
@@ -36,16 +28,22 @@ export function ProjectMedia({
   alt,
   sizes,
   className = '',
-  loading = 'lazy',
+  fetchPriority,
   onError,
 }: ProjectMediaProps) {
-  const srcSet = srcSetFor(src)
-  const darkSrcSet = darkSrc ? srcSetFor(darkSrc) : undefined
+  const srcSet = projectImageSrcSet(src)
+  const darkSrcSet = darkSrc ? projectImageSrcSet(darkSrc) : undefined
 
+  // Les deux variantes restent dans le DOM pour un basculement de thème
+  // instantané, mais seule celle qui est visible est téléchargée : une image
+  // `lazy` dans un conteneur `display: none` n'est pas chargée. Sans cela, la
+  // capture claire et la capture sombre se disputent la bande passante et
+  // retardent le LCP de la fiche projet.
   const imageProps = {
     alt,
     sizes,
-    loading,
+    loading: 'lazy' as const,
+    fetchPriority,
     decoding: 'async' as const,
     onError,
   }

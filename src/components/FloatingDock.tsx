@@ -18,6 +18,7 @@ import type { LucideIcon } from 'lucide-react'
 import { dockTransition, dockVariants } from './dockMotion'
 import { scrollToProjects, scrollToSection } from './sectionNavigation'
 import { useLanguage } from '../hooks/useLanguage'
+import { useScrolledAway } from '../hooks/useScrolledAway'
 import type { Theme } from '../hooks/useTheme'
 import { useUiState } from '../hooks/useUiState'
 
@@ -111,6 +112,9 @@ export function FloatingDock({
   const { isBlueprint, toggleBlueprint } = useUiState()
   const copy = content.dock
   const prefersReduced = useReducedMotion()
+  // Le dock s'efface pendant la lecture, puis revient quand on remonte.
+  const isScrolledAway = useScrolledAway()
+  const isAway = isHidden || isScrolledAway
 
   // `Infinity` au repos : aucune icône n'est agrandie.
   const mouseX = useMotionValue(Infinity)
@@ -185,15 +189,14 @@ export function FloatingDock({
      */
     <motion.div
       initial={false}
-      animate={isHidden ? 'hidden' : 'visible'}
+      animate={isAway ? 'hidden' : 'visible'}
       variants={dockVariants}
       transition={dockTransition(prefersReduced)}
-      aria-hidden={isHidden || undefined}
-      inert={isHidden || undefined}
+      aria-hidden={isAway || undefined}
+      inert={isAway || undefined}
       className="fixed inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom,0px))] z-40 hidden justify-center px-3 md:flex"
     >
-      <div
-        role="toolbar"
+      <nav
         aria-label={copy.label}
         onPointerMove={(event) => mouseX.set(event.pageX)}
         onPointerLeave={() => mouseX.set(Infinity)}
@@ -207,7 +210,7 @@ export function FloatingDock({
             <DockIcon action={action} mouseX={mouseX} />
           </Fragment>
         ))}
-      </div>
+      </nav>
     </motion.div>
   )
 }

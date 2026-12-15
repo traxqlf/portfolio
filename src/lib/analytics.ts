@@ -185,6 +185,31 @@ function trackEvent(name: string, data?: EventData): void {
   if (pending.length < MAX_PENDING_EVENTS) pending.push({ name, data })
 }
 
+export type ContactAction = 'copy-email' | 'mailto'
+
+/**
+ * Clics du bloc contact : copie de l'adresse et ouverture du client mail.
+ * Nom d'événement unique, l'action est en data.
+ */
+export function trackContact(action: ContactAction): void {
+  trackEvent('contact', { action })
+}
+
+/** Ouverture d'une fiche projet, depuis n'importe quelle entrée du site. */
+export function trackProjectOpen(projectId: string): void {
+  trackEvent('project-open', { project: projectId })
+}
+
+/** Téléchargement du CV, avec la langue du fichier servi. */
+export function trackCvDownload(locale: string): void {
+  trackEvent('cv-download', { locale })
+}
+
+/** Bascule FR/EN, avec la langue d'arrivée. */
+export function trackLanguageChange(locale: string): void {
+  trackEvent('language-change', { locale })
+}
+
 /**
  * Un seul événement 404 par chemin et par type. Un chemin inconnu peut afficher
  * l'accueil : l'événement sert justement à repérer ces liens entrants cassés.
