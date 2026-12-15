@@ -4,6 +4,7 @@ import { Check } from 'lucide-react'
 
 import type { Project } from '../data/portfolio'
 import { useLanguage } from '../hooks/useLanguage'
+import { useScrolledAway } from '../hooks/useScrolledAway'
 import { useUiState } from '../hooks/useUiState'
 
 interface NavbarProps {
@@ -54,6 +55,10 @@ export function Navbar({ onOpenProject }: NavbarProps) {
   const { content } = useLanguage()
   const { activeShowcaseProject, islandNotice } = useUiState()
   const prefersReduced = useReducedMotion()
+  // L'îlot s'efface quand on descend : il ne doit pas couvrir le texte qu'on lit.
+  // Pendant la vitrine, il reste visible : c'est lui qui indique le projet courant.
+  const isScrolledAwayRaw = useScrolledAway()
+  const isScrolledAway = isScrolledAwayRaw && activeShowcaseProject === null
   const showcasedProject =
     activeShowcaseProject !== null
       ? (content.projects.items[activeShowcaseProject.index] ?? null)
@@ -66,8 +71,10 @@ export function Navbar({ onOpenProject }: NavbarProps) {
   return (
     <motion.div
       initial={prefersReduced ? false : { opacity: 0, y: -8 }}
-      animate={{ opacity: 1, y: 0 }}
+      animate={{ opacity: isScrolledAway ? 0 : 1, y: isScrolledAway ? -12 : 0 }}
       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      aria-hidden={isScrolledAway || undefined}
+      inert={isScrolledAway || undefined}
       className="fixed top-4 right-5 z-50 flex max-w-[calc(100vw-2.5rem)] items-center sm:right-8"
     >
       <motion.div

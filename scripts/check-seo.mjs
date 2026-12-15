@@ -3,8 +3,17 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { portfolioData } from '../src/data/portfolio.ts'
+import { notesMeta } from '../src/data/notesMeta.ts'
+import { notePath, notesPath } from '../src/lib/routes.ts'
 import {
+  SITE_URL,
+  breadcrumbSchema,
+  noteBreadcrumbSchema,
+  noteSchema,
+  notesIndexBreadcrumbSchema,
+  notesIndexSchema,
   personSchema,
+  projectSchema,
   projectShareImage,
   projectShareImageAlt,
   shareImage,
@@ -41,20 +50,19 @@ function normalize(value) {
   )
 }
 
-function personFromHtml(html, file) {
+function schemasFromHtml(html, file) {
   const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+  const schemas = []
 
   for (const block of blocks) {
     try {
-      const data = JSON.parse(block[1])
-      if (data['@type'] === 'Person') return data
+      schemas.push(JSON.parse(block[1]))
     } catch {
       check(false, `${file} contient un JSON-LD invalide`)
     }
   }
 
-  check(false, `${file} ne contient pas de Person JSON-LD`)
-  return null
+  return schemas
 }
 
 function hasMeta(html, key, content) {
@@ -96,22 +104,115 @@ for (const locale of ['fr', 'en']) {
       project,
     })
   }
+
+  pages.push({
+    file: `${notesPath(locale).slice(1)}index.html`,
+    locale,
+    notesIndex: true,
+  })
+
+  for (const note of notesMeta[locale]) {
+    pages.push({
+      file: `${notePath(note.id, locale).slice(1)}index.html`,
+      locale,
+      note,
+    })
+  }
 }
 
-for (const { file, locale, project } of pages) {
+for (const { file, locale, project, note, notesIndex } of pages) {
   if (!existsSync(resolve(root, file))) {
     check(false, `${file} est absent`)
     continue
   }
 
   const html = read(file)
-  const person = personFromHtml(html, file)
+  const schemas = schemasFromHtml(html, file)
+  const person = schemas.find((schema) => schema['@type'] === 'Person')
 
+  check(
+    html.includes('type="application/rss+xml"'),
+    `${file} n’annonce pas le flux RSS`,
+  )
+
+  check(person !== undefined, `${file} ne contient pas de Person JSON-LD`)
   if (person) {
     check(
       JSON.stringify(normalize(person)) === JSON.stringify(normalize(personSchema(locale))),
       `${file} : le Person JSON-LD ne correspond plus aux données du portfolio`,
     )
+  }
+
+  if (project) {
+    const applications = schemas.filter((schema) => schema['@type'] === 'SoftwareApplication')
+    const breadcrumbs = schemas.filter((schema) => schema['@type'] === 'BreadcrumbList')
+
+    check(applications.length === 1, `${file} : un seul SoftwareApplication attendu`)
+    check(breadcrumbs.length === 1, `${file} : un seul BreadcrumbList attendu`)
+
+    if (applications[0]) {
+      check(
+        JSON.stringify(normalize(applications[0])) ===
+          JSON.stringify(normalize(projectSchema(project, locale))),
+        `${file} : le SoftwareApplication JSON-LD ne correspond plus au projet`,
+      )
+    }
+
+    if (breadcrumbs[0]) {
+      check(
+        JSON.stringify(normalize(breadcrumbs[0])) ===
+          JSON.stringify(normalize(breadcrumbSchema(project, locale))),
+        `${file} : le fil d’Ariane JSON-LD ne correspond plus au projet`,
+      )
+    }
+  }
+
+  if (note) {
+    const articles = schemas.filter((schema) => schema['@type'] === 'TechArticle')
+    const breadcrumbs = schemas.filter((schema) => schema['@type'] === 'BreadcrumbList')
+
+    check(articles.length === 1, `${file} : un seul TechArticle attendu`)
+    check(breadcrumbs.length === 1, `${file} : un seul BreadcrumbList attendu`)
+
+    if (articles[0]) {
+      check(
+        JSON.stringify(normalize(articles[0])) ===
+          JSON.stringify(normalize(noteSchema(note, locale))),
+        `${file} : le TechArticle JSON-LD ne correspond plus à la note`,
+      )
+    }
+
+    if (breadcrumbs[0]) {
+      check(
+        JSON.stringify(normalize(breadcrumbs[0])) ===
+          JSON.stringify(normalize(noteBreadcrumbSchema(note, locale))),
+        `${file} : le fil d’Ariane JSON-LD ne correspond plus à la note`,
+      )
+    }
+  }
+
+  if (notesIndex) {
+    const collections = schemas.filter((schema) => schema['@type'] === 'CollectionPage')
+    const breadcrumbs = schemas.filter((schema) => schema['@type'] === 'BreadcrumbList')
+
+    check(collections.length === 1, `${file} : une seule CollectionPage attendue`)
+    check(breadcrumbs.length === 1, `${file} : un seul BreadcrumbList attendu`)
+
+    if (collections[0]) {
+      check(
+        JSON.stringify(normalize(collections[0])) ===
+          JSON.stringify(normalize(notesIndexSchema(locale))),
+        `${file} : la CollectionPage JSON-LD ne correspond plus aux notes`,
+      )
+    }
+
+    if (breadcrumbs[0]) {
+      check(
+        JSON.stringify(normalize(breadcrumbs[0])) ===
+          JSON.stringify(normalize(notesIndexBreadcrumbSchema(locale))),
+        `${file} : le fil d’Ariane JSON-LD ne correspond plus aux notes`,
+      )
+    }
   }
 
   checkSocial(html, file, locale, project)
@@ -121,7 +222,12 @@ const sitemap = read('public/sitemap.xml')
 const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1])
 const lastmods = [...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((match) => match[1])
 
-check(locations.length === 10, `le sitemap doit contenir 10 URL (${locations.length} trouvées)`)
+const expectedLocations =
+  2 + portfolioData.fr.projects.items.length * 2 + 2 + notesMeta.fr.length * 2
+check(
+  locations.length === expectedLocations,
+  `le sitemap doit contenir ${expectedLocations} URL (${locations.length} trouvées)`,
+)
 check(lastmods.length === locations.length, 'chaque URL du sitemap doit avoir un lastmod')
 check(
   lastmods.every((date) => /^\d{4}-\d{2}-\d{2}$/.test(date)),
@@ -163,10 +269,29 @@ for (const project of portfolioData.fr.projects.items) {
 }
 for (const card of socialCards) checkPng(card)
 
+for (const locale of ['fr', 'en']) {
+  const feedFile = locale === 'en' ? 'public/en/feed.xml' : 'public/feed.xml'
+  if (!existsSync(resolve(root, feedFile))) {
+    check(false, `${feedFile} est absent`)
+    continue
+  }
+
+  const feed = read(feedFile)
+  check(feed.includes('<rss version="2.0"'), `${feedFile} n’est pas un flux RSS 2.0`)
+  check(feed.includes(`<language>${locale}</language>`), `${feedFile} : langue incorrecte`)
+
+  for (const note of notesMeta[locale]) {
+    check(
+      feed.includes(`<link>${SITE_URL}${notePath(note.id, locale)}</link>`),
+      `${feedFile} ne contient pas la note ${note.id}`,
+    )
+  }
+}
+
 if (failed) {
   process.exitCode = 1
 } else {
   console.log(
-    `SEO OK : ${pages.length} pages, ${locations.length} URL, ${socialCards.length} cartes sociales 1200 × 630.`,
+    `SEO OK : ${pages.length} pages, ${locations.length} URL, ${socialCards.length} cartes sociales 1200 × 630, 2 flux RSS.`,
   )
 }

@@ -10,6 +10,7 @@ import { useDialogFocus } from '../hooks/useDialogFocus'
 import { useLanguage } from '../hooks/useLanguage'
 import type { Project } from '../data/portfolio'
 import { Link } from './Link'
+import { prefetchCaseStudy } from '../lib/prefetchCaseStudy'
 import { caseStudyPath } from '../lib/routes'
 
 interface ProjectModalProps {
@@ -178,6 +179,8 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             <div className="mt-7 flex flex-wrap items-center gap-2">
               <Link
                 href={caseStudyPath(project.id, locale)}
+                onMouseEnter={() => prefetchCaseStudy(project, locale)}
+                onFocus={() => prefetchCaseStudy(project, locale)}
                 className="btn btn-primary tap-target px-4 py-2 text-xs"
               >
                 <BookOpen className="size-3.5" aria-hidden="true" />

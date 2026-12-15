@@ -1,8 +1,16 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
 import { portfolioData } from '../src/data/portfolio.ts'
+import { projectImageWidths } from '../src/data/projectImageWidths.ts'
 import { caseStudyPath } from '../src/lib/routes.ts'
-import { personJsonLd, projectShareImage, projectShareImageAlt, SITE_URL } from './seo.mjs'
+import {
+  breadcrumbJsonLd,
+  personJsonLd,
+  projectJsonLd,
+  projectShareImage,
+  projectShareImageAlt,
+  SITE_URL,
+} from './seo.mjs'
 
 /*
  * Une page HTML par étude de cas, dans les deux langues. Le corps reste celui
@@ -28,6 +36,47 @@ function escapeHtml(value) {
     .replaceAll("'", '&#39;')
 }
 
+/** Variantes WebP d'une capture, dans l'ordre des largeurs. */
+function srcSetFor(src) {
+  const widths = projectImageWidths[src]
+  if (!widths || widths.length === 0) return null
+
+  const base = src.replace(/\.(jpe?g|png)$/i, '')
+  return {
+    srcSet: widths.map((width) => `${base}-${width}.webp ${width}w`).join(', '),
+    fallback: `${base}-${widths[Math.min(1, widths.length - 1)]}.webp`,
+  }
+}
+
+/**
+ * Précharge la capture de la fiche avant React. Sans cela, l'image n'est
+ * découverte qu'après le téléchargement du bundle et le LCP dépasse 2,5 s sur
+ * réseau mobile lent. Le thème suit le même choix que l'application.
+ */
+function buildCoverPreload(project) {
+  const light = srcSetFor(project.image)
+  const dark = srcSetFor(project.imageDark ?? project.image)
+  if (!light || !dark) return ''
+
+  const sizes = '(min-width: 1152px) 1088px, 260px'
+
+  return `    <script>
+      (function () {
+        var stored = null
+        try { stored = localStorage.getItem('portfolio.theme') } catch (error) {}
+        var dark = stored === 'dark' || (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        var link = document.createElement('link')
+        link.rel = 'preload'
+        link.as = 'image'
+        link.href = dark ? '${dark.fallback}' : '${light.fallback}'
+        link.setAttribute('imagesrcset', dark ? '${dark.srcSet}' : '${light.srcSet}')
+        link.setAttribute('imagesizes', '${sizes}')
+        document.head.appendChild(link)
+      })()
+    </script>
+`
+}
+
 function buildHead(project, locale) {
   const data = portfolioData[locale]
   const projectCopy = data.projects
@@ -46,13 +95,23 @@ function buildHead(project, locale) {
     <meta name="description" content="${escapeHtml(description)}" />
 
     <!-- Fiche projet : partage et indexation avant l'exécution de React. -->
-    <link rel="canonical" href="${canonical}" />
+${buildCoverPreload(project)}    <link rel="canonical" href="${canonical}" />
     <link rel="alternate" hreflang="fr" href="${frenchUrl}" />
     <link rel="alternate" hreflang="en" href="${englishUrl}" />
     <link rel="alternate" hreflang="x-default" href="${frenchUrl}" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="${locale === 'en' ? 'Technical notes' : 'Notes techniques'} — Thibault Reverger"
+      href="${SITE_URL}${locale === 'en' ? '/en/feed.xml' : '/feed.xml'}"
+    />
 
     <!-- Personne : même entité que les autres pages. -->
 ${personJsonLd(locale)}
+
+    <!-- Application décrite et fil d'Ariane, dans la langue de la page. -->
+${projectJsonLd(project, locale)}
+${breadcrumbJsonLd(project, locale)}
 
     <meta property="og:type" content="article" />
     <meta property="og:url" content="${canonical}" />

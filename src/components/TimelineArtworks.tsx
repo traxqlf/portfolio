@@ -7,9 +7,10 @@ import type { HistoryMilestoneId } from '../data/portfolio'
 /*                     Logos officiels des repères historiques                */
 /* -------------------------------------------------------------------------- */
 
-const WIKIMEDIA = 'https://upload.wikimedia.org/wikipedia/commons'
+/* Copies locales des logos Wikimedia Commons (public/logos). Le site ne
+ * dépend plus d'un tiers pour les afficher, et la CSP reste stricte. */
 
-interface WikimediaLogo {
+interface HistoryLogo {
   src: string
   /** Dimensions intrinsèques du SVG : réservent la place avant chargement (CLS). */
   width: number
@@ -18,27 +19,27 @@ interface WikimediaLogo {
   imageClassName: string
 }
 
-const HISTORY_LOGOS: Record<HistoryMilestoneId, WikimediaLogo> = {
+const HISTORY_LOGOS: Record<HistoryMilestoneId, HistoryLogo> = {
   'ms-1984': {
-    src: `${WIKIMEDIA}/f/fa/Apple_logo_black.svg`,
+    src: '/logos/apple-logo.svg',
     width: 814,
     height: 1000,
     imageClassName: 'object-contain dark:invert',
   },
   'ms-1991': {
-    src: `${WIKIMEDIA}/3/35/Tux.svg`,
+    src: '/logos/tux.svg',
     width: 216,
     height: 256,
     imageClassName: 'object-contain',
   },
   'ms-2005': {
-    src: `${WIKIMEDIA}/3/3f/Git_icon.svg`,
+    src: '/logos/git-icon.svg',
     width: 97,
     height: 97,
     imageClassName: 'object-contain',
   },
   'ms-2007': {
-    src: `${WIKIMEDIA}/9/9f/IPhone_14_Pro_vector.svg`,
+    src: '/logos/iphone-14-pro.svg',
     width: 360,
     height: 730,
     imageClassName: 'object-contain grayscale dark:invert',
@@ -46,7 +47,7 @@ const HISTORY_LOGOS: Record<HistoryMilestoneId, WikimediaLogo> = {
   'ms-2014': {
     // Le fichier Swift est un logotype horizontal : on recadre sur l'emblème
     // carré de gauche pour qu'il remplisse et centre le médaillon.
-    src: `${WIKIMEDIA}/9/9d/Swift_logo.svg`,
+    src: '/logos/swift-logo.svg',
     width: 191,
     height: 59,
     imageClassName: 'object-cover object-left',
@@ -58,8 +59,8 @@ interface HistoryLogosProps {
 }
 
 /**
- * Logos officiels hébergés sur Wikimedia Commons. En cas d'échec réseau, un
- * pictogramme SVG local prend le relais sans casser l'alignement des médaillons.
+ * Logos officiels servis depuis public/logos. En cas d'échec de chargement,
+ * un pictogramme SVG local prend le relais sans casser les médaillons.
  */
 export function TimelineHistoryLogos({ id }: HistoryLogosProps) {
   const asset = HISTORY_LOGOS[id]
@@ -76,7 +77,6 @@ export function TimelineHistoryLogos({ id }: HistoryLogosProps) {
       loading="lazy"
       decoding="async"
       draggable={false}
-      referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={`size-6 select-none ${asset.imageClassName}`}
     />

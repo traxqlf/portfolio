@@ -1,6 +1,9 @@
 import { ArrowUp } from 'lucide-react'
 
 import { useLanguage } from '../hooks/useLanguage'
+import { notesUi } from '../data/notesMeta'
+import { feedPath, notesPath } from '../lib/routes'
+import { Link } from './Link'
 
 // Calculé une seule fois au chargement du module (évite un appel impur au rendu).
 const currentYear = new Date().getFullYear()
@@ -11,7 +14,8 @@ interface FooterProps {
 }
 
 export function Footer({ compact = false }: FooterProps = {}) {
-  const { content } = useLanguage()
+  const { content, locale } = useLanguage()
+  const notes = notesUi[locale]
 
   return (
     /* Marge de sécurité basse : le Dock flottant ne doit jamais masquer les
@@ -32,6 +36,20 @@ export function Footer({ compact = false }: FooterProps = {}) {
           <p className="mt-1 text-xs text-subtle">
             © {currentYear} · {content.footer.rights}
           </p>
+          <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-subtle">
+            <Link
+              href={notesPath(locale)}
+              className="transition-colors hover:text-ink"
+            >
+              {notes.eyebrow}
+            </Link>
+            <a
+              href={feedPath(locale)}
+              className="transition-colors hover:text-ink"
+            >
+              {notes.rss}
+            </a>
+          </div>
         </div>
 
         <p className="font-mono text-xs text-subtle">{content.footer.signature}</p>

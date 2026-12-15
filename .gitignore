@@ -29,6 +29,8 @@ dist-ssr
 /en/index.html
 /projets/
 /en/projects/
+/notes/
+/en/notes/
 
 # Secrets locaux (l'identifiant public Umami peut rester en exemple)
 .env

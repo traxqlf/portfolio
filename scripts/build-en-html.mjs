@@ -49,6 +49,12 @@ ${personJsonLd('en')}
     <link rel="alternate" hreflang="fr" href="https://thibaultreverger.vercel.app/" />
     <link rel="alternate" hreflang="en" href="https://thibaultreverger.vercel.app/en/" />
     <link rel="alternate" hreflang="x-default" href="https://thibaultreverger.vercel.app/" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Technical notes — Thibault Reverger"
+      href="https://thibaultreverger.vercel.app/en/feed.xml"
+    />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Thibault Reverger — Web &amp; Software Developer" />

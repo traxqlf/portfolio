@@ -4,6 +4,7 @@ import { Command, FolderOpen, Languages, Moon, Sun } from 'lucide-react'
 import { dockTransition, dockVariants } from './dockMotion'
 import { scrollToProjects } from './sectionNavigation'
 import { useLanguage } from '../hooks/useLanguage'
+import { useScrolledAway } from '../hooks/useScrolledAway'
 import type { Theme } from '../hooks/useTheme'
 
 interface MobileDockProps {
@@ -28,6 +29,9 @@ export function MobileDock({
 }: MobileDockProps) {
   const { content, toggleLocale } = useLanguage()
   const prefersReduced = useReducedMotion()
+  // La barre s'efface pendant la lecture, puis revient quand on remonte.
+  const isScrolledAway = useScrolledAway()
+  const isAway = isHidden || isScrolledAway
   const copy = content.dock
 
   const actions = [
@@ -51,11 +55,11 @@ export function MobileDock({
     <motion.nav
       aria-label={copy.label}
       initial={false}
-      animate={isHidden ? 'hidden' : 'visible'}
+      animate={isAway ? 'hidden' : 'visible'}
       variants={dockVariants}
       transition={dockTransition(prefersReduced)}
-      aria-hidden={isHidden || undefined}
-      inert={isHidden || undefined}
+      aria-hidden={isAway || undefined}
+      inert={isAway || undefined}
       className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] md:hidden"
     >
       {/* Sans `pointer-events-auto`, la barre pleine largeur capterait tous les

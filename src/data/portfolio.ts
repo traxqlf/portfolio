@@ -98,7 +98,17 @@ export interface ProjectCaseStudy {
   choices: { title: string; body: string }[]
   /** Ce qui est livré et ce que le projet démontre. */
   result: string
+  /** Preuve chiffrée affichée en tête de fiche. */
+  metric: { value: string; label: string; source: string; sourceUrl?: string }
+  /** Contrainte qui a le plus pesé sur les choix. */
+  mainConstraint: string
+  /** Ce qui ne fonctionne pas encore, dit franchement. */
+  limitation: string
+  /** Vidéo de démonstration, optionnelle. */
+  media?: { src: string; poster: string; captions: string; label: string; caption: string }
   role: string
+  /** Date ISO de dernière mise à jour de la fiche. */
+  updatedAt: string
   status: string
 }
 
@@ -420,6 +430,13 @@ export interface ProjectsContent {
   caseStudyCta: string
   backToProjects: string
   contextTitle: string
+  metricTitle: string
+  mainConstraintTitle: string
+  limitationTitle: string
+  videoTitle: string
+  videoNote: string
+  sourceLabel: string
+  updatedLabel: string
   constraintsTitle: string
   choicesTitle: string
   resultTitle: string
@@ -506,6 +523,10 @@ export interface ContactContent {
   eyebrow: string
   title: string
   description: string
+  /** Badge de disponibilité affiché sous l'accroche. */
+  availabilityLabel: string
+  /** Délai de réponse annoncé dans le badge. */
+  responseTime: string
   /** Confirmation de copie de l'adresse, dans la pilule et l'îlot. */
   copied: string
   /** Libellé du lien direct vers le profil GitHub. */
@@ -728,6 +749,13 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       caseStudyCta: 'Lire l’étude de cas',
       backToProjects: 'Retour aux projets',
       contextTitle: 'Contexte',
+      metricTitle: 'Preuve chiffrée',
+      mainConstraintTitle: 'Contrainte principale',
+      limitationTitle: 'Ce qui ne marche pas encore',
+      videoTitle: 'Aperçu vidéo',
+      videoNote: 'Montage de captures réelles, sans audio.',
+      sourceLabel: 'Voir la source',
+      updatedLabel: 'Fiche mise à jour',
       constraintsTitle: 'Contraintes',
       choicesTitle: 'Choix techniques',
       resultTitle: 'Résultat',
@@ -742,114 +770,155 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
         native: 'Natif & Desktop',
       },
       caseStudies: {
-        'le-plein': {
-          context:
-            'Trouver une station-service moins chère demande souvent d’ouvrir plusieurs sites, puis de refaire le calcul soi-même. Le Plein réunit la carte, les prix et le calcul du plein dans une seule PWA, pensée d’abord pour le téléphone.',
-          constraints: [
-            'Fonctionner sans backend : les prix viennent d’une API publique et l’interface doit rester utilisable sur un réseau lent.',
-            'Rester lisible sur un écran de téléphone, avec une carte et plusieurs filtres.',
-            'Éviter de charger tout le moteur cartographique avant que l’utilisateur en ait besoin.',
+        "le-plein": {
+          "context": "Trouver une station-service moins chère demande souvent d’ouvrir plusieurs sites, puis de refaire le calcul soi-même. Le Plein réunit la carte, les prix et le calcul du plein dans une seule PWA, pensée d’abord pour le téléphone.",
+          "metric": {
+            "value": "1,24 s",
+            "label": "LCP mobile (labo)",
+            "source": "Médiane de 3 tests du 14 déc. 2026 · 390 px, Slow 4G, CPU ×4"
+          },
+          "mainConstraint": "Fonctionner sans base de données, avec une API publique et un proxy serverless, tout en restant utilisable sur un réseau lent.",
+          "constraints": [
+            "Fonctionner sans base de données : les prix viennent d’une API publique via un proxy serverless, et l’interface doit rester utilisable sur un réseau lent.",
+            "Rester lisible sur un écran de téléphone, avec une carte et plusieurs filtres.",
+            "Éviter de charger tout le moteur cartographique avant que l’utilisateur en ait besoin."
           ],
-          choices: [
+          "choices": [
             {
-              title: 'React + TypeScript, Vite',
-              body: 'Une SPA typée, découpée en composants, servie en PWA. Le build Vite garde un premier chargement court.',
+              "title": "React + TypeScript, Vite",
+              "body": "Une SPA typée, découpée en composants, servie en PWA. Le build Vite garde un premier chargement court."
             },
             {
-              title: 'Cache local des prix',
-              body: 'Les stations et les filtres sont conservés côté client pour que la liste reste consultable hors connexion.',
+              "title": "Cache local des prix",
+              "body": "Les stations et les filtres sont conservés côté client pour que la liste reste consultable hors connexion."
             },
             {
-              title: 'Carte chargée à la demande',
-              body: 'Leaflet n’est chargé qu’au moment où la carte devient utile, pour alléger le premier rendu mobile.',
-            },
+              "title": "Carte chargée à la demande",
+              "body": "Leaflet n’est chargé qu’au moment où la carte devient utile, pour alléger le premier rendu mobile."
+            }
           ],
-          result:
-            'La PWA est en ligne. Elle rassemble carte, filtres par carburant et calculateur, et le code reste public. Le projet m’a servi à travailler le chargement progressif et le cache dans une application réelle.',
-          role: 'Solo — conception, développement et mise en ligne',
-          status: 'En ligne',
+          "result": "La PWA est en ligne. Elle rassemble carte, filtres par carburant et calculateur, et le code reste public. Le projet m’a servi à travailler le chargement progressif et le cache dans une application réelle.",
+          "limitation": "La carte n’est disponible hors connexion que pour les zones déjà consultées : les tuiles sont mises en cache 14 jours (300 max), les zones jamais ouvertes ne s’affichent pas.",
+          "role": "Solo — cadrage, architecture React/PWA, UI mobile, cache local, mise en ligne Vercel.",
+          "updatedAt": "2026-12-14",
+          "status": "En ligne"
         },
-        pulseps4: {
-          context:
-            'Rejouer à sa bibliothèque PC avec une interface proche de la PS4, sans souris ni clavier. PulsePS4 rassemble les jeux installés dans les launchers du quotidien et propose une navigation entièrement à la manette.',
-          constraints: [
-            'Lire plusieurs bibliothèques (Steam, Epic, GOG) sans API commune.',
-            'Lancer les jeux sans alourdir l’application ni bloquer l’interface.',
-            'Tout piloter à la manette, y compris les retours et le focus.',
+        "pulseps4": {
+          "context": "Rejouer à sa bibliothèque PC avec une interface proche de la PS4, sans souris ni clavier. PulsePS4 rassemble les jeux installés dans les launchers du quotidien et propose une navigation entièrement à la manette.",
+          "metric": {
+            "value": "22,5 Mo",
+            "label": "Exécutable Windows portable",
+            "source": "GitHub Releases v1.0.2 · 25 nov. 2026",
+            "sourceUrl": "https://github.com/traxqlf/ps4-launcher/releases/tag/v1.0.2"
+          },
+          "mainConstraint": "Lire les bibliothèques Steam, Epic et GOG sans API commune, puis lancer les jeux sans bloquer l’interface.",
+          "constraints": [
+            "Lire plusieurs bibliothèques (Steam, Epic, GOG) sans API commune.",
+            "Lancer les jeux sans alourdir l’application ni bloquer l’interface.",
+            "Tout piloter à la manette, y compris les retours et le focus."
           ],
-          choices: [
+          "choices": [
             {
-              title: 'Tauri v2 + Rust',
-              body: 'Le cœur Rust scanne les dossiers et lance les exécutables ; l’interface React reste légère et communique par commandes IPC.',
+              "title": "Tauri v2 + Rust",
+              "body": "Le cœur Rust scanne les dossiers et lance les exécutables ; l’interface React reste légère et communique par commandes IPC."
             },
             {
-              title: 'Scan hors du thread UI',
-              body: 'La lecture des manifestes et des dossiers tourne en arrière-plan ; l’interface reste fluide pendant la détection.',
+              "title": "Scan hors du thread UI",
+              "body": "La lecture des manifestes et des dossiers tourne en arrière-plan ; l’interface reste fluide pendant la détection."
             },
             {
-              title: 'Focus manette explicite',
-              body: 'Chaque écran définit ses zones de focus et ses raccourcis, plutôt que de compter sur le comportement du navigateur.',
-            },
+              "title": "Focus manette explicite",
+              "body": "Chaque écran définit ses zones de focus et ses raccourcis, plutôt que de compter sur le comportement du navigateur."
+            }
           ],
-          result:
-            'L’application est publiée en open source. Elle m’a permis de travailler le pont Rust ↔ WebView, la gestion du focus et l’intégration de plusieurs sources de jeux dans une seule interface.',
-          role: 'Solo — architecture, développement et design de l’interface',
-          status: 'Open source',
+          "result": "L’application est publiée en open source. Elle m’a permis de travailler le pont Rust ↔ WebView, la gestion du focus et l’intégration de plusieurs sources de jeux dans une seule interface.",
+          "limitation": "Windows uniquement. L’exécutable n’est pas signé : SmartScreen demande une confirmation au premier lancement.",
+          "role": "Solo — architecture Tauri/Rust, scan des bibliothèques, UI React, navigation manette, packaging Windows.",
+          "updatedAt": "2026-12-14",
+          "status": "Open source"
         },
-        cactmd: {
-          context:
-            'Prendre des notes en Markdown sans quitter macOS, tout en gardant les liens entre les notes visibles. cactMD réunit l’édition, la lecture et un graphe de notes dans une application native.',
-          constraints: [
-            'Rester natif et fluide sur macOS, y compris avec de longues notes.',
-            'Rendre le Markdown et les wikilinks sans serveur ni conversion manuelle.',
-            'Indexer et rechercher localement, sans envoyer les notes ailleurs.',
+        "cactmd": {
+          "context": "Prendre des notes en Markdown sans quitter macOS, tout en gardant les liens entre les notes visibles. cactMD réunit l’édition, la lecture et un graphe de notes dans une application native.",
+          "metric": {
+            "value": "3,5 Mo",
+            "label": "Installeur macOS (Apple Silicon)",
+            "source": "GitHub Releases v1.0.0 · 20 nov. 2026",
+            "sourceUrl": "https://github.com/traxqlf/cactMD/releases/tag/v1.0.0"
+          },
+          "mainConstraint": "Afficher du Markdown et des wikilinks sans serveur, tout en restant fluide sur de longues notes.",
+          "constraints": [
+            "Rester natif et fluide sur macOS, y compris avec de longues notes.",
+            "Rendre le Markdown et les wikilinks sans serveur ni conversion manuelle.",
+            "Indexer et rechercher localement, sans envoyer les notes ailleurs."
           ],
-          choices: [
+          "choices": [
             {
-              title: 'SwiftUI + AppKit',
-              body: 'L’interface et les fenêtres suivent les conventions macOS ; AppKit gère les parties que SwiftUI ne couvre pas encore.',
+              "title": "SwiftUI + AppKit",
+              "body": "L’interface et les fenêtres suivent les conventions macOS ; AppKit gère les parties que SwiftUI ne couvre pas encore."
             },
             {
-              title: 'WKWebView pour le rendu',
-              body: 'Le Markdown est rendu dans une WKWebView, pilotée par un pont JavaScript pour le scroll et les liens.',
+              "title": "WKWebView pour le rendu",
+              "body": "Le Markdown est rendu dans une WKWebView, pilotée par un pont JavaScript pour le scroll et les liens."
             },
             {
-              title: 'Index local',
-              body: 'Les notes, les backlinks et le graphe sont indexés côté Swift, avec une mise à jour incrémentale à chaque sauvegarde.',
-            },
+              "title": "Index local",
+              "body": "Les notes, les backlinks et le graphe sont indexés côté Swift, avec une mise à jour incrémentale à chaque sauvegarde."
+            }
           ],
-          result:
-            'L’application est disponible en open source. Elle m’a fait travailler le pont Swift ↔ JavaScript, la recherche locale et la représentation d’un graphe de connaissances dans une app native.',
-          role: 'Solo — développement et design de l’application',
-          status: 'Open source',
+          "result": "L’application est disponible en open source. Elle m’a fait travailler le pont Swift ↔ JavaScript, la recherche locale et la représentation d’un graphe de connaissances dans une app native.",
+          "limitation": "macOS 14+ sur Apple Silicon uniquement. L’app n’est pas notarisée : Gatekeeper demande « Ouvrir quand même » au premier lancement et après chaque mise à jour.",
+          "media": {
+            "src": "/projects/cactmd-apercu.mp4",
+            "poster": "/projects/cactmd-clair.jpg",
+            "captions": "/projects/cactmd-apercu.fr.vtt",
+            "label": "Aperçu visuel de cactMD",
+            "caption": "Montage de captures réelles de cactMD (thèmes clair et sombre), sans audio."
+          },
+          "role": "Solo — architecture Swift, pont WKWebView, design, index local.",
+          "updatedAt": "2026-12-14",
+          "status": "Open source"
         },
-        'trxqlf-autoclicker': {
-          context:
-            'Répéter les mêmes clics à intervalle régulier est vite pénible. trxqlf AutoClicker est un utilitaire macOS minimal : intervalle précis, raccourcis globaux et aucune fenêtre superflue.',
-          constraints: [
-            'Respecter des intervalles courts sans bloquer l’interface.',
-            'Fonctionner depuis n’importe quelle application, avec des raccourcis globaux.',
-            'Rester léger et discret, sans dépendance lourde.',
+        "trxqlf-autoclicker": {
+          "context": "Répéter les mêmes clics à intervalle régulier est vite pénible. trxqlf AutoClicker est un utilitaire macOS minimal : intervalle précis, raccourcis globaux et aucune fenêtre superflue.",
+          "metric": {
+            "value": "3,8 Mo",
+            "label": "Archive macOS",
+            "source": "GitHub Releases v2.0 · 20 nov. 2026",
+            "sourceUrl": "https://github.com/traxqlf/autocliker-for-macos-trxqlf/releases/tag/v2.0"
+          },
+          "mainConstraint": "Tenir un intervalle court et régulier depuis n’importe quelle app, sans voler le focus.",
+          "constraints": [
+            "Respecter des intervalles courts sans bloquer l’interface.",
+            "Fonctionner depuis n’importe quelle application, avec des raccourcis globaux.",
+            "Rester léger et discret, sans dépendance lourde."
           ],
-          choices: [
+          "choices": [
             {
-              title: 'SwiftUI + CoreGraphics',
-              body: 'L’interface est native ; les événements de clic passent par CoreGraphics pour atteindre l’application active.',
+              "title": "SwiftUI + CoreGraphics",
+              "body": "L’interface est native ; les événements de clic passent par CoreGraphics pour atteindre l’application active."
             },
             {
-              title: 'Raccourcis globaux',
-              body: 'Les raccourcis sont enregistrés au niveau système et déclenchent le cycle sans voler le focus.',
+              "title": "Raccourcis globaux",
+              "body": "Les raccourcis sont enregistrés au niveau système et déclenchent le cycle sans voler le focus."
             },
             {
-              title: 'Réglages persistants',
-              body: 'L’intervalle et les options sont conservés localement, pour retrouver la même configuration au lancement.',
-            },
+              "title": "Réglages persistants",
+              "body": "L’intervalle et les options sont conservés localement, pour retrouver la même configuration au lancement."
+            }
           ],
-          result:
-            'L’utilitaire est publié en open source. Il m’a permis de travailler les événements système, les permissions macOS et une interface réduite à l’essentiel.',
-          role: 'Solo — développement et design de l’utilitaire',
-          status: 'Open source',
-        },
+          "result": "L’utilitaire est publié en open source. Il m’a permis de travailler les événements système, les permissions macOS et une interface réduite à l’essentiel.",
+          "limitation": "macOS 14+ uniquement. macOS peut bloquer l’ouverture au premier lancement : il faut autoriser l’app dans Réglages Système › Confidentialité et sécurité.",
+          "media": {
+            "src": "/projects/autoclicker-apercu.mp4",
+            "poster": "/projects/autoclicker.png",
+            "captions": "/projects/autoclicker-apercu.fr.vtt",
+            "label": "Aperçu visuel de trxqlf AutoClicker",
+            "caption": "Montage de captures réelles de trxqlf AutoClicker (thèmes clair et sombre), sans audio."
+          },
+          "role": "Solo — UI SwiftUI, moteur CoreGraphics, raccourcis globaux, packaging macOS.",
+          "updatedAt": "2026-12-14",
+          "status": "Open source"
+        }
       },
       items: buildProjects({
         'le-plein': {
@@ -995,6 +1064,8 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       title: 'Une alternance, un projet, une idée ?',
       description:
         'Échanger autour d’un projet, d’une alternance ou d’une opportunité en ingénierie logicielle ? Écrivez-moi directement.',
+      availabilityLabel: 'Disponible pour une alternance',
+      responseTime: 'Réponse sous 24–48 h',
       copied: 'Copié ✓',
       github: 'GitHub',
       linkedin: 'LinkedIn',
@@ -1232,6 +1303,13 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       caseStudyCta: 'Read the case study',
       backToProjects: 'Back to projects',
       contextTitle: 'Context',
+      metricTitle: 'Measured proof',
+      mainConstraintTitle: 'Main constraint',
+      limitationTitle: 'What does not work yet',
+      videoTitle: 'Video preview',
+      videoNote: 'Montage of real screenshots, no audio.',
+      sourceLabel: 'View source',
+      updatedLabel: 'Case study updated',
       constraintsTitle: 'Constraints',
       choicesTitle: 'Technical choices',
       resultTitle: 'Result',
@@ -1246,114 +1324,155 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
         native: 'Native & Desktop',
       },
       caseStudies: {
-        'le-plein': {
-          context:
-            'Finding a cheaper petrol station often means opening several sites and doing the maths yourself. Le Plein brings the map, prices and fill-up calculator into one PWA designed for the phone first.',
-          constraints: [
-            'Work without a backend: prices come from a public API, and the interface must remain usable on a slow network.',
-            'Stay readable on a phone screen with a map and several filters.',
-            'Avoid loading the whole map engine before the user needs it.',
+        "le-plein": {
+          "context": "Finding a cheaper petrol station often means opening several sites and doing the maths yourself. Le Plein brings the map, prices and fill-up calculator into one PWA designed for the phone first.",
+          "metric": {
+            "value": "1.24 s",
+            "label": "Mobile LCP (lab)",
+            "source": "Median of 3 tests on 14 Dec 2026 · 390 px, Slow 4G, CPU ×4"
+          },
+          "mainConstraint": "Work without a database, with a public API and a serverless proxy, and stay usable on a slow network.",
+          "constraints": [
+            "Work without a database: prices come from a public API through a serverless proxy, and the interface must remain usable on a slow network.",
+            "Stay readable on a phone screen with a map and several filters.",
+            "Avoid loading the whole map engine before the user needs it."
           ],
-          choices: [
+          "choices": [
             {
-              title: 'React + TypeScript, Vite',
-              body: 'A typed SPA split into components and shipped as a PWA. The Vite build keeps the first load short.',
+              "title": "React + TypeScript, Vite",
+              "body": "A typed SPA split into components and shipped as a PWA. The Vite build keeps the first load short."
             },
             {
-              title: 'Local price cache',
-              body: 'Stations and filters are kept on the client so the list stays usable offline.',
+              "title": "Local price cache",
+              "body": "Stations and filters are kept on the client so the list stays usable offline."
             },
             {
-              title: 'Map loaded on demand',
-              body: 'Leaflet loads only when the map becomes useful, which keeps the first mobile render light.',
-            },
+              "title": "Map loaded on demand",
+              "body": "Leaflet loads only when the map becomes useful, which keeps the first mobile render light."
+            }
           ],
-          result:
-            'The PWA is live. It combines a map, fuel filters and a calculator, and the code is public. The project let me work on progressive loading and caching in a real application.',
-          role: 'Solo — design, development and shipping',
-          status: 'Live',
+          "result": "The PWA is live. It combines a map, fuel filters and a calculator, and the code is public. The project let me work on progressive loading and caching in a real application.",
+          "limitation": "The map is available offline only for areas already viewed: tiles are cached for 14 days (300 max), and areas never opened do not appear.",
+          "role": "Solo — scoping, React/PWA architecture, mobile UI, local cache, Vercel deployment.",
+          "updatedAt": "2026-12-14",
+          "status": "Live"
         },
-        pulseps4: {
-          context:
-            'Playing a PC library again with a PS4-like interface, without a mouse or keyboard. PulsePS4 gathers the games installed in everyday launchers and offers gamepad-only navigation.',
-          constraints: [
-            'Read several libraries (Steam, Epic, GOG) without a shared API.',
-            'Launch games without making the app heavy or blocking the interface.',
-            'Drive everything from the gamepad, including back actions and focus.',
+        "pulseps4": {
+          "context": "Playing a PC library again with a PS4-like interface, without a mouse or keyboard. PulsePS4 gathers the games installed in everyday launchers and offers gamepad-only navigation.",
+          "metric": {
+            "value": "22.5 MB",
+            "label": "Portable Windows executable",
+            "source": "GitHub Releases v1.0.2 · 25 Nov 2026",
+            "sourceUrl": "https://github.com/traxqlf/ps4-launcher/releases/tag/v1.0.2"
+          },
+          "mainConstraint": "Read the Steam, Epic and GOG libraries without a shared API, then launch games without blocking the interface.",
+          "constraints": [
+            "Read several libraries (Steam, Epic, GOG) without a shared API.",
+            "Launch games without making the app heavy or blocking the interface.",
+            "Drive everything from the gamepad, including back actions and focus."
           ],
-          choices: [
+          "choices": [
             {
-              title: 'Tauri v2 + Rust',
-              body: 'The Rust core scans folders and launches executables; the React interface stays light and talks to it through IPC commands.',
+              "title": "Tauri v2 + Rust",
+              "body": "The Rust core scans folders and launches executables; the React interface stays light and talks to it through IPC commands."
             },
             {
-              title: 'Scan off the UI thread',
-              body: 'Manifests and folders are read in the background, so the interface stays smooth during detection.',
+              "title": "Scan off the UI thread",
+              "body": "Manifests and folders are read in the background, so the interface stays smooth during detection."
             },
             {
-              title: 'Explicit gamepad focus',
-              body: 'Each screen defines its focus zones and shortcuts instead of relying on browser behaviour.',
-            },
+              "title": "Explicit gamepad focus",
+              "body": "Each screen defines its focus zones and shortcuts instead of relying on browser behaviour."
+            }
           ],
-          result:
-            'The app is published as open source. It let me work on the Rust ↔ WebView bridge, focus management and the integration of several game sources in one interface.',
-          role: 'Solo — architecture, development and interface design',
-          status: 'Open source',
+          "result": "The app is published as open source. It let me work on the Rust ↔ WebView bridge, focus management and the integration of several game sources in one interface.",
+          "limitation": "Windows only. The executable is not signed: SmartScreen asks for confirmation on first launch.",
+          "role": "Solo — Tauri/Rust architecture, library scanning, React UI, gamepad navigation, Windows packaging.",
+          "updatedAt": "2026-12-14",
+          "status": "Open source"
         },
-        cactmd: {
-          context:
-            'Taking Markdown notes without leaving macOS, while keeping the links between notes visible. cactMD combines editing, reading and a note graph in a native application.',
-          constraints: [
-            'Stay native and smooth on macOS, including with long notes.',
-            'Render Markdown and wikilinks without a server or manual conversion.',
-            'Index and search locally, without sending notes anywhere else.',
+        "cactmd": {
+          "context": "Taking Markdown notes without leaving macOS, while keeping the links between notes visible. cactMD combines editing, reading and a note graph in a native application.",
+          "metric": {
+            "value": "3.5 MB",
+            "label": "macOS installer (Apple Silicon)",
+            "source": "GitHub Releases v1.0.0 · 20 Nov 2026",
+            "sourceUrl": "https://github.com/traxqlf/cactMD/releases/tag/v1.0.0"
+          },
+          "mainConstraint": "Render Markdown and wikilinks without a server, while staying smooth on long notes.",
+          "constraints": [
+            "Stay native and smooth on macOS, including with long notes.",
+            "Render Markdown and wikilinks without a server or manual conversion.",
+            "Index and search locally, without sending notes anywhere else."
           ],
-          choices: [
+          "choices": [
             {
-              title: 'SwiftUI + AppKit',
-              body: 'The interface and windows follow macOS conventions; AppKit handles the parts SwiftUI does not cover yet.',
+              "title": "SwiftUI + AppKit",
+              "body": "The interface and windows follow macOS conventions; AppKit handles the parts SwiftUI does not cover yet."
             },
             {
-              title: 'WKWebView for rendering',
-              body: 'Markdown is rendered in a WKWebView driven by a JavaScript bridge for scrolling and links.',
+              "title": "WKWebView for rendering",
+              "body": "Markdown is rendered in a WKWebView driven by a JavaScript bridge for scrolling and links."
             },
             {
-              title: 'Local index',
-              body: 'Notes, backlinks and the graph are indexed in Swift and updated incrementally on each save.',
-            },
+              "title": "Local index",
+              "body": "Notes, backlinks and the graph are indexed in Swift and updated incrementally on each save."
+            }
           ],
-          result:
-            'The app is available as open source. It made me work on the Swift ↔ JavaScript bridge, local search and the representation of a knowledge graph in a native app.',
-          role: 'Solo — product design and development',
-          status: 'Open source',
+          "result": "The app is available as open source. It made me work on the Swift ↔ JavaScript bridge, local search and the representation of a knowledge graph in a native app.",
+          "limitation": "macOS 14+ on Apple Silicon only. The app is not notarised: Gatekeeper asks to “Open Anyway” on first launch and after each update.",
+          "media": {
+            "src": "/projects/cactmd-apercu.mp4",
+            "poster": "/projects/cactmd-clair.jpg",
+            "captions": "/projects/cactmd-apercu.en.vtt",
+            "label": "Visual preview of cactMD",
+            "caption": "Montage of real cactMD screenshots (light and dark themes), no audio."
+          },
+          "role": "Solo — Swift architecture, WKWebView bridge, design, local index.",
+          "updatedAt": "2026-12-14",
+          "status": "Open source"
         },
-        'trxqlf-autoclicker': {
-          context:
-            'Repeating the same clicks at a regular interval gets tedious. trxqlf AutoClicker is a minimal macOS utility: precise interval, global shortcuts and no unnecessary window.',
-          constraints: [
-            'Honour short intervals without blocking the interface.',
-            'Work from any application through global shortcuts.',
-            'Stay light and discreet, without a heavy dependency.',
+        "trxqlf-autoclicker": {
+          "context": "Repeating the same clicks at a regular interval gets tedious. trxqlf AutoClicker is a minimal macOS utility: precise interval, global shortcuts and no unnecessary window.",
+          "metric": {
+            "value": "3.8 MB",
+            "label": "macOS archive",
+            "source": "GitHub Releases v2.0 · 20 Nov 2026",
+            "sourceUrl": "https://github.com/traxqlf/autocliker-for-macos-trxqlf/releases/tag/v2.0"
+          },
+          "mainConstraint": "Hold a short, regular interval from any app without stealing focus.",
+          "constraints": [
+            "Honour short intervals without blocking the interface.",
+            "Work from any application through global shortcuts.",
+            "Stay light and discreet, without a heavy dependency."
           ],
-          choices: [
+          "choices": [
             {
-              title: 'SwiftUI + CoreGraphics',
-              body: 'The interface is native; click events go through CoreGraphics to reach the active application.',
+              "title": "SwiftUI + CoreGraphics",
+              "body": "The interface is native; click events go through CoreGraphics to reach the active application."
             },
             {
-              title: 'Global shortcuts',
-              body: 'Shortcuts are registered at system level and trigger the cycle without stealing focus.',
+              "title": "Global shortcuts",
+              "body": "Shortcuts are registered at system level and trigger the cycle without stealing focus."
             },
             {
-              title: 'Persistent settings',
-              body: 'The interval and options are stored locally, so the same configuration returns at launch.',
-            },
+              "title": "Persistent settings",
+              "body": "The interval and options are stored locally, so the same configuration returns at launch."
+            }
           ],
-          result:
-            'The utility is published as open source. It let me work on system events, macOS permissions and an interface reduced to the essentials.',
-          role: 'Solo — development and interface design',
-          status: 'Open source',
-        },
+          "result": "The utility is published as open source. It let me work on system events, macOS permissions and an interface reduced to the essentials.",
+          "limitation": "macOS 14+ only. macOS may block the first launch: the app must be allowed in System Settings › Privacy & Security.",
+          "media": {
+            "src": "/projects/autoclicker-apercu.mp4",
+            "poster": "/projects/autoclicker.png",
+            "captions": "/projects/autoclicker-apercu.en.vtt",
+            "label": "Visual preview of trxqlf AutoClicker",
+            "caption": "Montage of real trxqlf AutoClicker screenshots (light and dark themes), no audio."
+          },
+          "role": "Solo — SwiftUI UI, CoreGraphics engine, global shortcuts, macOS packaging.",
+          "updatedAt": "2026-12-14",
+          "status": "Open source"
+        }
       },
       items: buildProjects({
         'le-plein': {
@@ -1501,6 +1620,8 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       title: 'A work-study contract, a project, an idea?',
       description:
         'A project, a work-study contract or an opportunity in software engineering? Write to me directly.',
+      availabilityLabel: 'Available for a work-study contract',
+      responseTime: 'Reply within 24–48 h',
       copied: 'Copied ✓',
       github: 'GitHub',
       linkedin: 'LinkedIn',

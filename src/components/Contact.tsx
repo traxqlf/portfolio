@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import {
   ArrowUpRight,
   Check,
+  Clock,
   Copy,
   Download,
   ExternalLink,
@@ -18,6 +19,7 @@ import { identity } from '../data/portfolio'
 import type { MailTemplate, MailTemplateId } from '../data/portfolio'
 import { useLanguage } from '../hooks/useLanguage'
 import { useUiState } from '../hooks/useUiState'
+import { trackContact, trackCvDownload } from '../lib/analytics'
 
 /** Pseudonyme GitHub affiché à côté du lien, sans le préfixe d'URL. */
 const githubHandle = identity.githubUrl.replace(/^https?:\/\/(www\.)?github\.com\//, '@')
@@ -57,10 +59,20 @@ interface ProfileLinkProps {
   ariaLabel?: string
   /** Télécharge la cible au lieu de l'ouvrir (CV en PDF). */
   download?: boolean
+  /** Mesure du clic, sans changer la navigation. */
+  onClick?: () => void
 }
 
 /** Un lien de profil du bloc contact : icône, libellé, puis flèche de sortie. */
-function ProfileLink({ href, label, icon: Icon, handle, ariaLabel, download }: ProfileLinkProps) {
+function ProfileLink({
+  href,
+  label,
+  icon: Icon,
+  handle,
+  ariaLabel,
+  download,
+  onClick,
+}: ProfileLinkProps) {
   return (
     <a
       href={href}
@@ -68,6 +80,7 @@ function ProfileLink({ href, label, icon: Icon, handle, ariaLabel, download }: P
       target="_blank"
       rel="noopener noreferrer"
       aria-label={ariaLabel}
+      onClick={onClick}
       className="group inline-flex max-w-full items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
     >
       <Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -153,6 +166,7 @@ export function Contact() {
 
     setToCopied(true)
     triggerIslandNotice(copy.copied)
+    trackContact('copy-email')
     if (toTimer.current !== null) window.clearTimeout(toTimer.current)
     toTimer.current = window.setTimeout(() => setToCopied(false), FEEDBACK_DURATION)
   }
@@ -173,6 +187,7 @@ export function Contact() {
   const handleOpenInMail = () => {
     setSent(true)
     triggerIslandNotice(copy.sentFeedback)
+    trackContact('mailto')
     if (sentTimer.current !== null) window.clearTimeout(sentTimer.current)
     sentTimer.current = window.setTimeout(() => setSent(false), FEEDBACK_DURATION)
   }
@@ -226,17 +241,27 @@ export function Contact() {
               </p>
             </BlurFade>
 
-            {/* Badge télémétrique : heure locale en direct */}
+            {/* Disponibilité, délai de réponse et heure locale en direct */}
             <BlurFade delay={0.18}>
-              <div className="mt-8 inline-flex flex-col gap-1.5 rounded-2xl border border-line bg-surface/60 px-4 py-3">
-                <span className="flex items-center gap-2 font-mono text-sm tabular-nums">
-                  <span aria-hidden="true" className="relative flex size-1.5">
+              <div className="mt-8 rounded-2xl border border-line bg-surface/60 px-4 py-3">
+                <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span aria-hidden="true" className="relative flex size-2">
                     <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/70" />
-                    <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
+                    <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
                   </span>
+                  <span className="text-sm font-medium text-ink">{copy.availabilityLabel}</span>
+                  <span aria-hidden="true" className="text-subtle/50">
+                    ·
+                  </span>
+                  <span className="font-mono text-[0.7rem] font-medium tracking-[0.04em] text-emerald-800 uppercase dark:text-emerald-300">
+                    {copy.responseTime}
+                  </span>
+                </p>
+                <p className="mt-2 flex items-center gap-1.5 font-mono text-sm tabular-nums">
+                  <Clock className="size-3.5 shrink-0 text-subtle" aria-hidden="true" />
                   <ParisClock />
-                </span>
-                <span className="font-mono text-[0.6rem] tracking-[0.16em] text-subtle uppercase">
+                </p>
+                <span className="mt-0.5 block font-mono text-[0.6rem] tracking-[0.16em] text-subtle uppercase">
                   {copy.liveTimeLabel}
                 </span>
               </div>
@@ -264,6 +289,7 @@ export function Contact() {
                     icon={Download}
                     ariaLabel={`${copy.cvLink} (PDF)`}
                     download
+                    onClick={() => trackCvDownload(locale)}
                   />
                 )}
               </div>

@@ -296,9 +296,9 @@ function checkCsp(csp) {
     'data:',
     'blob:',
     'https://gateway.umami.is',
-    'https://upload.wikimedia.org',
   ])
-  rejectSources('img-src', ['*', 'http:', 'https:'])
+  // Les logos sont copiés dans public/ : aucun domaine d'image tiers.
+  rejectSources('img-src', ['*', 'http:', 'https:', 'https://upload.wikimedia.org'])
 
   requireSources('font-src', ["'self'"])
   rejectSources('font-src', ['*', 'http:', 'https:'])
