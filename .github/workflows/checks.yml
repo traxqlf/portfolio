@@ -59,5 +59,6 @@ jobs:
           path: |
             playwright-report/
             test-results/
+            public/og/projects/
           if-no-files-found: ignore
           retention-days: 7
