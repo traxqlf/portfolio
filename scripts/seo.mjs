@@ -7,6 +7,10 @@ import {
   shareImageAlt,
   projectShareImage,
   projectShareImageAlt,
+  noteShareImage,
+  noteShareImageAlt,
+  notesIndexShareImage,
+  notesIndexShareImageAlt,
 } from '../src/lib/share.ts'
 
 export {
@@ -15,6 +19,10 @@ export {
   shareImageAlt,
   projectShareImage,
   projectShareImageAlt,
+  noteShareImage,
+  noteShareImageAlt,
+  notesIndexShareImage,
+  notesIndexShareImageAlt,
 }
 
 /**
@@ -149,7 +157,7 @@ export function noteSchema(note, locale) {
     inLanguage: locale === 'en' ? 'en' : 'fr',
     author: { '@id': `${SITE_URL}/#person` },
     publisher: { '@id': `${SITE_URL}/#person` },
-    image: shareImage(locale),
+    image: noteShareImage(note.id, locale),
     keywords: note.keywords.join(', '),
     articleSection: notesUi[locale].eyebrow,
     isPartOf: { '@id': `${SITE_URL}${notesPath(locale)}#collection` },
@@ -197,6 +205,7 @@ export function notesIndexSchema(locale) {
     name: notesUi[locale].indexTitle,
     description: notesUi[locale].indexDescription,
     url: canonical,
+    image: notesIndexShareImage(locale),
     inLanguage: locale === 'en' ? 'en' : 'fr',
     hasPart: notesMeta[locale].map((note) => ({
       '@type': 'TechArticle',

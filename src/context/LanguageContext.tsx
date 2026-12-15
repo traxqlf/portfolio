@@ -13,6 +13,10 @@ import {
   SITE_URL,
   projectShareImage,
   projectShareImageAlt,
+  noteShareImage,
+  noteShareImageAlt,
+  notesIndexShareImage,
+  notesIndexShareImageAlt,
   shareImage,
   shareImageAlt,
 } from '../lib/share'
@@ -97,8 +101,14 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
               ? `${SITE_URL}/en/`
               : `${SITE_URL}/`
     // Une carte 1200 × 630 reste lisible sur tous les réseaux. Chaque étude de
-    // cas possède sa propre carte, avec sa capture et son titre.
-    const image = project ? projectShareImage(project.id, locale) : shareImage(locale)
+    // cas et chaque note possèdent leur propre carte, avec leur titre.
+    const image = project
+      ? projectShareImage(project.id, locale)
+      : note
+        ? noteShareImage(note.id, locale)
+        : isNotesIndex
+          ? notesIndexShareImage(locale)
+          : shareImage(locale)
     const title = project
       ? `${project.title} — ${content.projects.caseStudyLabel} · ${content.profile.name}`
       : note
@@ -121,7 +131,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
           : meta.description)
     const shareAlt = project
       ? projectShareImageAlt(project.title, locale)
-      : shareImageAlt(locale)
+      : note
+        ? noteShareImageAlt(note.title, locale)
+        : isNotesIndex
+          ? notesIndexShareImageAlt(locale)
+          : shareImageAlt(locale)
     const setMeta = (selector: string, value: string) =>
       document.querySelector(selector)?.setAttribute('content', value)
 

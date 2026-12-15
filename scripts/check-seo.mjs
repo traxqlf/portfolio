@@ -16,6 +16,10 @@ import {
   projectSchema,
   projectShareImage,
   projectShareImageAlt,
+  noteShareImage,
+  noteShareImageAlt,
+  notesIndexShareImage,
+  notesIndexShareImageAlt,
   shareImage,
   shareImageAlt,
 } from './seo.mjs'
@@ -74,11 +78,7 @@ function hasMeta(html, key, content) {
   })
 }
 
-function checkSocial(html, file, locale, project) {
-  const image = project ? projectShareImage(project.id, locale) : shareImage(locale)
-  const imageAlt = project
-    ? projectShareImageAlt(project.title, locale)
-    : shareImageAlt(locale)
+function checkSocial(html, file, image, imageAlt) {
   check(hasMeta(html, 'og:image', image), `${file} : og:image incorrect`)
   check(hasMeta(html, 'og:image:type', 'image/png'), `${file} : og:image:type manquant`)
   check(hasMeta(html, 'og:image:width', '1200'), `${file} : largeur OG incorrecte`)
@@ -215,7 +215,22 @@ for (const { file, locale, project, note, notesIndex } of pages) {
     }
   }
 
-  checkSocial(html, file, locale, project)
+  const socialImage = project
+    ? projectShareImage(project.id, locale)
+    : note
+      ? noteShareImage(note.id, locale)
+      : notesIndex
+        ? notesIndexShareImage(locale)
+        : shareImage(locale)
+  const socialAlt = project
+    ? projectShareImageAlt(project.title, locale)
+    : note
+      ? noteShareImageAlt(note.title, locale)
+      : notesIndex
+        ? notesIndexShareImageAlt(locale)
+        : shareImageAlt(locale)
+
+  checkSocial(html, file, socialImage, socialAlt)
 }
 
 const sitemap = read('public/sitemap.xml')
@@ -262,9 +277,13 @@ function checkPng(relativePath) {
 }
 
 const socialCards = ['public/og-image.png', 'public/og-image-en.png']
-for (const project of portfolioData.fr.projects.items) {
-  for (const locale of ['fr', 'en']) {
+for (const locale of ['fr', 'en']) {
+  for (const project of portfolioData[locale].projects.items) {
     socialCards.push(`public/og/projects/${project.id}-${locale}.png`)
+  }
+  socialCards.push(`public/og/notes/index-${locale}.png`)
+  for (const note of notesMeta[locale]) {
+    socialCards.push(`public/og/notes/${note.id}-${locale}.png`)
   }
 }
 for (const card of socialCards) checkPng(card)

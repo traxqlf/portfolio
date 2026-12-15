@@ -29,6 +29,9 @@ jobs:
       - name: Installer Chromium et WebKit pour Playwright
         run: npx playwright install --with-deps chromium webkit
 
+      - name: Vérifier la fraîcheur des cartes Open Graph
+        run: npm run og:check
+
       - run: npm run lint
 
       - run: npm run build
@@ -37,7 +40,7 @@ jobs:
         run: npm run og
 
       - name: Vérifier que les cartes Open Graph sont à jour
-        run: git diff --exit-code -- public/og/projects
+        run: git diff --exit-code -- public/og/projects scripts/og-manifest.json
 
       - run: npm run check:html
 
@@ -60,5 +63,6 @@ jobs:
             playwright-report/
             test-results/
             public/og/projects/
+            public/og/notes/
           if-no-files-found: ignore
           retention-days: 7
