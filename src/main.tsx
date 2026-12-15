@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 
 import App from './App'
+import { AnalyticsConsentBanner } from './components/AnalyticsConsent'
 import { LanguageProvider } from './context/LanguageContext'
 import { UiStateProvider } from './context/UiStateContext'
 import { initAnalytics } from './lib/analytics'
@@ -21,6 +22,7 @@ createRoot(rootElement).render(
     <LanguageProvider>
       <UiStateProvider>
         <App />
+        <AnalyticsConsentBanner />
         <SpeedInsights />
       </UiStateProvider>
     </LanguageProvider>

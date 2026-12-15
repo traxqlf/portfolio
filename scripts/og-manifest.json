@@ -5,7 +5,7 @@
     "public/fonts/syne-latin.woff2": "cfff412005eed2f0152d1c110c78ac564642b943e64322fbd687083177d6fa70",
     "scripts/build-og.mjs": "b235839a11aebd3982ad96e22fb5bb73322f10c19e5996bf18916d43fb9ab4b5",
     "src/data/notesMeta.ts": "74e2a32a638a04ce42f809e3051277e050c66331e0eddf1cb5709de222ae9562",
-    "src/data/portfolio.ts": "9fcf7d779dcbc7b3b6654a1e2efc40bb11778dc6c43953cd074198a3a5e1ed8d",
+    "src/data/portfolio.ts": "f063f0eaaa08f83e9843b630f7826dfdfc652a85af399f906817f6464dbe404e",
     "src/lib/share.ts": "b560df7cd0fe5330b4144852daea34bd19ec44ca3f1435bf45b323bf7dd0236d"
   },
   "outputs": [

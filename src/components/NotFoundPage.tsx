@@ -91,7 +91,7 @@ export function NotFoundPage() {
                   href={caseStudyPath(project.id, locale)}
                   onMouseEnter={() => prefetchCaseStudy(project, locale)}
                   onFocus={() => prefetchCaseStudy(project, locale)}
-                  className="group flex items-center justify-between gap-3 rounded-xl border border-line bg-elevated/40 px-4 py-3 text-sm font-medium text-ink transition-colors hover:bg-elevated"
+                  className="tap-target group flex items-center justify-between gap-3 rounded-xl border border-line bg-elevated/40 px-4 py-3 text-sm font-medium text-ink transition-colors hover:bg-elevated"
                 >
                   {project.title}
                   <ArrowRight

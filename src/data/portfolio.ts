@@ -92,9 +92,9 @@ interface ProjectCopy {
 export interface ProjectCaseStudy {
   /** Pourquoi le projet existe et pour qui. */
   context: string
-  /** Trois contraintes concrètes qui ont guidé les choix. */
+  /** Contraintes concrètes qui ont guidé les choix. */
   constraints: string[]
-  /** Trois décisions techniques, avec leur justification. */
+  /** Décisions techniques, avec leur justification. */
   choices: { title: string; body: string }[]
   /** Ce qui est livré et ce que le projet démontre. */
   result: string
@@ -186,6 +186,8 @@ export interface HeroScene {
 
 export interface HeroContent {
   projectsCta: string
+  /** Positionnement CTI affiché en tête du premier écran. */
+  positioning: string
   cvCta: string
   /** Variante courte affichée sous 640 px, quand GitHub partage la rangée. */
   cvCtaShort: string
@@ -365,6 +367,51 @@ export interface SkillsContent {
 }
 
 /* -------------------------------------------------------------------------- */
+/*                              Cap ingénieur                                 */
+/* -------------------------------------------------------------------------- */
+
+export type CapProofId = 'engineering' | 'shipped' | 'quality' | 'documented' | 'work-study'
+
+export type CapProofLink =
+  | { kind: 'notes'; label: string }
+  | { kind: 'note'; noteId: 'tbt-mobile' | 'csp' | 'accessibilite'; label: string }
+  | { kind: 'dossier'; label: string }
+  | { kind: 'external'; href: string; label: string }
+
+/** Une preuve concrète du cap CTI : un repère chiffré, des faits et des liens. */
+export interface CapProof {
+  id: CapProofId
+  /** Carte mise en avant sur les deux colonnes de la grille. */
+  featured?: boolean
+  /** Chiffre ou repère affiché en grand. */
+  metric: string
+  metricLabel: string
+  title: string
+  description: string
+  /** Faits vérifiables, affichés en liste courte. */
+  details: string[]
+  /** Projets dont la fiche s'ouvre depuis la carte. */
+  projectIds?: ProjectId[]
+  links?: CapProofLink[]
+}
+
+export interface CapEngineerContent {
+  eyebrow: string
+  title: string
+  description: string
+  /** Jalon affiché dans le panneau objectif. */
+  steps: { year: string; label: string }[]
+  targetLabel: string
+  targetTitle: string
+  targetDetail: string
+  proofsLabel: string
+  openProject: string
+  proofs: CapProof[]
+  contactCta: string
+  cvCta: string
+}
+
+/* -------------------------------------------------------------------------- */
 /*                              Textes d'interface                            */
 /* -------------------------------------------------------------------------- */
 
@@ -403,6 +450,7 @@ export interface DockContent {
   projects: string
   terminal: string
   timeline: string
+  cap: string
   contact: string
   palette: string
   blueprint: string
@@ -486,7 +534,14 @@ export interface ContextMenuContent {
 }
 
 /** Zones annotées en mode Blueprint, une étiquette par section. */
-export type BlueprintSection = 'hero' | 'projects' | 'timeline' | 'skills' | 'contact' | 'footer'
+export type BlueprintSection =
+  | 'hero'
+  | 'projects'
+  | 'timeline'
+  | 'cap'
+  | 'skills'
+  | 'contact'
+  | 'footer'
 
 export interface BlueprintContent {
   /** Libellé de la commande qui active le mode (palette et menu contextuel). */
@@ -572,6 +627,8 @@ export interface FooterContent {
   signature: string
   rights: string
   backToTop: string
+  /** Libellé du dossier BTS d'une page, téléchargeable en PDF. */
+  btsDossier: string
 }
 
 export interface PortfolioContent {
@@ -596,6 +653,7 @@ export interface PortfolioContent {
   hero: HeroContent
   projects: ProjectsContent
   timeline: TimelineContent
+  capEngineer: CapEngineerContent
   skills: SkillsContent
   contact: ContactContent
   commandPalette: PaletteContent
@@ -696,6 +754,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       projects: 'Projets',
       terminal: 'Terminal',
       timeline: 'Parcours',
+      cap: 'Cap ingénieur',
       contact: 'Contact',
       palette: 'Palette de commandes',
       blueprint: 'Mode Blueprint',
@@ -706,12 +765,15 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       items: [
         { id: 'projects', label: 'Projets' },
         { id: 'parcours', label: 'Parcours' },
+        { id: 'cap-ingenieur', label: 'Cap ingénieur' },
         { id: 'stack', label: 'Stack' },
         { id: 'contact', label: 'Contact' },
       ],
     },
     hero: {
       projectsCta: 'Voir mes projets',
+      positioning:
+        'BTS SIO SLAM en alternance · objectif école d’ingénieurs CTI en alternance · mobilité Alès/Montpellier · disponible',
       cvCta: 'Télécharger le CV',
       cvCtaShort: 'Mon CV',
       githubCta: 'GitHub',
@@ -733,7 +795,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       eyebrow: 'Projets',
       title: 'Une sélection de projets',
       description:
-        'Des projets menés seul, du site vitrine au logiciel natif macOS. Le code est public, et chaque fiche détaille les choix techniques.',
+        'Des projets menés seul, du site vitrine au logiciel natif macOS. Les dépôts sont publics sous licence MIT, et chaque fiche détaille les choix techniques.',
       previewAlt: 'Aperçu du projet',
       previewMobileAlt: 'Aperçu mobile du projet',
       demo: 'Démo en ligne',
@@ -777,11 +839,12 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
             "label": "LCP mobile (labo)",
             "source": "Médiane de 3 tests du 14 déc. 2026 · 390 px, Slow 4G, CPU ×4"
           },
-          "mainConstraint": "Fonctionner sans base de données, avec une API publique et un proxy serverless, tout en restant utilisable sur un réseau lent.",
+          "mainConstraint": "Fonctionner sans base de données, avec une API publique et un proxy serverless, rester utilisable sur un réseau lent et calculer côté client le vrai coût d’un détour.",
           "constraints": [
             "Fonctionner sans base de données : les prix viennent d’une API publique via un proxy serverless, et l’interface doit rester utilisable sur un réseau lent.",
             "Rester lisible sur un écran de téléphone, avec une carte et plusieurs filtres.",
-            "Éviter de charger tout le moteur cartographique avant que l’utilisateur en ait besoin."
+            "Éviter de charger tout le moteur cartographique avant que l’utilisateur en ait besoin.",
+            "Classer les stations par coût réel, détour aller-retour compris, sans serveur de calcul."
           ],
           "choices": [
             {
@@ -795,12 +858,16 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
             {
               "title": "Carte chargée à la demande",
               "body": "Leaflet n’est chargé qu’au moment où la carte devient utile, pour alléger le premier rendu mobile."
+            },
+            {
+              "title": "Plein malin : coût réel du détour",
+              "body": "Une fonction TypeScript pure calcule les litres utiles, le carburant brûlé par l’aller-retour et le coût réel de chaque station. 13 tests unitaires dédiés (36 au total) et une CI GitHub Actions verrouillent le calcul."
             }
           ],
-          "result": "La PWA est en ligne. Elle rassemble carte, filtres par carburant et calculateur, et le code reste public. Le projet m’a servi à travailler le chargement progressif et le cache dans une application réelle.",
-          "limitation": "La carte n’est disponible hors connexion que pour les zones déjà consultées : les tuiles sont mises en cache 14 jours (300 max), les zones jamais ouvertes ne s’affichent pas.",
-          "role": "Solo — cadrage, architecture React/PWA, UI mobile, cache local, mise en ligne Vercel.",
-          "updatedAt": "2026-12-14",
+          "result": "La PWA est en ligne. Elle rassemble carte, filtres par carburant, calculateur et Plein malin, et son code source est publié sous licence MIT. Le projet m’a servi à travailler le chargement progressif, le cache et un algorithme de décision vérifié en intégration continue.",
+          "limitation": "La carte n’est disponible hors connexion que pour les zones déjà consultées : les tuiles sont mises en cache 14 jours (300 max), les zones jamais ouvertes ne s’affichent pas. Plein malin suppose un aller-retour depuis votre position, mesure les distances à vol d’oiseau et ne compte pas le temps de trajet.",
+          "role": "Solo — cadrage, architecture React/PWA, UI mobile, cache local, algorithme Plein malin, mise en ligne Vercel.",
+          "updatedAt": "2026-12-15",
           "status": "En ligne"
         },
         "pulseps4": {
@@ -831,11 +898,11 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
               "body": "Chaque écran définit ses zones de focus et ses raccourcis, plutôt que de compter sur le comportement du navigateur."
             }
           ],
-          "result": "L’application est publiée en open source. Elle m’a permis de travailler le pont Rust ↔ WebView, la gestion du focus et l’intégration de plusieurs sources de jeux dans une seule interface.",
+          "result": "Le code source de l’application est publié sous licence MIT. Elle m’a permis de travailler le pont Rust ↔ WebView, la gestion du focus et l’intégration de plusieurs sources de jeux dans une seule interface.",
           "limitation": "Windows uniquement. L’exécutable n’est pas signé : SmartScreen demande une confirmation au premier lancement.",
           "role": "Solo — architecture Tauri/Rust, scan des bibliothèques, UI React, navigation manette, packaging Windows.",
           "updatedAt": "2026-12-14",
-          "status": "Open source"
+          "status": "Licence MIT"
         },
         "cactmd": {
           "context": "Prendre des notes en Markdown sans quitter macOS, tout en gardant les liens entre les notes visibles. cactMD réunit l’édition, la lecture et un graphe de notes dans une application native.",
@@ -865,7 +932,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
               "body": "Les notes, les backlinks et le graphe sont indexés côté Swift, avec une mise à jour incrémentale à chaque sauvegarde."
             }
           ],
-          "result": "L’application est disponible en open source. Elle m’a fait travailler le pont Swift ↔ JavaScript, la recherche locale et la représentation d’un graphe de connaissances dans une app native.",
+          "result": "Le code source de l’application est publié sous licence MIT. Elle m’a fait travailler le pont Swift ↔ JavaScript, la recherche locale et la représentation d’un graphe de connaissances dans une app native.",
           "limitation": "macOS 14+ sur Apple Silicon uniquement. L’app n’est pas notarisée : Gatekeeper demande « Ouvrir quand même » au premier lancement et après chaque mise à jour.",
           "media": {
             "src": "/projects/cactmd-apercu.mp4",
@@ -876,7 +943,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           },
           "role": "Solo — architecture Swift, pont WKWebView, design, index local.",
           "updatedAt": "2026-12-14",
-          "status": "Open source"
+          "status": "Licence MIT"
         },
         "trxqlf-autoclicker": {
           "context": "Répéter les mêmes clics à intervalle régulier est vite pénible. trxqlf AutoClicker est un utilitaire macOS minimal : intervalle précis, raccourcis globaux et aucune fenêtre superflue.",
@@ -906,7 +973,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
               "body": "L’intervalle et les options sont conservés localement, pour retrouver la même configuration au lancement."
             }
           ],
-          "result": "L’utilitaire est publié en open source. Il m’a permis de travailler les événements système, les permissions macOS et une interface réduite à l’essentiel.",
+          "result": "Le code source de l’utilitaire est publié sous licence MIT. Il m’a permis de travailler les événements système, les permissions macOS et une interface réduite à l’essentiel.",
           "limitation": "macOS 14+ uniquement. macOS peut bloquer l’ouverture au premier lancement : il faut autoriser l’app dans Réglages Système › Confidentialité et sécurité.",
           "media": {
             "src": "/projects/autoclicker-apercu.mp4",
@@ -917,7 +984,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           },
           "role": "Solo — UI SwiftUI, moteur CoreGraphics, raccourcis globaux, packaging macOS.",
           "updatedAt": "2026-12-14",
-          "status": "Open source"
+          "status": "Licence MIT"
         }
       },
       items: buildProjects({
@@ -925,13 +992,14 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           title: 'Le Plein.',
           category: 'web',
           description:
-            'Application web progressive (PWA) pour trouver en temps réel les stations-service les moins chères de France : carte interactive, filtres par carburant et calculateur de plein.',
+            'Application web progressive (PWA) pour trouver en temps réel les stations-service les moins chères de France : carte interactive, filtres par carburant, calculateur de plein et algorithme « Plein malin » qui intègre le coût du détour.',
           architecture:
-            'SPA React + TypeScript servie en PWA par Vite. L’état des filtres (carburant, rayon, tri) vit côté client, les prix proviennent de l’API publique des carburants et sont mis en cache localement ; la carte est rendue avec Leaflet.',
+            'SPA React + TypeScript servie en PWA par Vite. L’état des filtres (carburant, rayon, tri) vit côté client, les prix proviennent de l’API publique des carburants et sont mis en cache localement ; la carte est rendue avec Leaflet. Le calcul « Plein malin » est une fonction TypeScript pure, couverte par 36 tests unitaires (dont 13 dédiés au calcul) et vérifiée en CI GitHub Actions.',
           highlights: [
             'Cache local des prix : la liste et les filtres restent utilisables hors connexion.',
             'Filtrage par carburant, distance et prix recalculé sans recharger la carte.',
             'Chargement différé du moteur cartographique pour alléger le premier rendu mobile.',
+            'Plein malin : 13 tests dédiés au coût réel (litres utiles + détour), 36 tests au total.',
           ],
         },
         pulseps4: {
@@ -1029,6 +1097,113 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           },
         ],
       },
+    },
+    capEngineer: {
+      eyebrow: 'Objectif CTI',
+      title: 'Cap ingénieur',
+      description:
+        'Mon cap : intégrer une école d’ingénieurs CTI en alternance et continuer à livrer des logiciels utiles. Ce projet s’appuie sur des preuves concrètes, vérifiables dans le dépôt.',
+      targetLabel: 'Cap fixé',
+      targetTitle: 'Diplôme d’ingénieur CTI',
+      targetDetail: 'En alternance, spécialisé en logiciel et IA.',
+      steps: [
+        { year: '2025', label: 'BTS SIO SLAM · Moto Axxe' },
+        { year: '2026', label: '4 applications livrées' },
+        { year: '2027+', label: 'École d’ingénieurs CTI' },
+      ],
+      proofsLabel: 'Preuves concrètes',
+      openProject: 'Ouvrir la fiche',
+      proofs: [
+        {
+          id: 'engineering',
+          featured: true,
+          metric: '36',
+          metricLabel: 'tests unitaires · CI',
+          title: 'Plein malin : un algorithme testé',
+          description:
+            'Pour Le Plein., j’ai écrit un algorithme qui classe les stations par coût réel : prix du plein + carburant brûlé par le détour aller-retour estimé à vol d’oiseau, selon le réservoir, le niveau et la consommation.',
+          details: [
+            'Fonction TypeScript pure : distance de Haversine (vol d’oiseau), litres utiles, détour, coût réel et départage déterministe',
+            '13 tests dédiés au calcul (36 au total, node:test) : seuil de rentabilité, égalités, cas limites, données invalides',
+            'CI GitHub Actions : typage strict, tests et build à chaque push et pull request',
+          ],
+          projectIds: ['le-plein'],
+          links: [
+            {
+              kind: 'external',
+              href: 'https://github.com/traxqlf/le-plein-app/blob/main/src/lib/fill-plan.ts',
+              label: 'Lire l’algorithme',
+            },
+            {
+              kind: 'external',
+              href: 'https://github.com/traxqlf/le-plein-app/blob/main/src/lib/fill-plan.test.ts',
+              label: 'Voir les tests',
+            },
+            {
+              kind: 'external',
+              href: 'https://github.com/traxqlf/le-plein-app/actions/workflows/ci.yml',
+              label: 'Voir la CI',
+            },
+          ],
+        },
+        {
+          id: 'shipped',
+          metric: '4',
+          metricLabel: 'applications livrées',
+          title: 'Des produits réels',
+          description:
+            'Quatre applications menées seul, du cadrage au packaging, avec des dépôts publics sous licence MIT.',
+          details: ['Le Plein. en ligne · releases macOS et Windows publiées'],
+          projectIds: ['le-plein', 'pulseps4', 'cactmd', 'trxqlf-autoclicker'],
+        },
+        {
+          id: 'quality',
+          metric: '0',
+          metricLabel: 'violation axe-core (pages testées)',
+          title: 'Une qualité mesurée',
+          description:
+            'Accessibilité, performance et régressions visuelles sont contrôlées avant chaque mise en ligne.',
+          details: [
+            'Playwright + axe-core : pages FR/EN, clair/sombre, mobile/bureau, clavier et focus',
+            'Budgets mobiles : LCP < 2,5 s, TBT < 200 ms, CLS < 0,1',
+            '12 captures visuelles (écart max 1 %) et 10 tests des règles Vercel',
+          ],
+          links: [
+            { kind: 'note', noteId: 'accessibilite', label: 'Lire la note accessibilité' },
+          ],
+        },
+        {
+          id: 'documented',
+          metric: '3',
+          metricLabel: 'notes techniques',
+          title: 'Des choix expliqués',
+          description: 'Chaque décision est documentée, mesurée et rattachée à un projet réel.',
+          details: [
+            'Notes : TBT mobile, CSP stricte, accessibilité',
+            '4 études de cas : contexte, contraintes, choix, limites',
+            'Dossier BTS d’une page : besoin, veille, tests, résultats, bilan',
+          ],
+          links: [
+            { kind: 'notes', label: 'Lire les notes' },
+            { kind: 'dossier', label: 'Dossier BTS (PDF)' },
+          ],
+        },
+        {
+          id: 'work-study',
+          metric: '2025',
+          metricLabel: 'chez Moto Axxe',
+          title: 'Apprendre en entreprise',
+          description:
+            'BTS SIO SLAM à Ynov Campus Montpellier, en alternance chez Moto Axxe depuis septembre 2025.',
+          details: [
+            'Développement d’un site web et d’une application',
+            'Conseil et accompagnement des clients',
+            'Mobilité Alès / Montpellier · disponible',
+          ],
+        },
+      ],
+      contactCta: 'Échanger avec moi',
+      cvCta: 'Télécharger le CV',
     },
     skills: {
       eyebrow: 'Stack',
@@ -1151,6 +1326,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
         hero: 'Hero · Présentation',
         projects: 'Projets · Vitrine',
         timeline: 'Parcours · Alternance',
+        cap: 'Cap ingénieur · Preuves',
         skills: 'Stack · Compétences',
         contact: 'Contact',
         footer: 'Footer',
@@ -1160,6 +1336,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       signature: 'Alès · Montpellier — @traxqlf',
       rights: 'Tous droits réservés.',
       backToTop: 'Revenir en haut',
+      btsDossier: 'Dossier BTS (PDF)',
     },
   },
 
@@ -1250,6 +1427,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       projects: 'Projects',
       terminal: 'Terminal',
       timeline: 'Experience',
+      cap: 'Engineering track',
       contact: 'Contact',
       palette: 'Command palette',
       blueprint: 'Blueprint mode',
@@ -1260,12 +1438,15 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       items: [
         { id: 'projects', label: 'Projects' },
         { id: 'parcours', label: 'Experience' },
+        { id: 'cap-ingenieur', label: 'Engineering track' },
         { id: 'stack', label: 'Skills' },
         { id: 'contact', label: 'Contact' },
       ],
     },
     hero: {
       projectsCta: 'View projects',
+      positioning:
+        'BTS SIO SLAM work-study · goal: CTI-accredited engineering school in work-study · mobility Alès/Montpellier · available',
       cvCta: 'Download CV',
       cvCtaShort: 'My CV',
       githubCta: 'GitHub',
@@ -1287,7 +1468,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       eyebrow: 'Projects',
       title: 'Selected work',
       description:
-        'Projects built alone, from the showcase site to a native macOS app. The source is public, and each project page details the technical choices.',
+        'Projects built alone, from the showcase site to a native macOS app. The repositories are public under the MIT licence, and each project page details the technical choices.',
       previewAlt: 'Project preview',
       previewMobileAlt: 'Project mobile preview',
       demo: 'Live demo',
@@ -1331,11 +1512,12 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
             "label": "Mobile LCP (lab)",
             "source": "Median of 3 tests on 14 Dec 2026 · 390 px, Slow 4G, CPU ×4"
           },
-          "mainConstraint": "Work without a database, with a public API and a serverless proxy, and stay usable on a slow network.",
+          "mainConstraint": "Work without a database, with a public API and a serverless proxy, stay usable on a slow network and compute the real cost of a detour on the client.",
           "constraints": [
             "Work without a database: prices come from a public API through a serverless proxy, and the interface must remain usable on a slow network.",
             "Stay readable on a phone screen with a map and several filters.",
-            "Avoid loading the whole map engine before the user needs it."
+            "Avoid loading the whole map engine before the user needs it.",
+            "Rank stations by real cost, round-trip detour included, without a compute server."
           ],
           "choices": [
             {
@@ -1349,12 +1531,16 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
             {
               "title": "Map loaded on demand",
               "body": "Leaflet loads only when the map becomes useful, which keeps the first mobile render light."
+            },
+            {
+              "title": "Plein malin: real cost of the detour",
+              "body": "A pure TypeScript function computes useful litres, fuel burnt on the round trip and each station’s real cost. 13 dedicated unit tests (36 in total) and a GitHub Actions CI lock the calculation down."
             }
           ],
-          "result": "The PWA is live. It combines a map, fuel filters and a calculator, and the code is public. The project let me work on progressive loading and caching in a real application.",
-          "limitation": "The map is available offline only for areas already viewed: tiles are cached for 14 days (300 max), and areas never opened do not appear.",
-          "role": "Solo — scoping, React/PWA architecture, mobile UI, local cache, Vercel deployment.",
-          "updatedAt": "2026-12-14",
+          "result": "The PWA is live. It brings together a map, fuel filters, a calculator and Plein malin, and its source code is released under the MIT licence. The project let me work on progressive loading, caching and a decision algorithm verified in continuous integration.",
+          "limitation": "The map is available offline only for areas already viewed: tiles are cached for 14 days (300 max), and areas never opened do not appear. Plein malin assumes a round trip from your position, measures distances as the crow flies and does not count travel time.",
+          "role": "Solo — scoping, React/PWA architecture, mobile UI, local cache, Plein malin algorithm, Vercel deployment.",
+          "updatedAt": "2026-12-15",
           "status": "Live"
         },
         "pulseps4": {
@@ -1385,11 +1571,11 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
               "body": "Each screen defines its focus zones and shortcuts instead of relying on browser behaviour."
             }
           ],
-          "result": "The app is published as open source. It let me work on the Rust ↔ WebView bridge, focus management and the integration of several game sources in one interface.",
+          "result": "The source code of the app is released under the MIT licence. It let me work on the Rust ↔ WebView bridge, focus management and the integration of several game sources in one interface.",
           "limitation": "Windows only. The executable is not signed: SmartScreen asks for confirmation on first launch.",
           "role": "Solo — Tauri/Rust architecture, library scanning, React UI, gamepad navigation, Windows packaging.",
           "updatedAt": "2026-12-14",
-          "status": "Open source"
+          "status": "MIT licence"
         },
         "cactmd": {
           "context": "Taking Markdown notes without leaving macOS, while keeping the links between notes visible. cactMD combines editing, reading and a note graph in a native application.",
@@ -1419,7 +1605,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
               "body": "Notes, backlinks and the graph are indexed in Swift and updated incrementally on each save."
             }
           ],
-          "result": "The app is available as open source. It made me work on the Swift ↔ JavaScript bridge, local search and the representation of a knowledge graph in a native app.",
+          "result": "The source code of the app is released under the MIT licence. It made me work on the Swift ↔ JavaScript bridge, local search and the representation of a knowledge graph in a native app.",
           "limitation": "macOS 14+ on Apple Silicon only. The app is not notarised: Gatekeeper asks to “Open Anyway” on first launch and after each update.",
           "media": {
             "src": "/projects/cactmd-apercu.mp4",
@@ -1430,7 +1616,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           },
           "role": "Solo — Swift architecture, WKWebView bridge, design, local index.",
           "updatedAt": "2026-12-14",
-          "status": "Open source"
+          "status": "MIT licence"
         },
         "trxqlf-autoclicker": {
           "context": "Repeating the same clicks at a regular interval gets tedious. trxqlf AutoClicker is a minimal macOS utility: precise interval, global shortcuts and no unnecessary window.",
@@ -1460,7 +1646,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
               "body": "The interval and options are stored locally, so the same configuration returns at launch."
             }
           ],
-          "result": "The utility is published as open source. It let me work on system events, macOS permissions and an interface reduced to the essentials.",
+          "result": "The source code of the utility is released under the MIT licence. It let me work on system events, macOS permissions and an interface reduced to the essentials.",
           "limitation": "macOS 14+ only. macOS may block the first launch: the app must be allowed in System Settings › Privacy & Security.",
           "media": {
             "src": "/projects/autoclicker-apercu.mp4",
@@ -1471,7 +1657,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           },
           "role": "Solo — SwiftUI UI, CoreGraphics engine, global shortcuts, macOS packaging.",
           "updatedAt": "2026-12-14",
-          "status": "Open source"
+          "status": "MIT licence"
         }
       },
       items: buildProjects({
@@ -1479,13 +1665,14 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           title: 'Le Plein.',
           category: 'web',
           description:
-            'Progressive web app (PWA) that finds the cheapest petrol stations in France in real time: interactive map, fuel filters and fill-up calculator.',
+            'Progressive web app (PWA) that finds the cheapest petrol stations in France in real time: interactive map, fuel filters, fill-up calculator and a “Plein malin” algorithm that includes the cost of the detour.',
           architecture:
-            'React + TypeScript SPA shipped as a PWA by Vite. Filter state (fuel, radius, sorting) lives on the client, prices come from the public fuel API and are cached locally; the map is rendered with Leaflet.',
+            'React + TypeScript SPA shipped as a PWA by Vite. Filter state (fuel, radius, sorting) lives on the client, prices come from the public fuel API and are cached locally; the map is rendered with Leaflet. The “Plein malin” calculation is a pure TypeScript function covered by 36 unit tests (13 dedicated to the calculation) and checked in GitHub Actions CI.',
           highlights: [
             'Local price cache: the list and filters keep working offline.',
             'Fuel, distance and price filtering recomputed without reloading the map.',
             'Map engine lazy-loaded to keep the first mobile render light.',
+            'Plein malin: 13 tests dedicated to real cost (useful litres + detour), 36 tests in total.',
           ],
         },
         pulseps4: {
@@ -1583,6 +1770,113 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           },
         ],
       },
+    },
+    capEngineer: {
+      eyebrow: 'CTI goal',
+      title: 'Engineering track',
+      description:
+        'My goal: join a CTI-accredited engineering school in work-study and keep shipping useful software. This track rests on concrete evidence anyone can check in the repository.',
+      targetLabel: 'Target',
+      targetTitle: 'CTI engineering degree',
+      targetDetail: 'Work-study, focused on software and AI.',
+      steps: [
+        { year: '2025', label: 'BTS SIO SLAM · Moto Axxe' },
+        { year: '2026', label: '4 apps shipped' },
+        { year: '2027+', label: 'CTI engineering school' },
+      ],
+      proofsLabel: 'Concrete evidence',
+      openProject: 'Open project sheet',
+      proofs: [
+        {
+          id: 'engineering',
+          featured: true,
+          metric: '36',
+          metricLabel: 'unit tests · CI',
+          title: 'Plein malin: a tested algorithm',
+          description:
+            'For Le Plein., I wrote an algorithm that ranks stations by real cost: fuel cost plus fuel burnt on the round-trip detour estimated as the crow flies, based on tank size, fuel level and consumption.',
+          details: [
+            'Pure TypeScript function: Haversine distance (as the crow flies), useful litres, detour, real cost and deterministic tie-break',
+            '13 tests dedicated to the calculation (36 in total, node:test): break-even point, ties, edge cases, invalid data',
+            'GitHub Actions CI: strict typecheck, tests and build on every push and pull request',
+          ],
+          projectIds: ['le-plein'],
+          links: [
+            {
+              kind: 'external',
+              href: 'https://github.com/traxqlf/le-plein-app/blob/main/src/lib/fill-plan.ts',
+              label: 'Read the algorithm',
+            },
+            {
+              kind: 'external',
+              href: 'https://github.com/traxqlf/le-plein-app/blob/main/src/lib/fill-plan.test.ts',
+              label: 'View the tests',
+            },
+            {
+              kind: 'external',
+              href: 'https://github.com/traxqlf/le-plein-app/actions/workflows/ci.yml',
+              label: 'View CI',
+            },
+          ],
+        },
+        {
+          id: 'shipped',
+          metric: '4',
+          metricLabel: 'apps shipped',
+          title: 'Real products',
+          description:
+            'Four applications built alone, from scoping to packaging, with public repositories under the MIT licence.',
+          details: ['Le Plein. live · macOS and Windows releases published'],
+          projectIds: ['le-plein', 'pulseps4', 'cactmd', 'trxqlf-autoclicker'],
+        },
+        {
+          id: 'quality',
+          metric: '0',
+          metricLabel: 'axe-core violations (pages tested)',
+          title: 'Quality you can measure',
+          description:
+            'Accessibility, performance and visual regressions are checked before every release.',
+          details: [
+            'Playwright + axe-core: FR/EN pages, light/dark, mobile/desktop, keyboard and focus',
+            'Mobile budgets: LCP < 2.5 s, TBT < 200 ms, CLS < 0.1',
+            '12 visual snapshots (max 1% diff) and 10 Vercel rule tests',
+          ],
+          links: [
+            { kind: 'note', noteId: 'accessibilite', label: 'Read the accessibility note' },
+          ],
+        },
+        {
+          id: 'documented',
+          metric: '3',
+          metricLabel: 'technical notes',
+          title: 'Decisions explained',
+          description: 'Every decision is documented, measured and tied to a real project.',
+          details: [
+            'Notes: mobile TBT, strict CSP, accessibility',
+            '4 case studies: context, constraints, choices, limits',
+            'One-page BTS dossier: needs, technology watch, tests, results, review',
+          ],
+          links: [
+            { kind: 'notes', label: 'Read the notes' },
+            { kind: 'dossier', label: 'BTS dossier (PDF)' },
+          ],
+        },
+        {
+          id: 'work-study',
+          metric: '2025',
+          metricLabel: 'at Moto Axxe',
+          title: 'Learning on the job',
+          description:
+            'BTS SIO SLAM at Ynov Campus Montpellier, work-study at Moto Axxe since September 2025.',
+          details: [
+            'Building a website and an application',
+            'Advising and supporting customers',
+            'Mobility Alès / Montpellier · available',
+          ],
+        },
+      ],
+      contactCta: 'Get in touch',
+      cvCta: 'Download CV',
     },
     skills: {
       eyebrow: 'Skills',
@@ -1707,6 +2001,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
         hero: 'Hero · Intro',
         projects: 'Projects · Showcase',
         timeline: 'Experience · Timeline',
+        cap: 'Engineering track · Evidence',
         skills: 'Skills · Stack',
         contact: 'Contact',
         footer: 'Footer',
@@ -1716,6 +2011,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       signature: 'Alès · Montpellier — @traxqlf',
       rights: 'All rights reserved.',
       backToTop: 'Back to top',
+      btsDossier: 'BTS dossier (PDF)',
     },
   },
 }

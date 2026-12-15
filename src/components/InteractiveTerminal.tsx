@@ -255,7 +255,7 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
               event.stopPropagation()
               runCommand(command)
             }}
-            className="rounded-full border border-line px-2 py-0.5 font-mono text-[0.6rem] text-muted transition-colors duration-200 hover:border-blue-500/40 hover:text-ink"
+            className="tap-target inline-flex items-center justify-center rounded-full border border-line px-2 py-0.5 font-mono text-[0.6rem] text-muted transition-colors duration-200 hover:border-blue-500/40 hover:text-ink"
           >
             {command}
           </button>
@@ -283,7 +283,7 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
-            className="w-full bg-transparent font-mono text-[0.7rem] text-ink caret-transparent outline-none placeholder:text-subtle focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset sm:text-xs"
+            className="tap-target w-full bg-transparent font-mono text-[0.7rem] text-ink caret-transparent outline-none placeholder:text-subtle focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset sm:text-xs"
           />
           {isFocused && (
             <span

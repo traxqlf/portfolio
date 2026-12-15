@@ -58,7 +58,7 @@ export function CaseStudyHeader({
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
         <Link
           href={homeHref}
-          className="shrink-0 font-display text-xs font-extrabold tracking-tight whitespace-nowrap text-ink sm:text-sm"
+          className="tap-target inline-flex shrink-0 items-center font-display text-xs font-extrabold tracking-tight whitespace-nowrap text-ink sm:text-sm"
         >
           {siteName}
         </Link>
@@ -182,7 +182,7 @@ export function ProjectCaseStudyPage({ projectId }: { projectId: string }) {
       >
         <Link
           href={projectsPath(locale)}
-          className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
+          className="tap-target inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           {copy.backToProjects}
@@ -306,7 +306,7 @@ export function ProjectCaseStudyPage({ projectId }: { projectId: string }) {
                       href={study.metric.sourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-muted underline decoration-line underline-offset-4 transition-colors hover:text-ink"
+                      className="tap-target mt-2 inline-flex items-center gap-1 text-xs font-medium text-muted underline decoration-line underline-offset-4 transition-colors hover:text-ink"
                     >
                       {copy.sourceLabel}
                       <ArrowUpRight className="size-3" aria-hidden="true" />
@@ -360,7 +360,11 @@ export function ProjectCaseStudyPage({ projectId }: { projectId: string }) {
                 {copy.choicesTitle}
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-muted">{project.architecture}</p>
-              <div className="mt-5 grid gap-4 md:grid-cols-3">
+              <div
+                className={`mt-5 grid gap-4 ${
+                  study.choices.length === 4 ? 'sm:grid-cols-2' : 'md:grid-cols-3'
+                }`}
+              >
                 {study.choices.map((choice, position) => (
                   <div
                     key={choice.title}

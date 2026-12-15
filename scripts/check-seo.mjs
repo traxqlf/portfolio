@@ -3,8 +3,9 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { portfolioData } from '../src/data/portfolio.ts'
+import { legalMeta } from '../src/data/legalMeta.ts'
 import { notesMeta } from '../src/data/notesMeta.ts'
-import { notePath, notesPath } from '../src/lib/routes.ts'
+import { legalPath, notePath, notesPath } from '../src/lib/routes.ts'
 import {
   SITE_URL,
   breadcrumbSchema,
@@ -233,6 +234,60 @@ for (const { file, locale, project, note, notesIndex } of pages) {
   checkSocial(html, file, socialImage, socialAlt)
 }
 
+const legalPages = []
+for (const locale of ['fr', 'en']) {
+  for (const kind of ['notice', 'privacy']) {
+    const file = `${legalPath(locale, kind).slice(1)}index.html`
+    const legal = legalMeta[locale][kind]
+
+    if (!existsSync(resolve(root, file))) {
+      check(false, `${file} est absent`)
+      continue
+    }
+
+    legalPages.push(file)
+    const html = read(file)
+    const schemas = schemasFromHtml(html, file)
+    const person = schemas.find((schema) => schema['@type'] === 'Person')
+    const canonical = `${SITE_URL}${legalPath(locale, kind)}`
+    const title = `${legal.title} · ${portfolioData[locale].profile.name}`
+
+    check(hasMeta(html, 'robots', 'noindex, follow'), `${file} doit être en noindex, follow`)
+    check(
+      html.includes(`<link rel="canonical" href="${canonical}" />`),
+      `${file} : canonical incorrect`,
+    )
+    check(html.includes(`<title>${title}</title>`), `${file} : titre incorrect`)
+    check(hasMeta(html, 'description', legal.description), `${file} : description incorrecte`)
+    check(
+      html.includes(
+        `<link rel="alternate" hreflang="fr" href="${SITE_URL}${legalPath('fr', kind)}" />`,
+      ),
+      `${file} : hreflang fr incorrect`,
+    )
+    check(
+      html.includes(
+        `<link rel="alternate" hreflang="en" href="${SITE_URL}${legalPath('en', kind)}" />`,
+      ),
+      `${file} : hreflang en incorrect`,
+    )
+    check(
+      html.includes(
+        `<link rel="alternate" hreflang="x-default" href="${SITE_URL}${legalPath('fr', kind)}" />`,
+      ),
+      `${file} : hreflang x-default incorrect`,
+    )
+    check(person !== undefined, `${file} ne contient pas de Person JSON-LD`)
+    if (person) {
+      check(
+        JSON.stringify(normalize(person)) === JSON.stringify(normalize(personSchema(locale))),
+        `${file} : le Person JSON-LD ne correspond plus aux données du portfolio`,
+      )
+    }
+    checkSocial(html, file, shareImage(locale), shareImageAlt(locale))
+  }
+}
+
 const sitemap = read('public/sitemap.xml')
 const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1])
 const lastmods = [...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((match) => match[1])
@@ -244,6 +299,15 @@ check(
   `le sitemap doit contenir ${expectedLocations} URL (${locations.length} trouvées)`,
 )
 check(lastmods.length === locations.length, 'chaque URL du sitemap doit avoir un lastmod')
+for (const locale of ['fr', 'en']) {
+  for (const kind of ['notice', 'privacy']) {
+    const path = legalPath(locale, kind)
+    check(
+      !locations.some((location) => new URL(location).pathname === path),
+      `la page légale ${path} ne doit pas figurer dans le sitemap`,
+    )
+  }
+}
 check(
   lastmods.every((date) => /^\d{4}-\d{2}-\d{2}$/.test(date)),
   'les lastmod doivent être au format YYYY-MM-DD',
@@ -311,6 +375,6 @@ if (failed) {
   process.exitCode = 1
 } else {
   console.log(
-    `SEO OK : ${pages.length} pages, ${locations.length} URL, ${socialCards.length} cartes sociales 1200 × 630, 2 flux RSS.`,
+    `SEO OK : ${pages.length} pages, ${legalPages.length} pages légales, ${locations.length} URL, ${socialCards.length} cartes sociales 1200 × 630, 2 flux RSS.`,
   )
 }

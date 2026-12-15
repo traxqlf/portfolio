@@ -1,8 +1,9 @@
 import { ArrowUp } from 'lucide-react'
 
 import { useLanguage } from '../hooks/useLanguage'
+import { legalMeta } from '../data/legalMeta'
 import { notesUi } from '../data/notesMeta'
-import { feedPath, notesPath } from '../lib/routes'
+import { btsDossierUrl, feedPath, legalPath, notesPath } from '../lib/routes'
 import { Link } from './Link'
 
 // Calculé une seule fois au chargement du module (évite un appel impur au rendu).
@@ -39,15 +40,34 @@ export function Footer({ compact = false }: FooterProps = {}) {
           <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-subtle">
             <Link
               href={notesPath(locale)}
-              className="transition-colors hover:text-ink"
+              className="tap-target inline-flex items-center transition-colors hover:text-ink"
             >
               {notes.eyebrow}
             </Link>
             <a
               href={feedPath(locale)}
-              className="transition-colors hover:text-ink"
+              className="tap-target inline-flex items-center transition-colors hover:text-ink"
             >
               {notes.rss}
+            </a>
+            <Link
+              href={legalPath(locale, 'notice')}
+              className="tap-target inline-flex items-center transition-colors hover:text-ink"
+            >
+              {legalMeta[locale].notice.footerLabel}
+            </Link>
+            <Link
+              href={legalPath(locale, 'privacy')}
+              className="tap-target inline-flex items-center transition-colors hover:text-ink"
+            >
+              {legalMeta[locale].privacy.footerLabel}
+            </Link>
+            <a
+              href={btsDossierUrl}
+              download
+              className="tap-target inline-flex items-center transition-colors hover:text-ink"
+            >
+              {content.footer.btsDossier}
             </a>
           </div>
         </div>

@@ -4,8 +4,9 @@ import type { NoteId, NoteMeta } from './notesMeta.ts'
 
 /**
  * Notes techniques : trois retours d'expérience longs, dans les deux langues.
- * Le texte accepte des liens internes au format `[libellé](/chemin/)`, rendus
- * par `NotesPage`. Aucune dépendance Markdown n'est nécessaire.
+ * Le texte accepte des liens internes au format `[libellé](/chemin/)` et du
+ * code inline entre backticks, rendus par `NotesPage`. Aucune dépendance
+ * Markdown n'est nécessaire.
  *
  * Ce module contient le texte complet et n'est importé que par la page des
  * notes, chargée à la demande. Les métadonnées légères vivent dans

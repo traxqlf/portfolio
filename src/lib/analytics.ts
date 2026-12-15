@@ -3,10 +3,15 @@
  *
  * Umami Cloud collecte les pages vues, les 404 et les erreurs JavaScript sans
  * cookie. Le script n'est chargé qu'en production, seulement si un identifiant
- * de site est fourni, et jamais si DNT ou GPC est actif.
+ * de site est fourni, après accord explicite stocké dans le navigateur, et
+ * jamais si DNT ou GPC est actif.
  *
  * Sans `VITE_UMAMI_WEBSITE_ID`, tout est inactif : aucun script, aucun envoi.
  */
+
+const CONSENT_STORAGE_KEY = 'portfolio.analytics-consent'
+export const ANALYTICS_CONSENT_EVENT = 'portfolio:analytics-consent'
+export type AnalyticsConsent = 'granted' | 'denied' | 'unset'
 
 const UMAMI_SCRIPT = 'https://cloud.umami.is/script.js'
 const UMAMI_COLLECT_HOST = 'https://gateway.umami.is'
@@ -55,9 +60,43 @@ let earlyErrorHandler: ((event: ErrorEvent) => void) | undefined
 let earlyRejectionHandler: ((event: PromiseRejectionEvent) => void) | undefined
 
 /** DNT et Global Privacy Control sont deux demandes explicites de ne pas suivre. */
-function privacySignalEnabled(): boolean {
+export function privacySignalEnabled(): boolean {
   const nav = navigator as Navigator & { globalPrivacyControl?: boolean }
   return nav.doNotTrack === '1' || nav.globalPrivacyControl === true
+}
+
+/** Umami n'est proposé que si un identifiant de site est configuré en production. */
+export function analyticsConfigured(): boolean {
+  return Boolean(import.meta.env.PROD && import.meta.env.VITE_UMAMI_WEBSITE_ID?.trim())
+}
+
+export function readAnalyticsConsent(): AnalyticsConsent {
+  try {
+    const stored = window.localStorage.getItem(CONSENT_STORAGE_KEY)
+    return stored === 'granted' || stored === 'denied' ? stored : 'unset'
+  } catch {
+    // Stockage indisponible : sans choix enregistré, la mesure reste désactivée.
+    return 'unset'
+  }
+}
+
+/** Le bandeau n'est affiché que si un choix explicite est encore nécessaire. */
+export function analyticsChoiceRequired(): boolean {
+  return analyticsConfigured() && !privacySignalEnabled() && readAnalyticsConsent() === 'unset'
+}
+
+/**
+ * Enregistre le choix puis recharge la page : le script Umami n'est chargé
+ * qu'après un accord, et un retrait le décharge immédiatement.
+ */
+export function setAnalyticsConsent(decision: 'granted' | 'denied'): void {
+  try {
+    window.localStorage.setItem(CONSENT_STORAGE_KEY, decision)
+  } catch {
+    // Le choix ne persiste pas : la page rechargée redemandera la décision.
+  }
+  window.dispatchEvent(new CustomEvent(ANALYTICS_CONSENT_EVENT, { detail: decision }))
+  window.location.reload()
 }
 
 /** Chemin seul, sans requête ni ancre ; assez court pour un événement. */
@@ -124,8 +163,9 @@ function flushPendingEvents(): void {
  */
 export function initAnalytics(): void {
   if (enabled || typeof window === 'undefined') return
-  if (!import.meta.env.PROD) return
+  if (!analyticsConfigured()) return
   if (privacySignalEnabled()) return
+  if (readAnalyticsConsent() !== 'granted') return
 
   const websiteId = import.meta.env.VITE_UMAMI_WEBSITE_ID?.trim()
   if (!websiteId) return

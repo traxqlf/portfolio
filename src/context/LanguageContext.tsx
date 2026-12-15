@@ -7,8 +7,20 @@ import { LanguageContext } from '../hooks/useLanguage'
 import type { LanguageContextValue } from '../hooks/useLanguage'
 import { trackLanguageChange } from '../lib/analytics'
 import { ROUTE_CHANGE_EVENT } from '../lib/router'
-import { caseStudyPath, feedPath, isUnknownPath, notePath, notesPath, parseCaseStudyPath, parseNotesPath } from '../lib/routes'
+import {
+  caseStudyPath,
+  feedPath,
+  homePath,
+  isUnknownPath,
+  legalPath,
+  notePath,
+  notesPath,
+  parseCaseStudyPath,
+  parseLegalPath,
+  parseNotesPath,
+} from '../lib/routes'
 import { findNoteMeta, notesUi } from '../data/notesMeta'
+import { legalMeta } from '../data/legalMeta'
 import {
   SITE_URL,
   projectShareImage,
@@ -44,6 +56,8 @@ function readUrlLocale(): Locale | null {
     const { pathname } = window.location
     const caseRoute = parseCaseStudyPath(pathname)
     if (caseRoute) return caseRoute.locale
+    const legalRoute = parseLegalPath(pathname)
+    if (legalRoute) return legalRoute.locale
     if (pathname === '/en' || pathname.startsWith('/en/')) return 'en'
 
     return null
@@ -79,6 +93,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     const { meta } = content
     const caseRoute = parseCaseStudyPath(routePath)
     const notesRoute = parseNotesPath(routePath)
+    const legalRoute = parseLegalPath(routePath)
+    const legal = legalRoute ? legalMeta[locale][legalRoute.kind] : undefined
+    const isLegal = legal !== undefined
     const project = caseRoute
       ? content.projects.items.find((item) => item.id === caseRoute.projectId)
       : undefined
@@ -95,11 +112,24 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         ? `${SITE_URL}${notePath(note.id, locale)}`
         : isNotesIndex
           ? `${SITE_URL}${notesPath(locale)}`
-          : isNotFound
-            ? null
-            : locale === 'en'
-              ? `${SITE_URL}/en/`
-              : `${SITE_URL}/`
+          : legalRoute
+            ? `${SITE_URL}${legalPath(locale, legalRoute.kind)}`
+            : isNotFound
+              ? null
+              : locale === 'en'
+                ? `${SITE_URL}/en/`
+                : `${SITE_URL}/`
+    // Les alternates de langue suivent la même route que la page affichée,
+    // y compris après une navigation React (accueil, notes, études de cas,
+    // pages légales), pour ne jamais laisser un hreflang périmé dans le head.
+    const alternateHref = (targetLocale: Locale): string | null => {
+      if (isNotFound) return null
+      if (project && caseRoute) return `${SITE_URL}${caseStudyPath(project.id, targetLocale)}`
+      if (note && notesRoute) return `${SITE_URL}${notePath(note.id, targetLocale)}`
+      if (isNotesIndex) return `${SITE_URL}${notesPath(targetLocale)}`
+      if (legalRoute) return `${SITE_URL}${legalPath(targetLocale, legalRoute.kind)}`
+      return `${SITE_URL}${homePath(targetLocale)}`
+    }
     // Une carte 1200 × 630 reste lisible sur tous les réseaux. Chaque étude de
     // cas et chaque note possèdent leur propre carte, avec leur titre.
     const image = project
@@ -115,20 +145,24 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         ? note.title
         : isNotesIndex
           ? `${notesUi[locale].indexTitle} · ${content.profile.name}`
-          : isUnknownCase || isUnknownNote
-            ? `${content.notFoundPage.title} · ${content.profile.name}`
-            : isUnknownPage
+          : legal
+            ? `${legal.title} · ${content.profile.name}`
+            : isUnknownCase || isUnknownNote
               ? `${content.notFoundPage.title} · ${content.profile.name}`
-              : meta.title
+              : isUnknownPage
+                ? `${content.notFoundPage.title} · ${content.profile.name}`
+                : meta.title
     const description =
       study?.context ??
       project?.description ??
       note?.description ??
       (isNotesIndex
         ? notesUi[locale].indexDescription
-        : isNotFound
-          ? content.notFoundPage.description
-          : meta.description)
+        : legal
+          ? legal.description
+          : isNotFound
+            ? content.notFoundPage.description
+            : meta.description)
     const shareAlt = project
       ? projectShareImageAlt(project.title, locale)
       : note
@@ -148,6 +182,27 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     if (canonical) canonicalLink?.setAttribute('href', canonical)
     else canonicalLink?.remove()
 
+    const frenchAlternate = alternateHref('fr')
+    const setAlternate = (hreflang: string, href: string | null) => {
+      let link = document.head.querySelector<HTMLLinkElement>(
+        `link[rel="alternate"][hreflang="${hreflang}"]`,
+      )
+      if (!href) {
+        link?.remove()
+        return
+      }
+      if (!link) {
+        link = document.createElement('link')
+        link.rel = 'alternate'
+        link.hreflang = hreflang
+        document.head.append(link)
+      }
+      link.href = href
+    }
+    setAlternate('fr', frenchAlternate)
+    setAlternate('en', alternateHref('en'))
+    setAlternate('x-default', frenchAlternate)
+
     // Le flux annoncé suit la langue de la page, même après une bascule React.
     document
       .querySelector('link[rel="alternate"][type="application/rss+xml"]')
@@ -159,7 +214,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       robots.setAttribute('name', 'robots')
       document.head.append(robots)
     }
-    robots.setAttribute('content', isNotFound ? 'noindex, follow' : 'index, follow')
+    robots.setAttribute('content', isNotFound || isLegal ? 'noindex, follow' : 'index, follow')
 
     setMeta('meta[property="og:type"]', project || note ? 'article' : 'website')
     setMeta('meta[property="og:url"]', canonical ?? `${SITE_URL}${window.location.pathname}`)
@@ -187,6 +242,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     const url = new URL(window.location.href)
     const caseRoute = parseCaseStudyPath(url.pathname)
     const notesRoute = parseNotesPath(url.pathname)
+    const legalRoute = parseLegalPath(url.pathname)
 
     // Une 404 doit garder son chemin : la réécrire vers /en/ ferait perdre
     // l'adresse demandée et un rechargement afficherait l'accueil.
@@ -200,6 +256,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       } else if (caseRoute) {
         // Une étude de cas garde son adresse en changeant de langue.
         const target = caseStudyPath(caseRoute.projectId, locale)
+        if (url.pathname !== target) url.pathname = target
+      } else if (legalRoute) {
+        // Chaque page légale garde son adresse en changeant de langue.
+        const target = legalPath(locale, legalRoute.kind)
         if (url.pathname !== target) url.pathname = target
       } else {
         const isEnglishPath = url.pathname === '/en' || url.pathname.startsWith('/en/')

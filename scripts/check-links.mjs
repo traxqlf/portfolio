@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { portfolioData } from '../src/data/portfolio.ts'
 import { notesMeta } from '../src/data/notesMeta.ts'
 import { projectImageWidths } from '../src/data/projectImageWidths.ts'
-import { caseStudyPath, homePath, notePath, notesPath, projectsPath } from '../src/lib/routes.ts'
+import { caseStudyPath, homePath, legalPath, notePath, notesPath, projectsPath } from '../src/lib/routes.ts'
 import {
   noteShareImage,
   notesIndexShareImage,
@@ -278,6 +278,9 @@ for (const locale of ['fr', 'en']) {
     addRoute(path)
     if (!sitemapRoutes.has(path)) fail(`route absente du sitemap : ${path}`)
   }
+
+  // Pages légales : volontairement hors du sitemap (noindex, follow).
+  for (const kind of ['notice', 'privacy']) addRoute(legalPath(locale, kind))
 }
 
 for (const path of ['/404.html', '/index.html', '/en/index.html']) addRoute(path)
