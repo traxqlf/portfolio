@@ -185,6 +185,17 @@
     @apply inline-flex items-center rounded-md border border-line bg-elevated px-2 py-1 font-mono text-[0.68rem] font-normal text-muted;
   }
 
+  /*
+   * Code inline des notes : la pastille reste d'un seul tenant et descend à la
+   * ligne si elle ne tient pas dans l'espace restant. Un identifiant plus long
+   * que la colonne peut malgré tout se replier sans déborder.
+   */
+  .inline-code {
+    @apply inline-block max-w-full rounded-md border border-line bg-elevated px-1.5 py-0.5 font-mono text-[0.86em] text-ink;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
   /* Titres d'affichage : Syne pour tout élément qui doit porter la même voix
      que les `h1`/`h2`, sans le calibrage de crénage de ces derniers. */
   .font-display {

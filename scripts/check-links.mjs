@@ -5,8 +5,13 @@ import { fileURLToPath } from 'node:url'
 import { portfolioData } from '../src/data/portfolio.ts'
 import { notesMeta } from '../src/data/notesMeta.ts'
 import { projectImageWidths } from '../src/data/projectImageWidths.ts'
-import { caseStudyPath, homePath, notePath, notesPath, projectsPath } from '../src/lib/routes.ts'
-import { projectShareImage, shareImage } from './seo.mjs'
+import { caseStudyPath, homePath, legalPath, notePath, notesPath, projectsPath } from '../src/lib/routes.ts'
+import {
+  noteShareImage,
+  notesIndexShareImage,
+  projectShareImage,
+  shareImage,
+} from './seo.mjs'
 
 /*
  * Contrôle des liens internes avant une mise en ligne.
@@ -273,6 +278,9 @@ for (const locale of ['fr', 'en']) {
     addRoute(path)
     if (!sitemapRoutes.has(path)) fail(`route absente du sitemap : ${path}`)
   }
+
+  // Pages légales : volontairement hors du sitemap (noindex, follow).
+  for (const kind of ['notice', 'privacy']) addRoute(legalPath(locale, kind))
 }
 
 for (const path of ['/404.html', '/index.html', '/en/index.html']) addRoute(path)
@@ -291,6 +299,10 @@ for (const locale of ['fr', 'en']) {
   checkAsset(shareImage(locale), `partage ${locale}`)
   for (const project of portfolioData[locale].projects.items) {
     checkAsset(projectShareImage(project.id, locale), `partage ${project.id} ${locale}`)
+  }
+  checkAsset(notesIndexShareImage(locale), `partage notes ${locale}`)
+  for (const note of notesMeta[locale]) {
+    checkAsset(noteShareImage(note.id, locale), `partage ${note.id} ${locale}`)
   }
 }
 

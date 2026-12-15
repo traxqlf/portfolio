@@ -1,3 +1,4 @@
+import type { LegalPageKind } from '../data/legalMeta'
 import type { Locale } from '../data/portfolio'
 
 /** URL d'une étude de cas, avec barre finale pour éviter une redirection Vercel. */
@@ -36,9 +37,25 @@ export function feedPath(locale: Locale): string {
   return locale === 'en' ? '/en/feed.xml' : '/feed.xml'
 }
 
-/** Une adresse qui ne correspond ni à l'accueil, ni à une étude de cas, ni aux notes. */
+/** Dossier BTS d'une page, téléchargeable depuis le site. */
+export const btsDossierUrl = '/Thibault-Reverger-Dossier-BTS.pdf'
+
+/** Mentions légales ou politique de confidentialité, dans la langue demandée. */
+export function legalPath(locale: Locale, kind: LegalPageKind = 'notice'): string {
+  if (locale === 'en') {
+    return kind === 'privacy' ? '/en/privacy-policy/' : '/en/legal-notice/'
+  }
+  return kind === 'privacy' ? '/politique-de-confidentialite/' : '/mentions-legales/'
+}
+
+/** Une adresse qui ne correspond ni à l'accueil, ni à une étude de cas, ni aux notes, ni aux pages légales. */
 export function isUnknownPath(pathname: string): boolean {
-  return parseCaseStudyPath(pathname) === null && parseNotesPath(pathname) === null && !isHomePath(pathname)
+  return (
+    parseCaseStudyPath(pathname) === null &&
+    parseNotesPath(pathname) === null &&
+    parseLegalPath(pathname) === null &&
+    !isHomePath(pathname)
+  )
 }
 
 /** Ancre vers la grille de projets de la page d'accueil. */
@@ -57,10 +74,19 @@ export interface NotesRoute {
   locale: Locale
 }
 
+export interface LegalRoute {
+  locale: Locale
+  kind: LegalPageKind
+}
+
 const FRENCH_ROUTE = /^\/projets\/([^/]+)\/?$/
 const ENGLISH_ROUTE = /^\/en\/projects\/([^/]+)\/?$/
 const FRENCH_NOTES_ROUTE = /^\/notes(?:\/([^/]+))?\/?$/
 const ENGLISH_NOTES_ROUTE = /^\/en\/notes(?:\/([^/]+))?\/?$/
+const FRENCH_LEGAL_ROUTE = /^\/mentions-legales\/?$/
+const FRENCH_PRIVACY_ROUTE = /^\/politique-de-confidentialite\/?$/
+const ENGLISH_LEGAL_ROUTE = /^\/en\/legal-notice\/?$/
+const ENGLISH_PRIVACY_ROUTE = /^\/en\/privacy-policy\/?$/
 
 /**
  * Lit `/projets/<id>/` ou `/en/projects/<id>/`. Retourne `null` pour toute
@@ -98,4 +124,17 @@ export function parseNotesPath(pathname: string): NotesRoute | null {
   } catch {
     return null
   }
+}
+
+/**
+ * Lit `/mentions-legales/`, `/politique-de-confidentialite/`,
+ * `/en/legal-notice/` et `/en/privacy-policy/`. Retourne `null` pour toute
+ * autre adresse.
+ */
+export function parseLegalPath(pathname: string): LegalRoute | null {
+  if (FRENCH_LEGAL_ROUTE.test(pathname)) return { locale: 'fr', kind: 'notice' }
+  if (FRENCH_PRIVACY_ROUTE.test(pathname)) return { locale: 'fr', kind: 'privacy' }
+  if (ENGLISH_LEGAL_ROUTE.test(pathname)) return { locale: 'en', kind: 'notice' }
+  if (ENGLISH_PRIVACY_ROUTE.test(pathname)) return { locale: 'en', kind: 'privacy' }
+  return null
 }

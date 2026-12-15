@@ -5,6 +5,7 @@ import {
   ArrowUp,
   Command,
   FolderOpen,
+  GraduationCap,
   Grid2x2,
   Languages,
   Mail,
@@ -151,6 +152,12 @@ export function FloatingDock({
     },
     { id: 'terminal', label: copy.terminal, icon: Terminal, onSelect: focusTerminal },
     { id: 'timeline', label: copy.timeline, icon: Milestone, onSelect: () => scrollToId('parcours') },
+    {
+      id: 'cap',
+      label: copy.cap,
+      icon: GraduationCap,
+      onSelect: () => scrollToId('cap-ingenieur'),
+    },
     { id: 'contact', label: copy.contact, icon: Mail, onSelect: () => scrollToId('contact') },
     {
       id: 'palette',

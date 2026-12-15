@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion, useReducedMotion, useSpring } from 'framer-motion'
 
 import { BlueprintHud } from './components/BlueprintHud'
+import { CapEngineer } from './components/CapEngineer'
 import { CommandPalette } from './components/CommandPalette'
 import { Contact } from './components/Contact'
 import { ContextMenu } from './components/ContextMenu'
@@ -24,10 +25,12 @@ import { useMediaQuery } from './hooks/useMediaQuery'
 import { useScrollProgress } from './hooks/useScrollProgress'
 import { useSectionAtBottom } from './hooks/useSectionAtBottom'
 import { useTheme } from './hooks/useTheme'
+import { legalMeta } from './data/legalMeta'
+import type { LegalPageKind } from './data/legalMeta'
 import { notesUi } from './data/notesMeta'
 import { trackNotFound, trackProjectOpen } from './lib/analytics'
 import { usePathname } from './lib/router'
-import { isUnknownPath, parseCaseStudyPath, parseNotesPath } from './lib/routes'
+import { isUnknownPath, parseCaseStudyPath, parseLegalPath, parseNotesPath } from './lib/routes'
 
 function HomePage() {
   const { theme, toggleTheme } = useTheme()
@@ -171,6 +174,7 @@ function HomePage() {
             <Hero onOpenProject={openProject} />
             <Projects onOpenProject={openProject} />
             <Timeline />
+            <CapEngineer onOpenProject={openProject} />
             <Skills onOpenProject={openProject} />
             <Contact />
           </main>
@@ -265,15 +269,39 @@ function NotesFallback() {
   )
 }
 
+// Les mentions légales sont chargées à la demande, comme les notes.
+const LegalPage = lazy(() =>
+  import('./components/LegalPage').then((module) => ({ default: module.LegalPage })),
+)
+
+/** Chargement de la page légale, pendant que son code arrive. */
+function LegalFallback({ kind }: { kind: LegalPageKind }) {
+  const { locale } = useLanguage()
+  return (
+    <div id="top" className="flex min-h-screen flex-col bg-canvas">
+      <main
+        id="legal-content"
+        tabIndex={-1}
+        className="mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-5 focus:outline-none"
+      >
+        <p role="status" className="text-sm text-muted">
+          {legalMeta[locale][kind].loading}
+        </p>
+      </main>
+    </div>
+  )
+}
+
 /**
- * Deux vues seulement : la page d'accueil et une étude de cas par projet.
- * Le choix se fait au chargement, car les liens de projet sont de vraies
- * adresses (pas des états internes) et le serveur renvoie le même document.
+ * Routes réelles : accueil, étude de cas, notes et pages légales. Le choix se
+ * fait au chargement, car les liens sont de vraies adresses (pas des états
+ * internes) et le serveur renvoie le même document.
  */
 export default function App() {
   const pathname = usePathname()
   const route = parseCaseStudyPath(pathname)
   const notesRoute = parseNotesPath(pathname)
+  const legalRoute = parseLegalPath(pathname)
   const isUnknownRoute = isUnknownPath(pathname)
   const hasMounted = useRef(false)
 
@@ -303,6 +331,14 @@ export default function App() {
     return (
       <Suspense fallback={<NotesFallback />}>
         <NotesPage noteId={notesRoute.noteId} />
+      </Suspense>
+    )
+  }
+
+  if (legalRoute) {
+    return (
+      <Suspense fallback={<LegalFallback kind={legalRoute.kind} />}>
+        <LegalPage kind={legalRoute.kind} />
       </Suspense>
     )
   }

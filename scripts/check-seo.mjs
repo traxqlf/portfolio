@@ -3,8 +3,9 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { portfolioData } from '../src/data/portfolio.ts'
+import { legalMeta } from '../src/data/legalMeta.ts'
 import { notesMeta } from '../src/data/notesMeta.ts'
-import { notePath, notesPath } from '../src/lib/routes.ts'
+import { legalPath, notePath, notesPath } from '../src/lib/routes.ts'
 import {
   SITE_URL,
   breadcrumbSchema,
@@ -16,6 +17,10 @@ import {
   projectSchema,
   projectShareImage,
   projectShareImageAlt,
+  noteShareImage,
+  noteShareImageAlt,
+  notesIndexShareImage,
+  notesIndexShareImageAlt,
   shareImage,
   shareImageAlt,
 } from './seo.mjs'
@@ -74,11 +79,7 @@ function hasMeta(html, key, content) {
   })
 }
 
-function checkSocial(html, file, locale, project) {
-  const image = project ? projectShareImage(project.id, locale) : shareImage(locale)
-  const imageAlt = project
-    ? projectShareImageAlt(project.title, locale)
-    : shareImageAlt(locale)
+function checkSocial(html, file, image, imageAlt) {
   check(hasMeta(html, 'og:image', image), `${file} : og:image incorrect`)
   check(hasMeta(html, 'og:image:type', 'image/png'), `${file} : og:image:type manquant`)
   check(hasMeta(html, 'og:image:width', '1200'), `${file} : largeur OG incorrecte`)
@@ -215,7 +216,76 @@ for (const { file, locale, project, note, notesIndex } of pages) {
     }
   }
 
-  checkSocial(html, file, locale, project)
+  const socialImage = project
+    ? projectShareImage(project.id, locale)
+    : note
+      ? noteShareImage(note.id, locale)
+      : notesIndex
+        ? notesIndexShareImage(locale)
+        : shareImage(locale)
+  const socialAlt = project
+    ? projectShareImageAlt(project.title, locale)
+    : note
+      ? noteShareImageAlt(note.title, locale)
+      : notesIndex
+        ? notesIndexShareImageAlt(locale)
+        : shareImageAlt(locale)
+
+  checkSocial(html, file, socialImage, socialAlt)
+}
+
+const legalPages = []
+for (const locale of ['fr', 'en']) {
+  for (const kind of ['notice', 'privacy']) {
+    const file = `${legalPath(locale, kind).slice(1)}index.html`
+    const legal = legalMeta[locale][kind]
+
+    if (!existsSync(resolve(root, file))) {
+      check(false, `${file} est absent`)
+      continue
+    }
+
+    legalPages.push(file)
+    const html = read(file)
+    const schemas = schemasFromHtml(html, file)
+    const person = schemas.find((schema) => schema['@type'] === 'Person')
+    const canonical = `${SITE_URL}${legalPath(locale, kind)}`
+    const title = `${legal.title} · ${portfolioData[locale].profile.name}`
+
+    check(hasMeta(html, 'robots', 'noindex, follow'), `${file} doit être en noindex, follow`)
+    check(
+      html.includes(`<link rel="canonical" href="${canonical}" />`),
+      `${file} : canonical incorrect`,
+    )
+    check(html.includes(`<title>${title}</title>`), `${file} : titre incorrect`)
+    check(hasMeta(html, 'description', legal.description), `${file} : description incorrecte`)
+    check(
+      html.includes(
+        `<link rel="alternate" hreflang="fr" href="${SITE_URL}${legalPath('fr', kind)}" />`,
+      ),
+      `${file} : hreflang fr incorrect`,
+    )
+    check(
+      html.includes(
+        `<link rel="alternate" hreflang="en" href="${SITE_URL}${legalPath('en', kind)}" />`,
+      ),
+      `${file} : hreflang en incorrect`,
+    )
+    check(
+      html.includes(
+        `<link rel="alternate" hreflang="x-default" href="${SITE_URL}${legalPath('fr', kind)}" />`,
+      ),
+      `${file} : hreflang x-default incorrect`,
+    )
+    check(person !== undefined, `${file} ne contient pas de Person JSON-LD`)
+    if (person) {
+      check(
+        JSON.stringify(normalize(person)) === JSON.stringify(normalize(personSchema(locale))),
+        `${file} : le Person JSON-LD ne correspond plus aux données du portfolio`,
+      )
+    }
+    checkSocial(html, file, shareImage(locale), shareImageAlt(locale))
+  }
 }
 
 const sitemap = read('public/sitemap.xml')
@@ -229,6 +299,15 @@ check(
   `le sitemap doit contenir ${expectedLocations} URL (${locations.length} trouvées)`,
 )
 check(lastmods.length === locations.length, 'chaque URL du sitemap doit avoir un lastmod')
+for (const locale of ['fr', 'en']) {
+  for (const kind of ['notice', 'privacy']) {
+    const path = legalPath(locale, kind)
+    check(
+      !locations.some((location) => new URL(location).pathname === path),
+      `la page légale ${path} ne doit pas figurer dans le sitemap`,
+    )
+  }
+}
 check(
   lastmods.every((date) => /^\d{4}-\d{2}-\d{2}$/.test(date)),
   'les lastmod doivent être au format YYYY-MM-DD',
@@ -262,9 +341,13 @@ function checkPng(relativePath) {
 }
 
 const socialCards = ['public/og-image.png', 'public/og-image-en.png']
-for (const project of portfolioData.fr.projects.items) {
-  for (const locale of ['fr', 'en']) {
+for (const locale of ['fr', 'en']) {
+  for (const project of portfolioData[locale].projects.items) {
     socialCards.push(`public/og/projects/${project.id}-${locale}.png`)
+  }
+  socialCards.push(`public/og/notes/index-${locale}.png`)
+  for (const note of notesMeta[locale]) {
+    socialCards.push(`public/og/notes/${note.id}-${locale}.png`)
   }
 }
 for (const card of socialCards) checkPng(card)
@@ -292,6 +375,6 @@ if (failed) {
   process.exitCode = 1
 } else {
   console.log(
-    `SEO OK : ${pages.length} pages, ${locations.length} URL, ${socialCards.length} cartes sociales 1200 × 630, 2 flux RSS.`,
+    `SEO OK : ${pages.length} pages, ${legalPages.length} pages légales, ${locations.length} URL, ${socialCards.length} cartes sociales 1200 × 630, 2 flux RSS.`,
   )
 }

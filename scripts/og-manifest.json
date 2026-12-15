@@ -1,0 +1,29 @@
+{
+  "sources": {
+    "public/fonts/ranade.woff2": "da3970143a7504c5a789ba42c7b36269aaee36e11f36222c4b9bf7c47ec1436f",
+    "public/fonts/spline-latin.woff2": "2b193a4f0fef3fc4c6a3fa756bb5dab6c10b489acd5e0718736847755077e9ec",
+    "public/fonts/syne-latin.woff2": "cfff412005eed2f0152d1c110c78ac564642b943e64322fbd687083177d6fa70",
+    "scripts/build-og.mjs": "b235839a11aebd3982ad96e22fb5bb73322f10c19e5996bf18916d43fb9ab4b5",
+    "src/data/notesMeta.ts": "74e2a32a638a04ce42f809e3051277e050c66331e0eddf1cb5709de222ae9562",
+    "src/data/portfolio.ts": "f063f0eaaa08f83e9843b630f7826dfdfc652a85af399f906817f6464dbe404e",
+    "src/lib/share.ts": "b560df7cd0fe5330b4144852daea34bd19ec44ca3f1435bf45b323bf7dd0236d"
+  },
+  "outputs": [
+    "public/og/notes/accessibilite-en.png",
+    "public/og/notes/accessibilite-fr.png",
+    "public/og/notes/csp-en.png",
+    "public/og/notes/csp-fr.png",
+    "public/og/notes/index-en.png",
+    "public/og/notes/index-fr.png",
+    "public/og/notes/tbt-mobile-en.png",
+    "public/og/notes/tbt-mobile-fr.png",
+    "public/og/projects/cactmd-en.png",
+    "public/og/projects/cactmd-fr.png",
+    "public/og/projects/le-plein-en.png",
+    "public/og/projects/le-plein-fr.png",
+    "public/og/projects/pulseps4-en.png",
+    "public/og/projects/pulseps4-fr.png",
+    "public/og/projects/trxqlf-autoclicker-en.png",
+    "public/og/projects/trxqlf-autoclicker-fr.png"
+  ]
+}

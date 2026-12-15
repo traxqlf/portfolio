@@ -10,8 +10,10 @@ import {
   notesIndexBreadcrumbJsonLd,
   notesIndexJsonLd,
   personJsonLd,
-  shareImage,
-  shareImageAlt,
+  noteShareImage,
+  noteShareImageAlt,
+  notesIndexShareImage,
+  notesIndexShareImageAlt,
 } from './seo.mjs'
 
 /*
@@ -48,8 +50,8 @@ function buildHead(locale, note) {
   // titre court, lisible dans un onglet et dans un résultat de recherche.
   const title = isNote ? note.title : `${ui.indexTitle} · ${data.profile.name}`
   const description = isNote ? note.description : ui.indexDescription
-  const image = shareImage(locale)
-  const imageAlt = shareImageAlt(locale)
+  const image = isNote ? noteShareImage(note.id, locale) : notesIndexShareImage(locale)
+  const imageAlt = isNote ? noteShareImageAlt(note.title, locale) : notesIndexShareImageAlt(locale)
   const ogLocale = locale === 'en' ? 'en_US' : 'fr_FR'
   const alternateLocale = locale === 'en' ? 'fr_FR' : 'en_US'
   const feedUrl = `${SITE_URL}${locale === 'en' ? '/en/feed.xml' : '/feed.xml'}`

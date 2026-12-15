@@ -31,6 +31,10 @@ dist-ssr
 /en/projects/
 /notes/
 /en/notes/
+/mentions-legales/
+/politique-de-confidentialite/
+/en/legal-notice/
+/en/privacy-policy/
 
 # Secrets locaux (l'identifiant public Umami peut rester en exemple)
 .env

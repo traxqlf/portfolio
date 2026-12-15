@@ -23,27 +23,36 @@ function formatDate(value: string, locale: 'fr' | 'en'): string {
 }
 
 /**
- * Rend le texte d'une note, avec les liens internes au format
- * `[libellé](/chemin/)`. Les liens passent par `Link` pour garder la
- * navigation React.
+ * Rend le texte d'une note : liens internes `[libellé](/chemin/)` via `Link`
+ * pour garder la navigation React, et code inline entre backticks en `<code>`.
  */
 function renderInline(text: string): ReactNode[] {
-  const pattern = /\[([^\]]+)\]\(([^)]+)\)/g
+  const pattern = /`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)/g
   const nodes: ReactNode[] = []
   let lastIndex = 0
 
   for (const match of text.matchAll(pattern)) {
     const index = match.index ?? 0
     if (index > lastIndex) nodes.push(text.slice(lastIndex, index))
-    nodes.push(
-      <Link
-        key={`${index}-${match[2]}`}
-        href={match[2]}
-        className="font-medium text-ink underline decoration-blue-500/40 decoration-2 underline-offset-4 transition-colors hover:decoration-blue-500"
-      >
-        {match[1]}
-      </Link>,
-    )
+
+    if (match[1] !== undefined) {
+      nodes.push(
+        <code key={`${index}-code`} className="inline-code">
+          {match[1]}
+        </code>,
+      )
+    } else {
+      nodes.push(
+        <Link
+          key={`${index}-${match[3]}`}
+          href={match[3]}
+          className="font-medium text-ink underline decoration-blue-500/40 decoration-2 underline-offset-4 transition-colors hover:decoration-blue-500"
+        >
+          {match[2]}
+        </Link>,
+      )
+    }
+
     lastIndex = index + match[0].length
   }
 
@@ -66,11 +75,10 @@ function NoteCard({
   return (
     <Link
       href={notePath(note.id, locale)}
-      className="group flex flex-col rounded-2xl border border-line bg-elevated/40 p-5 transition-colors hover:bg-elevated"
+      className="group flex h-full flex-col rounded-2xl border border-line bg-elevated/40 p-5 transition-colors hover:bg-elevated"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.65rem] font-medium tracking-[0.1em] text-subtle uppercase">
         <span>{formatDate(note.date, locale)}</span>
-        <span aria-hidden="true">·</span>
         <span className="inline-flex items-center gap-1">
           <Clock className="size-3" aria-hidden="true" />
           {note.readingMinutes} {ui.minutes}
@@ -80,7 +88,7 @@ function NoteCard({
         {note.title}
       </Heading>
       <p className="mt-2 text-sm leading-relaxed text-muted">{note.description}</p>
-      <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors group-hover:text-ink">
+      <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-xs font-medium text-muted transition-colors group-hover:text-ink">
         {locale === 'fr' ? 'Lire la note' : 'Read the note'}
         <ArrowRight
           className="size-3.5 transition-transform group-hover:translate-x-0.5"
@@ -169,7 +177,7 @@ export function NotesPage({ noteId }: { noteId: string | null }) {
         >
           <Link
             href={homePath(locale)}
-            className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
+            className="tap-target inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
             {ui.home}
@@ -187,16 +195,16 @@ export function NotesPage({ noteId }: { noteId: string | null }) {
             </p>
             <a
               href={feedPath(locale)}
-              className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-muted underline decoration-line underline-offset-4 transition-colors hover:text-ink"
+              className="tap-target mt-5 inline-flex items-center gap-2 text-sm font-medium text-muted underline decoration-line underline-offset-4 transition-colors hover:text-ink"
             >
               <Rss className="size-4" aria-hidden="true" />
               {ui.rss}
             </a>
           </header>
 
-          <ul className="mt-10 grid max-w-4xl gap-4 sm:grid-cols-2">
+          <ul className="mt-10 grid max-w-4xl gap-4 md:grid-cols-3">
             {notesMeta[locale].map((item) => (
-              <li key={item.id}>
+              <li key={item.id} className="min-w-0">
                 <NoteCard note={item} locale={locale} />
               </li>
             ))}
@@ -232,7 +240,7 @@ export function NotesPage({ noteId }: { noteId: string | null }) {
       >
         <Link
           href={notesPath(locale)}
-          className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
+          className="tap-target inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           {ui.backToNotes}
@@ -246,20 +254,18 @@ export function NotesPage({ noteId }: { noteId: string | null }) {
             <h1 className="mt-4 font-display text-4xl leading-[1.05] font-extrabold tracking-tight text-ink sm:text-5xl">
               {note.title}
             </h1>
-            <p className="mt-5 text-base leading-relaxed text-muted sm:text-lg">{note.intro}</p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[0.68rem] leading-relaxed text-subtle">
+            <p className="mt-5 text-base leading-relaxed text-muted sm:text-lg">
+              {renderInline(note.intro)}
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-[0.68rem] leading-relaxed text-subtle">
               <span>
                 {ui.published} {formatDate(note.date, locale)}
               </span>
               {note.updatedAt !== note.date && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>
-                    {ui.updated} {formatDate(note.updatedAt, locale)}
-                  </span>
-                </>
+                <span>
+                  {ui.updated} {formatDate(note.updatedAt, locale)}
+                </span>
               )}
-              <span aria-hidden="true">·</span>
               <span className="inline-flex items-center gap-1">
                 <Clock className="size-3" aria-hidden="true" />
                 {note.readingMinutes} {ui.minutes}
@@ -274,7 +280,7 @@ export function NotesPage({ noteId }: { noteId: string | null }) {
                   id={`note-section-${index}`}
                   className="font-display text-2xl leading-tight font-bold text-ink sm:text-[1.7rem]"
                 >
-                  {section.title}
+                  {renderInline(section.title)}
                 </h2>
                 <div className="mt-3 space-y-4 text-base leading-8 text-muted">
                   {section.paragraphs.map((paragraph, paragraphIndex) => (
@@ -367,14 +373,14 @@ export function NotesPage({ noteId }: { noteId: string | null }) {
           <div className="mt-12 flex max-w-3xl flex-wrap items-center gap-4 border-t border-line pt-6">
             <Link
               href={notesPath(locale)}
-              className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
+              className="tap-target inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
             >
               <ArrowLeft className="size-4" aria-hidden="true" />
               {ui.backToNotes}
             </Link>
             <a
               href={feedPath(locale)}
-              className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
+              className="tap-target inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
             >
               <Rss className="size-4" aria-hidden="true" />
               {ui.rss}

@@ -47,7 +47,7 @@ const encodeMailtoText = (value: string) =>
 
 /** Pilule compacte des raccourcis webmail, alignée sur le bouton de copie. */
 const webmailButtonClass =
-  'inline-flex items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-2 py-2 font-mono text-[0.65rem] tracking-[0.02em] text-muted transition-colors duration-200 hover:bg-elevated hover:text-ink sm:px-2.5'
+  'tap-target inline-flex items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-2 py-2 font-mono text-[0.65rem] tracking-[0.02em] text-muted transition-colors duration-200 hover:bg-elevated hover:text-ink sm:px-2.5'
 
 interface ProfileLinkProps {
   href: string
@@ -81,7 +81,7 @@ function ProfileLink({
       rel="noopener noreferrer"
       aria-label={ariaLabel}
       onClick={onClick}
-      className="group inline-flex max-w-full items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
+      className="tap-target group inline-flex max-w-full items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
     >
       <Icon className="size-4 shrink-0" aria-hidden="true" />
       {label}
@@ -316,7 +316,7 @@ export function Contact() {
                   onClick={handleOpenInMail}
                   aria-label={`${copy.sendButton} — ${windowTitle}`}
                   title={copy.sendButton}
-                  className="justify-self-end inline-flex size-8 items-center justify-center rounded-full text-blue-600 transition-colors duration-200 hover:bg-blue-500/10 dark:text-sky-400 dark:hover:bg-sky-400/10"
+                  className="tap-target inline-flex size-8 items-center justify-center justify-self-end rounded-full text-blue-600 transition-colors duration-200 hover:bg-blue-500/10 dark:text-sky-400 dark:hover:bg-sky-400/10"
                 >
                   <Send className="size-4 -translate-x-px" aria-hidden="true" />
                 </a>
@@ -332,7 +332,7 @@ export function Contact() {
                     type="button"
                     onClick={copyAddress}
                     aria-label={`${copy.toLabel} ${profile.name} <${profile.email}>`}
-                    className={`inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors duration-200 ${
+                    className={`tap-target inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors duration-200 ${
                       toCopied
                         ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
                         : 'border-blue-500/25 bg-blue-500/[0.08] text-blue-700 hover:bg-blue-500/15 dark:border-sky-400/30 dark:bg-sky-400/10 dark:text-sky-300 dark:hover:bg-sky-400/15'
@@ -369,7 +369,7 @@ export function Contact() {
                     onChange={(event) => setFrom(event.target.value)}
                     placeholder={copy.fromPlaceholder}
                     autoComplete="email"
-                    className="w-full bg-transparent text-sm text-ink placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset"
+                    className="tap-target w-full bg-transparent text-sm text-ink placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset"
                   />
                 </div>
 
@@ -388,7 +388,7 @@ export function Contact() {
                     value={subject}
                     onChange={(event) => handleSubjectChange(event.target.value)}
                     placeholder={copy.subjectPlaceholder}
-                    className="w-full bg-transparent text-sm font-medium text-ink placeholder:font-normal placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset"
+                    className="tap-target w-full bg-transparent text-sm font-medium text-ink placeholder:font-normal placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset"
                   />
                 </div>
 
@@ -407,7 +407,7 @@ export function Contact() {
                         type="button"
                         onClick={() => applyTemplate(template)}
                         aria-pressed={isActive}
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[0.62rem] tracking-[0.04em] transition-colors duration-200 ${
+                        className={`tap-target inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[0.62rem] tracking-[0.04em] transition-colors duration-200 ${
                           isActive
                             ? 'border-blue-500/40 bg-blue-500/10 text-blue-700 dark:border-sky-400/40 dark:bg-sky-400/10 dark:text-sky-300'
                             : 'border-line text-muted hover:bg-elevated hover:text-ink'
@@ -467,7 +467,7 @@ export function Contact() {
                     <button
                       type="button"
                       onClick={copyDraft}
-                      className={`btn justify-center px-2 py-2 text-xs sm:px-3.5 ${
+                      className={`btn tap-target justify-center px-2 py-2 text-xs sm:px-3.5 ${
                         draftCopied
                           ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
                           : 'border-line bg-surface text-ink hover:bg-elevated'
@@ -516,7 +516,7 @@ export function Contact() {
                   <a
                     href={composeLinks.mailto}
                     onClick={handleOpenInMail}
-                    className="btn btn-primary order-1 w-full justify-center px-3.5 py-2 text-xs sm:order-none sm:w-auto"
+                    className="btn btn-primary tap-target order-1 w-full justify-center px-3.5 py-2 text-xs sm:order-none sm:w-auto"
                   >
                     <Mail className="size-3.5 shrink-0" aria-hidden="true" />
                     {copy.sendButton}

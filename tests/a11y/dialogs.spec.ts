@@ -109,6 +109,23 @@ for (const theme of THEMES) {
   })
 }
 
+test('Cap ingénieur : une preuve ouvre la fiche projet et mène à la note', async ({ page }) => {
+  await page.goto('/')
+  const section = page.locator('#cap-ingenieur')
+  await section.scrollIntoViewIfNeeded()
+
+  await section.getByRole('button', { name: 'Ouvrir la fiche : Le Plein.' }).first().click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  await expect(dialog.locator('#project-modal-title')).toHaveText('Le Plein.')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+
+  await section.getByRole('link', { name: 'Lire la note accessibilité' }).click()
+  await expect(page).toHaveURL(/\/notes\/accessibilite\/$/)
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Accessibilité')
+})
+
 for (const home of HOMES) {
   test(`palette ${home.name} vers modale : le focus revient au contenu principal`, async ({
     page,

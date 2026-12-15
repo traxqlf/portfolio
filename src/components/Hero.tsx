@@ -140,14 +140,24 @@ export function Hero({ onOpenProject }: HeroProps) {
               « Reverger » est plus large que la moitié de la grille à 84 px et
               empiète sinon sur la gouttière. */}
           <div className="lg:col-span-6 xl:col-span-7">
-            <BlurFade delay={0.06}>
+            <BlurFade delay={0.04}>
+              <p className="mt-7 inline-flex max-w-xl items-start gap-2.5 rounded-2xl border border-blue-500/20 bg-surface/65 px-3.5 py-2.5 text-[0.78rem] leading-snug font-medium text-muted shadow-sm shadow-blue-950/5 backdrop-blur-md sm:text-[0.82rem] dark:border-sky-400/25 dark:bg-surface/50">
+                <span aria-hidden="true" className="relative mt-1 flex size-2 shrink-0">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/70 motion-reduce:hidden" />
+                  <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+                </span>
+                <span>{hero.positioning}</span>
+              </p>
+            </BlurFade>
+
+            <BlurFade delay={0.08}>
               {/* Le relief est peint par `::before` avec la même chaîne
                   (`data-text`). Ce texte généré est déclaré décoratif dans
                   `index.css` (`content: attr(data-text) / ''`) : le nom n'est
                   donc lu qu'une fois, par le vrai texte du titre. */}
               {/* Sur les écrans étroits, la taille suit la largeur pour que
                   « Reverger » garde une marge dans la page. */}
-              <h1 className="hero-title mt-7 font-display text-[length:min(3rem,11.5vw)] font-extrabold text-balance sm:text-6xl xl:text-[5.25rem]">
+              <h1 className="hero-title mt-4 font-display text-[length:min(3rem,11.5vw)] font-extrabold text-balance sm:text-6xl xl:text-[5.25rem]">
                 {lastName ? (
                   <>
                     <span
@@ -169,13 +179,13 @@ export function Hero({ onOpenProject }: HeroProps) {
               </h1>
             </BlurFade>
 
-            <BlurFade delay={0.12}>
+            <BlurFade delay={0.14}>
               <p className="mt-4 text-xl font-medium text-balance text-muted sm:text-2xl">
                 {profile.role}
               </p>
             </BlurFade>
 
-            <BlurFade delay={0.18}>
+            <BlurFade delay={0.2}>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-pretty text-muted">
                 {profile.intro}
               </p>
@@ -183,7 +193,7 @@ export function Hero({ onOpenProject }: HeroProps) {
 
             {/* Mobile : la CTA principale occupe sa rangée, les actions
                 secondaires suivent sans jamais déborder. */}
-            <BlurFade delay={0.24} className="mt-8 flex flex-wrap items-center gap-3">
+            <BlurFade delay={0.26} className="mt-8 flex flex-wrap items-center gap-3">
               <Magnetic className="inline-flex w-full sm:w-auto">
                 <a
                   href="#projects"
@@ -191,7 +201,7 @@ export function Hero({ onOpenProject }: HeroProps) {
                     event.preventDefault()
                     scrollToProjects(prefersReduced ? 'auto' : 'smooth')
                   }}
-                  className="btn btn-primary w-full justify-center px-5 py-3 sm:w-auto"
+                  className="btn btn-primary tap-target w-full justify-center px-5 py-3 sm:w-auto"
                 >
                   {hero.projectsCta}
                   <ArrowDown className="size-4" aria-hidden="true" />
@@ -207,7 +217,7 @@ export function Hero({ onOpenProject }: HeroProps) {
                   href={profile.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn btn-secondary w-full justify-center px-4 py-3 sm:px-5"
+                  className="btn btn-secondary tap-target w-full justify-center px-4 py-3 sm:px-5"
                 >
                   <Github className="size-4 shrink-0" aria-hidden="true" />
                   {hero.githubCta}
@@ -222,7 +232,7 @@ export function Hero({ onOpenProject }: HeroProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackCvDownload(locale)}
-                    className="btn btn-secondary w-full justify-center px-4 py-3 sm:px-5"
+                    className="btn btn-secondary tap-target w-full justify-center px-4 py-3 sm:px-5"
                   >
                     <Download className="size-4 shrink-0" aria-hidden="true" />
                     <span className="sm:hidden">{hero.cvCtaShort}</span>
@@ -233,7 +243,7 @@ export function Hero({ onOpenProject }: HeroProps) {
               )}
             </BlurFade>
 
-            <BlurFade delay={0.3}>
+            <BlurFade delay={0.32}>
               <ul className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-line pt-5 text-xs text-subtle">
                 <li className="flex items-center gap-1.5">
                   <MapPin className="size-3.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
@@ -294,7 +304,7 @@ export function Hero({ onOpenProject }: HeroProps) {
                       whileHover={{ scale: 1.03 }}
                       whileTap={{ scale: 0.98 }}
                       transition={{ type: 'spring', stiffness: 380, damping: 26 }}
-                      className="group flex items-center gap-2.5 rounded-xl border border-blue-500/25 bg-surface/85 py-2.5 pr-3 pl-2.5 text-left shadow-xl shadow-blue-950/10 backdrop-blur-xl transition-colors duration-200 hover:border-blue-500/50 dark:bg-surface/80 dark:shadow-black/40"
+                      className="tap-target group flex items-center gap-2.5 rounded-xl border border-blue-500/25 bg-surface/85 py-2.5 pr-3 pl-2.5 text-left shadow-xl shadow-blue-950/10 backdrop-blur-xl transition-colors duration-200 hover:border-blue-500/50 dark:bg-surface/80 dark:shadow-black/40"
                     >
                       <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-blue-500/12 text-blue-600 dark:text-blue-400">
                         <FeaturedIcon className="size-4" strokeWidth={1.75} aria-hidden="true" />

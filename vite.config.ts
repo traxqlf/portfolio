@@ -63,6 +63,26 @@ function caseStudyInputs(): Record<string, string> {
   return inputs
 }
 
+/**
+ * Les pages légales sont générées par `scripts/build-legal-html.mjs` avant
+ * Vite. On les déclare comme entrées pour conserver leur chemin et leur head.
+ */
+function legalInputs(): Record<string, string> {
+  const inputs: Record<string, string> = {}
+
+  for (const [directory, prefix] of [
+    ['mentions-legales', 'legal-fr'],
+    ['politique-de-confidentialite', 'privacy-fr'],
+    ['en/legal-notice', 'legal-en'],
+    ['en/privacy-policy', 'privacy-en'],
+  ] as const) {
+    const file = resolve(rootDir, directory, 'index.html')
+    if (existsSync(file)) inputs[prefix] = file
+  }
+
+  return inputs
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -79,6 +99,7 @@ export default defineConfig({
         notFound: resolve(rootDir, '404.html'),
         ...caseStudyInputs(),
         ...noteInputs(),
+        ...legalInputs(),
       },
       output: {
         /*

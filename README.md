@@ -11,7 +11,7 @@ Ce dépôt contient mon portfolio : un site bilingue FR/EN pour présenter mon p
 ## 🎯 Mon parcours
 
 - **2025 — BTS SIO SLAM, Ynov Campus Montpellier.** Formation en alternance chez **Moto Axxe**, où je consolide mes bases en développement d’applications.
-- **2026 — Des apps en production.** Je mets en ligne quatre projets : **Le Plein.** (PWA React/TypeScript), **PulsePS4** (launcher Tauri/Rust), **cactMD** et **trxqlf AutoClicker** (apps macOS en SwiftUI).
+- **2026 — Des apps en production et une preuve d’ingénierie.** Je mets en ligne quatre projets : **Le Plein.** (PWA React/TypeScript), **PulsePS4** (launcher Tauri/Rust), **cactMD** et **trxqlf AutoClicker** (apps macOS en SwiftUI). Pour **Le Plein.**, j’ajoute l’algorithme **Plein malin** (coût réel du plein, détour compris), 13 tests dédiés (36 au total) et une intégration continue GitHub Actions (typage, tests, build).
 - **2027+ — Cap École d’Ingénieurs.** Objectif : un diplôme d’ingénieur **CTI** en alternance, spécialisé en logiciel et en IA.
 
 Ce fil conducteur explique le site : je passe du web au natif, et j’aime comprendre ce qui se passe sous l’interface. Je code surtout en **React/TypeScript**, en **Swift/SwiftUI** pour macOS et en **Rust/Tauri** pour le desktop. J’utilise aussi des agents de code IA pour prototyper vite, mais je garde la main sur l’architecture, le typage strict et les finitions.
@@ -21,8 +21,12 @@ Ce fil conducteur explique le site : je passe du web au natif, et j’aime compr
 ## ✨ Le site en bref
 
 - Terminal interactif avec commandes (`help`, `whoami`, `open pulseps4`…).
+- Positionnement CTI dans le premier écran et section « Cap ingénieur » avec cinq preuves concrètes, dont l’algorithme Plein malin testé et sa CI (liens directs vers le code, les tests et le workflow).
 - Palette de commandes (`⌘K`), mode Blueprint (`⌘I`), thème clair/sombre et version FR/EN.
-- Parcours, quatre projets détaillés et un formulaire de contact avec modèles de message.
+- Parcours, quatre projets détaillés, trois notes techniques avec code inline, liens internes et flux RSS, et un composeur de contact avec modèles de message.
+- Pages mentions légales et politique de confidentialité distinctes, en français et en anglais.
+- Dépôts des quatre projets liés publiés sous licence MIT.
+- Dossier BTS d’une page, téléchargeable en PDF depuis le pied de page.
 
 ## 📱 Compatibilité
 
@@ -40,6 +44,7 @@ npm run dev       # serveur local
 npm run build     # vérifie les types puis construit dist/
 npm run lint      # oxlint
 npm run cv        # régénère les deux CV PDF (Chrome requis)
+npm run bts       # régénère le dossier BTS d’une page (Chrome requis)
 npm run preview   # sert dist/
 ```
 
@@ -47,27 +52,71 @@ Le CV se modifie dans `scripts/cv-source.html` (français) et `scripts/cv-source
 
 Les polices sont dans `public/fonts` : le site ne dépend plus de Google Fonts ni de Fontshare. L'export du CV démarre un petit serveur local pour les charger sans blocage `file://`.
 
+### Notes techniques
+
+Les trois notes vivent dans `src/data/notes.ts` (FR/EN), avec leurs métadonnées légères dans `src/data/notesMeta.ts`. Le texte accepte deux notations minimales, sans dépendance Markdown : les liens internes `[libellé](/chemin/)` passent par le routeur React, et le code entre backticks est rendu en `<code>` inline (classe `.inline-code` : la pastille reste d’un seul tenant et descend à la ligne si nécessaire, sans déborder).
+
+Sur l’index, les trois cartes sont empilées sur une colonne sous 768 px, puis alignées sur trois colonnes égales à partir de 768 px. Les métadonnées de date et de lecture passent à la ligne sans laisser de séparateur orphelin.
+
+Sur mobile, les actions clés mesurent au moins 44 px : barre mobile (boutons `size-11`), et contrôles marqués `.tap-target` dans l’en-tête, les retours, le flux RSS, le pied de page, la palette et la modale. Les liens rédigés dans le corps d’un texte gardent l’exception WCAG prévue pour les liens en ligne.
+
+### Dossier BTS
+
+[Thibault-Reverger-Dossier-BTS.pdf](public/Thibault-Reverger-Dossier-BTS.pdf) tient sur une page A4 : besoin, contraintes, planning, veille, tests, résultats, compétences et bilan. Le site le propose aussi dans son pied de page (« Dossier BTS (PDF) » / « BTS dossier (PDF) »).
+
+Sa source est `scripts/bts-source.html` avec `scripts/bts.css`. `npm run bts` exporte le PDF avec Chrome et refuse un rendu qui dépasse une page ; les textes monospace utilisent la pile système (Menlo, Consolas…) pour un rendu stable. `npm run bts:check` vérifie que le PDF correspond toujours à ses sources, et le build bloque un dossier périmé.
+
 ## ✅ Contrôles automatiques
 
-La CI (`.github/workflows/checks.yml`) lance `npm run lint`, `npm run build`,
-`npm run check:html`, `npm run check:links` et `npm run test:a11y` sur chaque
-push sur `main` et sur chaque pull request.
+La CI (`.github/workflows/checks.yml`) s’exécute sur chaque push sur `main` et
+sur chaque pull request :
+
+1. `npm run og:check` vérifie que le manifeste des cartes Open Graph correspond
+   aux sources ;
+2. `npm run lint` puis `npm run build` (types, pages FR/EN, études de cas,
+   notes, pages légales, flux RSS et cartes sociales) ;
+3. `npm run og` régénère les cartes, puis
+   `git diff --exit-code -- public/og/projects scripts/og-manifest.json`
+   échoue si une carte ou le manifeste a changé ;
+4. `npm run check:html`, `npm run check:links` et `npm run test:vercel`
+   contrôlent le HTML généré, les liens et les règles Vercel ;
+5. `npm run test:a11y` teste l’accessibilité, le clavier et les cibles tactiles ;
+6. `npm run test:quality` vérifie les budgets de performance et les captures
+   visuelles.
+
+Le build lance aussi `check-cv`, `check-bts`, `check-seo` (métadonnées, JSON-LD,
+sitemap, quatre pages légales en `noindex, follow` et hors sitemap, cartes
+1200 × 630) et `check-vercel`.
+
+Commandes locales :
 
 ```bash
-npm run check:html   # valide le HTML généré dans dist/
-npm run check:links  # vérifie les liens internes, routes, assets et ancres
-npm run check        # les deux contrôles
-npm run test:a11y    # axe + clavier, après un build
+npm run lint
+npm run og                 # régénère les cartes et le manifeste (Chrome requis)
+npm run og:check           # vérifie le manifeste et les cartes
+npm run bts:check          # vérifie que le dossier BTS correspond à ses sources
+npm run build              # vérifie les types puis construit dist/
+npm run check              # Vercel, HTML, liens et manifeste OG
+npm run seo:check          # métadonnées, JSON-LD, sitemap et cartes sociales
+npm run test:vercel        # règles et redirections Vercel
+npm run test:a11y          # axe, clavier et cibles tactiles, après un build
+npm run test:quality       # budgets de performance + captures visuelles
+npm run test:visual:update # met à jour les captures de référence
 ```
 
 Les tests d’accessibilité utilisent Playwright et axe-core. Ils couvrent
-l’accueil, une étude de cas et la 404, en clair et en sombre, sur mobile et
-bureau, puis la palette, la modale, le piège de focus et le retour du focus.
-La vitrine est aussi contrôlée en mouvement normal. Une violation WCAG A/AA
-fait échouer la CI.
+l’accueil, les quatre études de cas, l’index des notes et la note TBT, les
+mentions légales, la politique de confidentialité et la 404, en clair et en
+sombre, sur mobile et bureau, puis la palette, la modale, le piège de focus et le
+retour du focus. Des contrôles dédiés vérifient le code inline dans les six notes (FR/EN, sans
+débordement à 320 px) et la grille des trois notes (une colonne à 700 px, trois
+cartes de même hauteur à 768 px). La vitrine est aussi contrôlée en mouvement
+normal et les cibles tactiles mobiles des actions clés — pages, palette et
+modale — doivent mesurer au moins 44 px. Une violation WCAG A/AA fait échouer la
+CI.
 
 ```bash
-npx playwright install chromium  # une seule fois sur un poste local
+npx playwright install chromium webkit  # une seule fois sur un poste local
 npm run build
 npm run test:a11y
 ```
@@ -75,32 +124,46 @@ npm run test:a11y
 Le contrôle de liens est statique : il lit le HTML généré et les chaînes de
 `src/`. Les liens externes sont comptés mais jamais appelés. Les parcours
 palette, modale et focus sont automatisés ; les lecteurs d’écran et les liens
-externes restent à vérifier à la main.
+externes restent à vérifier à la main. Les captures visuelles échouent au-delà
+de 1 % de pixels différents.
 
 ## 🧱 Structure
 
 ```
 src/
   components/   sections, terminal, palette, dialogues
-  data/         textes FR/EN, projets, parcours
+  data/         textes FR/EN, projets, parcours, notes, mentions légales
   hooks/        thème, langue, état de l’interface
   index.css     tokens de design (Tailwind v4)
 scripts/
-  cv.css             styles communs des deux CV
-  cv-source.html     source imprimable française (A4)
-  cv-source-en.html  source imprimable anglaise (A4)
-  build-cv.mjs       export des deux PDF via Chrome
+  cv.css               styles communs des deux CV
+  cv-source.html       source imprimable française (A4)
+  cv-source-en.html    source imprimable anglaise (A4)
+  build-cv.mjs         export des deux PDF via Chrome
+  bts.css              styles du dossier BTS (A4, une page)
+  bts-source.html      source imprimable du dossier BTS
+  build-bts.mjs        export du PDF du dossier BTS via Chrome
+  build-case-html.mjs  pages d’études de cas statiques (FR/EN)
+  build-note-html.mjs  pages de notes statiques (FR/EN)
+  build-legal-html.mjs pages légales statiques (FR/EN)
+  build-feed.mjs       flux RSS FR/EN
+  build-og.mjs         cartes Open Graph 1200 × 630
+  og-manifest.mjs      empreintes des sources des cartes
+  check-*.mjs          liens, SEO, CV, dossier BTS, Vercel et cartes OG
 public/
   Thibault-Reverger-CV.pdf     CV français téléchargeable (nom stable)
   Thibault-Reverger-CV-EN.pdf  CV anglais (nom stable)
-  fonts/             Syne, Spline Sans Mono et Ranade, servies par le site
+  Thibault-Reverger-Dossier-BTS.pdf  dossier BTS d’une page (nom stable)
+  fonts/               Syne, Spline Sans Mono et Ranade, servies par le site
+  og/                  cartes Open Graph des projets et des notes
 ```
 
 ## 📈 Mesure
 
-- **Umami Cloud** : pages vues, 404, erreurs, et quatre événements de conversion —
+- **Umami Cloud** : pages vues, 404, erreurs, et quatre événements d’interface —
   `project-open`, `cv-download`, `contact` (copie de l’adresse ou client mail) et
-  `language-change`.
+  `language-change`. Le script n’est chargé qu’après un accord explicite,
+  modifiable depuis la politique de confidentialité ; DNT et GPC restent prioritaires.
 - **Vercel Speed Insights** : Core Web Vitals des vrais visiteurs, via
   `@vercel/speed-insights`. À activer aussi dans le tableau de bord Vercel
   (projet → Speed Insights → Enable).
