@@ -88,7 +88,13 @@ sur chaque pull request :
 
 Le build lance aussi `check-cv`, `check-bts`, `check-seo` (métadonnées, JSON-LD,
 sitemap, quatre pages légales en `noindex, follow` et hors sitemap, cartes
-1200 × 630) et `check-vercel`.
+1200 × 630) et `check-vercel`. Après Vite, `build-home-html.mjs` pré-rend le
+contenu de l’accueil (hero, projets, parcours, cap ingénieur, stack, contact et
+pied de page) dans `dist/index.html` et `dist/en/index.html` : Google et les
+lecteurs sans JavaScript lisent le texte complet. Quand JavaScript est
+disponible, ce repli reste masqué jusqu’au montage de React pour ne pas
+dégrader le LCP ni le temps de blocage du fil principal, puis réapparaît si
+un script échoue ou si React ne démarre pas.
 
 Commandes locales :
 
@@ -150,6 +156,7 @@ scripts/
   bts-source.html      source imprimable du dossier BTS
   build-bts.mjs        export du PDF du dossier BTS via Chrome
   build-case-html.mjs  pages d’études de cas statiques (FR/EN)
+  build-home-html.mjs  pré-rendu de l’accueil dans dist/ (FR/EN)
   build-note-html.mjs  pages de notes statiques (FR/EN)
   build-legal-html.mjs pages légales statiques (FR/EN)
   build-feed.mjs       flux RSS FR/EN

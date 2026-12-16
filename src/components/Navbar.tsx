@@ -6,6 +6,7 @@ import type { Project } from '../data/portfolio'
 import { useLanguage } from '../hooks/useLanguage'
 import { useScrolledAway } from '../hooks/useScrolledAway'
 import { useUiState } from '../hooks/useUiState'
+import { isPrerenderedHome } from '../lib/prerender'
 
 interface NavbarProps {
   /** Ouvre la modale du projet affiché dans l'îlot. */
@@ -70,7 +71,7 @@ export function Navbar({ onOpenProject }: NavbarProps) {
 
   return (
     <motion.div
-      initial={prefersReduced ? false : { opacity: 0, y: -8 }}
+      initial={prefersReduced || isPrerenderedHome ? false : { opacity: 0, y: -8 }}
       animate={{ opacity: isScrolledAway ? 0 : 1, y: isScrolledAway ? -12 : 0 }}
       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       aria-hidden={isScrolledAway || undefined}
