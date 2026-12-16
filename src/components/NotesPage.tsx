@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Clock, Rss } from 'lucide-react'
 
@@ -10,7 +9,6 @@ import { useTheme } from '../hooks/useTheme'
 import { findNote } from '../data/notes'
 import { findNoteMeta, notesMeta, notesUi } from '../data/notesMeta'
 import type { NoteMeta } from '../data/notesMeta'
-import { trackNotFound } from '../lib/analytics'
 import { caseStudyPath, feedPath, homePath, notePath, notesPath } from '../lib/routes'
 
 /** Date lisible, sans décalage de fuseau. */
@@ -112,10 +110,6 @@ export function NotesPage({ noteId }: { noteId: string | null }) {
     locale === 'fr'
       ? 'Lire cette note en anglais — EN'
       : 'Read this note in French — FR'
-
-  useEffect(() => {
-    if (isMissing) trackNotFound(window.location.pathname, 'route')
-  }, [isMissing])
 
   if (isMissing) {
     return (

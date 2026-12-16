@@ -17,7 +17,6 @@ import { SpatialMatrix } from './SpatialMatrix'
 import { projectIcons } from './projectVisuals'
 import { useLanguage } from '../hooks/useLanguage'
 import { useScrollProgress } from '../hooks/useScrollProgress'
-import { trackCvDownload } from '../lib/analytics'
 import type { Project } from '../data/portfolio'
 
 interface HeroProps {
@@ -26,7 +25,7 @@ interface HeroProps {
 }
 
 export function Hero({ onOpenProject }: HeroProps) {
-  const { content, locale } = useLanguage()
+  const { content } = useLanguage()
   const { profile, hero } = content
   const scene = hero.scene
   const featuredProject = content.projects.items.find(
@@ -231,7 +230,6 @@ export function Hero({ onOpenProject }: HeroProps) {
                     download
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => trackCvDownload(locale)}
                     className="btn btn-secondary tap-target w-full justify-center px-4 py-3 sm:px-5"
                   >
                     <Download className="size-4 shrink-0" aria-hidden="true" />

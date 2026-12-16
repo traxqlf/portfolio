@@ -35,7 +35,7 @@ interface ShowcaseStep {
 
 /**
  * Part du segment consacrée aux fondus, et avance du point de bascule sur le
- * segment. Ces proportions reproduisent exactement la scène à 4 projets.
+ * segment. Ces proportions reproduisent exactement la scène à quatre projets.
  */
 const FADE_IN = 0.12
 const FADE_OUT = 0.14
@@ -144,12 +144,10 @@ function projectProgressAt(progress: number, index: number, boundaries: number[]
 interface ShowcaseArtworkProps {
   project: Project
   accent: AccentStyles
-  /** `contain` garde la capture entière quand le châssis peut rétrécir. */
-  fit?: 'cover' | 'contain'
 }
 
 /** Contenu de l'écran : capture du projet, sinon repli dégradé + icône. */
-function ShowcaseArtwork({ project, accent, fit = 'cover' }: ShowcaseArtworkProps) {
+function ShowcaseArtwork({ project, accent }: ShowcaseArtworkProps) {
   const { content } = useLanguage()
   const [imageFailed, setImageFailed] = useState(false)
   // Le châssis téléphone préfère la capture portrait quand elle existe ; elle
@@ -164,11 +162,7 @@ function ShowcaseArtwork({ project, accent, fit = 'cover' }: ShowcaseArtworkProp
   const sizes =
     project.frame === 'phone'
       ? '(min-width: 1024px) 20rem, 50vw'
-      : project.frame === 'screen'
-        ? '(min-width: 1024px) 48rem, 90vw'
-        : project.portrait
-          ? '(min-width: 1024px) 26rem, 70vw'
-          : '(min-width: 1024px) 48rem, 90vw'
+      : '(min-width: 1024px) 48rem, 90vw'
   const Icon = projectIcons[project.icon]
 
   if (!imageSrc) {
@@ -193,9 +187,7 @@ function ShowcaseArtwork({ project, accent, fit = 'cover' }: ShowcaseArtworkProp
       alt={`${content.projects.previewAlt} ${project.title}`}
       sizes={sizes}
       onError={() => setImageFailed(true)}
-      className={
-        fit === 'contain' ? 'size-full object-contain' : 'size-full object-cover object-top'
-      }
+      className="size-full object-cover object-top"
     />
   )
 }
@@ -227,22 +219,10 @@ function ShowcaseFrame({ project, accent }: ShowcaseArtworkProps) {
     )
   }
 
-  // Chaque cadre reprend le format de sa capture (portrait 4:5, paysage 16:9)
-  // pour que l'aperçu ne soit jamais rogné. La fenêtre paysage occupe toute la
-  // colonne du visuel, le portrait reste compact.
-  const isPortrait = project.portrait === true
-
+  // La fenêtre reprend le format paysage de sa capture (16:9) et occupe
+  // toute la colonne du visuel.
   return (
-    /* Portrait : 741 × (900 px de capture + 36 px de barre de fenêtre).
-       La hauteur disponible pilote la largeur, à toutes les tailles, pour que
-       la fenêtre ne dépasse jamais la scène ni le sélecteur. */
-    <div
-      className={`flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-[0_40px_90px_-45px_rgba(0,0,0,0.6)] ${
-        isPortrait
-          ? 'aspect-[741/936] h-full max-h-full w-auto max-w-full lg:max-h-[min(60svh,30rem)]'
-          : 'max-h-full w-full max-w-3xl lg:max-h-[60svh]'
-      }`}
-    >
+    <div className="flex max-h-full w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-[0_40px_90px_-45px_rgba(0,0,0,0.6)] lg:max-h-[60svh]">
       {/* Barre de fenêtre macOS */}
       <div className="flex shrink-0 items-center gap-2 border-b border-line bg-elevated px-3 py-2 sm:px-3.5 sm:py-2.5">
         <div aria-hidden="true" className="flex items-center gap-1.5">
@@ -251,10 +231,8 @@ function ShowcaseFrame({ project, accent }: ShowcaseArtworkProps) {
           <span className="size-2.5 rounded-full bg-[#28c840]" />
         </div>
       </div>
-      {/* Portrait : la hauteur disponible pilote la largeur (rapport capture +
-          barre de fenêtre) et la capture reste entière plutôt que rognée. */}
-      <div className={`relative bg-canvas ${isPortrait ? 'min-h-0 flex-1' : 'aspect-video'}`}>
-        <ShowcaseArtwork project={project} accent={accent} fit={isPortrait ? 'contain' : 'cover'} />
+      <div className="relative aspect-video bg-canvas">
+        <ShowcaseArtwork project={project} accent={accent} />
       </div>
     </div>
   )
@@ -300,8 +278,8 @@ function ShowcaseLayer({
   )
   const copy = content.projects
   const accent = projectAccents[project.accentColor]
-  // Les captures paysage reçoivent une colonne plus large que les portraits.
-  const isWide = project.frame !== 'phone' && project.portrait !== true
+  // La capture téléphone reçoit une colonne plus étroite que les autres.
+  const isWide = project.frame !== 'phone'
 
   const opacity = useTransform(progress, step.fade.input, step.fade.output)
   /*

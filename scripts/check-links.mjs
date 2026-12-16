@@ -49,8 +49,8 @@ const redirects = new Map([
   ['/cv.pdf', '/Thibault-Reverger-CV.pdf'],
   ['/cv-en.pdf', '/Thibault-Reverger-CV-EN.pdf'],
   ['/en', '/en/'],
-  ['/api/lang', null],
 ])
+const apiEndpoints = new Set(['/api/lang', '/api/contact'])
 
 function fail(message) {
   problems.push(message)
@@ -164,7 +164,9 @@ function addLink(rawValue, origin, basePath = '/') {
   if (checked.has(label)) return
   checked.add(label)
 
-  if (path === '/cv.pdf' || path === '/cv-en.pdf' || path === '/en' || path === '/api/lang') {
+  if (apiEndpoints.has(path)) return
+
+  if (path === '/cv.pdf' || path === '/cv-en.pdf' || path === '/en') {
     checkRedirect(path, origin)
     return
   }

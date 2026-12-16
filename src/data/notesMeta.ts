@@ -9,7 +9,7 @@ import type { Locale, ProjectId } from './portfolio'
 
 export type NoteId = 'tbt-mobile' | 'csp' | 'accessibilite'
 
-export interface NotesUi {
+interface NotesUi {
   eyebrow: string
   indexTitle: string
   indexDescription: string
@@ -21,7 +21,6 @@ export interface NotesUi {
   relatedProjects: string
   relatedNotes: string
   rss: string
-  rssHint: string
   loading: string
 }
 
@@ -53,7 +52,6 @@ export const notesUi: Record<Locale, NotesUi> = {
     relatedProjects: 'Projets liés',
     relatedNotes: 'À lire ensuite',
     rss: 'Flux RSS',
-    rssHint: 'Recevoir les nouvelles notes dans un lecteur RSS.',
     loading: 'Chargement des notes…',
   },
   en: {
@@ -69,7 +67,6 @@ export const notesUi: Record<Locale, NotesUi> = {
     relatedProjects: 'Related projects',
     relatedNotes: 'Read next',
     rss: 'RSS feed',
-    rssHint: 'Get new notes in an RSS reader.',
     loading: 'Loading notes…',
   },
 }
@@ -91,14 +88,14 @@ export const notesMeta: Record<Locale, NoteMeta[]> = {
     {
       id: 'csp',
       date: '2026-12-02',
-      updatedAt: '2026-12-12',
+      updatedAt: '2026-12-15',
       readingMinutes: 6,
       title: 'Une CSP stricte sans casser le site',
       description:
         'Bloquer les scripts inline et les domaines tiers demande un inventaire précis. Voici la politique finale, les ressources auto-hébergées et les compromis qui restent.',
       relatedProjectIds: ['le-plein', 'pulseps4'],
       relatedNoteIds: ['tbt-mobile', 'accessibilite'],
-      keywords: ['sécurité', 'CSP', 'Vercel', 'polices', 'Umami'],
+      keywords: ['sécurité', 'CSP', 'Vercel', 'polices'],
     },
     {
       id: 'accessibilite',
@@ -108,7 +105,7 @@ export const notesMeta: Record<Locale, NoteMeta[]> = {
       title: 'Accessibilité : les détails qui changent l’usage',
       description:
         'Un site accessible ne se résume pas à des attributs ARIA. Retour sur le focus, le zoom, le clavier et les contrôles automatiques qui gardent ces acquis.',
-      relatedProjectIds: ['le-plein', 'trxqlf-autoclicker'],
+      relatedProjectIds: ['le-plein', 'tri-factures'],
       relatedNoteIds: ['tbt-mobile', 'csp'],
       keywords: ['accessibilité', 'clavier', 'focus', 'zoom', 'axe-core'],
     },
@@ -129,14 +126,14 @@ export const notesMeta: Record<Locale, NoteMeta[]> = {
     {
       id: 'csp',
       date: '2026-12-02',
-      updatedAt: '2026-12-12',
+      updatedAt: '2026-12-15',
       readingMinutes: 6,
       title: 'A strict CSP without breaking the site',
       description:
         'Blocking inline scripts and third-party domains needs a precise inventory. Here is the final policy, the self-hosted assets and the trade-offs that remain.',
       relatedProjectIds: ['le-plein', 'pulseps4'],
       relatedNoteIds: ['tbt-mobile', 'accessibilite'],
-      keywords: ['security', 'CSP', 'Vercel', 'fonts', 'Umami'],
+      keywords: ['security', 'CSP', 'Vercel', 'fonts'],
     },
     {
       id: 'accessibilite',
@@ -146,7 +143,7 @@ export const notesMeta: Record<Locale, NoteMeta[]> = {
       title: 'Accessibility: the details that change the experience',
       description:
         'An accessible site is more than ARIA attributes. A look at focus, zoom, keyboard use and the automated checks that keep these gains.',
-      relatedProjectIds: ['le-plein', 'trxqlf-autoclicker'],
+      relatedProjectIds: ['le-plein', 'tri-factures'],
       relatedNoteIds: ['tbt-mobile', 'csp'],
       keywords: ['accessibility', 'keyboard', 'focus', 'zoom', 'axe-core'],
     },

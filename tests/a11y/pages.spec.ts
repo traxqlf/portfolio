@@ -170,8 +170,9 @@ const PAGES: PageTarget[] = [
         page.getByRole('link', { name: /Lire la politique de confidentialité en anglais/ }),
       ).toBeVisible()
       await expect(
-        page.getByRole('heading', { level: 2, name: 'Mesure d’audience : votre choix' }),
+        page.getByRole('heading', { level: 2, name: 'Cookies et stockage local' }),
       ).toBeVisible()
+      await expect(page.locator('#analytics-choice')).toHaveCount(0)
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
         'content',
         'noindex, follow',
@@ -209,8 +210,9 @@ const PAGES: PageTarget[] = [
         page.getByRole('link', { name: /Read the privacy policy in French/ }),
       ).toBeVisible()
       await expect(
-        page.getByRole('heading', { level: 2, name: 'Analytics: your choice' }),
+        page.getByRole('heading', { level: 2, name: 'Cookies and local storage' }),
       ).toBeVisible()
+      await expect(page.locator('#analytics-choice')).toHaveCount(0)
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
         'content',
         'noindex, follow',
@@ -299,16 +301,8 @@ const PAGES: PageTarget[] = [
   caseStudyTarget('case study PulsePS4 EN', '/en/projects/pulseps4/', 'en'),
   caseStudyTarget('étude de cas cactMD FR', '/projets/cactmd/', 'fr'),
   caseStudyTarget('case study cactMD EN', '/en/projects/cactmd/', 'en'),
-  caseStudyTarget(
-    'étude de cas trxqlf AutoClicker FR',
-    '/projets/trxqlf-autoclicker/',
-    'fr',
-  ),
-  caseStudyTarget(
-    'case study trxqlf AutoClicker EN',
-    '/en/projects/trxqlf-autoclicker/',
-    'en',
-  ),
+  caseStudyTarget('étude de cas Tri Factures FR', '/projets/tri-factures/', 'fr'),
+  caseStudyTarget('case study Tri Factures EN', '/en/projects/tri-factures/', 'en'),
   {
     name: '404 EN',
     // Une vraie adresse anglaise inconnue, pas seulement le document 404 statique.

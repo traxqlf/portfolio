@@ -5,7 +5,6 @@ import { portfolioData } from '../data/portfolio'
 import type { Locale } from '../data/portfolio'
 import { LanguageContext } from '../hooks/useLanguage'
 import type { LanguageContextValue } from '../hooks/useLanguage'
-import { trackLanguageChange } from '../lib/analytics'
 import { ROUTE_CHANGE_EVENT } from '../lib/router'
 import {
   caseStudyPath,
@@ -48,7 +47,7 @@ function isLocale(value: string | null): value is Locale {
 
 /** Langue demandée par l'URL (`/en/` ou ancien `?lang=en`), sinon `null`. */
 function readUrlLocale(): Locale | null {
-      // Le paramètre explicite garde la priorité sur le chemin, y compris sur
+    // Le paramètre explicite garde la priorité sur le chemin, y compris sur
     // une étude de cas : `/projets/x/?lang=en` bascule bien en anglais.
     const value = new URLSearchParams(window.location.search).get('lang')
     if (isLocale(value)) return value
@@ -147,11 +146,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
           ? `${notesUi[locale].indexTitle} · ${content.profile.name}`
           : legal
             ? `${legal.title} · ${content.profile.name}`
-            : isUnknownCase || isUnknownNote
+            : isNotFound
               ? `${content.notFoundPage.title} · ${content.profile.name}`
-              : isUnknownPage
-                ? `${content.notFoundPage.title} · ${content.profile.name}`
-                : meta.title
+              : meta.title
     const description =
       study?.context ??
       project?.description ??
@@ -311,7 +308,6 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     hasChosenLocale.current = true
     const next = locale === 'fr' ? 'en' : 'fr'
     setLocaleState(next)
-    trackLanguageChange(next)
   }, [locale])
 
   const value = useMemo<LanguageContextValue>(

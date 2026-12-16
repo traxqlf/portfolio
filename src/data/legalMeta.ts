@@ -8,7 +8,7 @@ import type { Locale } from './portfolio'
 
 export type LegalPageKind = 'notice' | 'privacy'
 
-export interface LegalMeta {
+interface LegalMeta {
   eyebrow: string
   title: string
   footerLabel: string
@@ -30,7 +30,7 @@ export const legalMeta: Record<Locale, Record<LegalPageKind, LegalMeta>> = {
         'Éditeur, hébergement, propriété intellectuelle, licences et responsabilité du portfolio de Thibault Reverger.',
       loading: 'Chargement de la page…',
       updatedLabel: 'Dernière mise à jour',
-      updatedAt: '2026-12-15',
+      updatedAt: '2026-12-16',
       tocTitle: 'Sommaire',
       backHome: 'Retour à l’accueil',
     },
@@ -39,7 +39,7 @@ export const legalMeta: Record<Locale, Record<LegalPageKind, LegalMeta>> = {
       title: 'Politique de confidentialité',
       footerLabel: 'Confidentialité',
       description:
-        'Données personnelles, mesure d’audience, journaux techniques, stockage local et exercice des droits pour le portfolio de Thibault Reverger.',
+        'Données personnelles, mesures de performance, journaux techniques, stockage local et exercice des droits pour le portfolio de Thibault Reverger.',
       loading: 'Chargement de la page…',
       updatedLabel: 'Dernière mise à jour',
       updatedAt: '2026-12-15',
@@ -56,7 +56,7 @@ export const legalMeta: Record<Locale, Record<LegalPageKind, LegalMeta>> = {
         'Publisher, hosting, intellectual property, licences and liability for Thibault Reverger’s portfolio.',
       loading: 'Loading page…',
       updatedLabel: 'Last updated',
-      updatedAt: '2026-12-15',
+      updatedAt: '2026-12-16',
       tocTitle: 'Contents',
       backHome: 'Back to home',
     },
@@ -65,7 +65,7 @@ export const legalMeta: Record<Locale, Record<LegalPageKind, LegalMeta>> = {
       title: 'Privacy policy',
       footerLabel: 'Privacy',
       description:
-        'Personal data, analytics, technical logs, local storage and how to exercise your rights on Thibault Reverger’s portfolio.',
+        'Personal data, performance measurements, technical logs, local storage and how to exercise your rights on Thibault Reverger’s portfolio.',
       loading: 'Loading page…',
       updatedLabel: 'Last updated',
       updatedAt: '2026-12-15',

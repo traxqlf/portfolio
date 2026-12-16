@@ -167,10 +167,6 @@
     @apply text-muted hover:bg-elevated hover:text-ink;
   }
 
-  .icon-btn {
-    @apply inline-flex size-9 items-center justify-center rounded-full border border-control-line bg-surface text-muted transition-colors duration-200 hover:bg-elevated hover:text-ink;
-  }
-
   /*
    * Aperçu d'une fiche projet : un bandeau compact, recadré sur le haut de la
    * capture. La fiche entière défile dans le même flux ; l'image ne crée plus
@@ -297,7 +293,8 @@
   }
 
   /*
-   * Effet « tranche de verre » : un pixel de lumière ourle l'arête supérieure   * des surfaces translucides (fenêtre de code, modale, palette).
+   * Effet « tranche de verre » : un pixel de lumière ourle l'arête supérieure
+   * des surfaces translucides (fenêtre de code, modale, palette).
    * En mode clair, le filet blanc est doublé d'une teinte bleue : seul, il
    * disparaîtrait sur des panneaux eux-mêmes blancs.
    */
@@ -947,16 +944,6 @@ h2 {
 /* -------------------------------------------------------------------------- */
 
 /*
- * Sur les téléphones, les libellés ne tiennent pas sur une ligne : la
- * barre peut passer sur deux rangées centrées. Dans ce cas, la forme quitte la
- * pilule pour un rectangle arrondi, sinon les pastilles de la première rangée
- * dépasseraient de la courbe des extrémités.
- */
-/*
- * La hauteur suit le nombre de projets : un écran de défilement par projet.
- * Les valeurs à 4 projets restent 340svh et 400svh.
- */
-/*
  * Sections basses : le navigateur peut différer leur mise en page et leur
  * peinture tant qu'elles sont hors écran. La taille estimée évite un saut de
  * barre de défilement au premier passage ; les navigateurs qui ne connaissent
@@ -968,6 +955,10 @@ h2 {
   overflow-anchor: none;
 }
 
+/*
+ * La hauteur suit le nombre de projets : un écran de défilement par projet.
+ * Les valeurs à 4 projets restent 340svh et 400svh.
+ */
 .showcase-deferred {
   min-height: calc(var(--showcase-projects, 4) * 85svh);
 }
@@ -985,6 +976,12 @@ h2 {
   }
 }
 
+/*
+ * Sur les téléphones, les libellés ne tiennent pas sur une ligne : la
+ * barre peut passer sur deux rangées centrées. Dans ce cas, la forme quitte la
+ * pilule pour un rectangle arrondi, sinon les pastilles de la première rangée
+ * dépasseraient de la courbe des extrémités.
+ */
 @media (max-width: 30rem) {
   .showcase-pills {
     flex-wrap: wrap;
@@ -1012,16 +1009,9 @@ h2 {
 /* -------------------------------------------------------------------------- */
 
 /*
- * Sous 640 px de hauteur utile (téléphone en paysage, fenêtre réduite), la
- * narration et la maquette ne tiennent plus ensemble dans la scène épinglée.
- * On retire la phrase de description et on resserre le titre, plutôt que de
- * rogner le châssis par `overflow-hidden`. Uniquement sous `lg` : sur un
- * desktop peu haut, les deux colonnes restent côte à côte et tiennent.
- */
-/*
  * Paysage court : la colonne unique laisse la maquette minuscule. Le texte
  * passe à gauche et la maquette à droite, où elle peut utiliser toute la
- * hauteur de la scène.
+ * hauteur de la scène. La phrase de description est retirée pour tenir.
  */
 @media (max-width: 1023px) and (max-height: 640px) and (orientation: landscape) {
   .showcase-layer {
@@ -1046,14 +1036,17 @@ h2 {
   .showcase-visual-inner {
     justify-content: flex-start;
   }
-}
 
-@media (max-width: 1023px) and (max-height: 640px) and (orientation: landscape) {
   .showcase-copy-desc {
     display: none;
   }
 }
 
+/*
+ * Écrans peu hauts : le titre se resserre et la scène récupère des marges,
+ * plutôt que de rogner la maquette par `overflow-hidden`. Uniquement sous
+ * `lg` : sur un desktop peu haut, les deux colonnes restent côte à côte.
+ */
 @media (max-width: 1023px) and (max-height: 640px) {
   .showcase-copy-title {
     font-size: 1.4rem;

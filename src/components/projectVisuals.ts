@@ -1,4 +1,4 @@
-import { Fuel, Gamepad2, MousePointerClick, NotebookPen } from 'lucide-react'
+import { Fuel, Gamepad2, NotebookPen, ReceiptEuro } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 import type { ProjectAccent, ProjectIcon } from '../data/portfolio'
@@ -8,7 +8,7 @@ export const projectIcons: Record<ProjectIcon, LucideIcon> = {
   fuel: Fuel,
   gamepad: Gamepad2,
   markdown: NotebookPen,
-  cursor: MousePointerClick,
+  invoice: ReceiptEuro,
 }
 
 export interface AccentStyles {
@@ -79,17 +79,18 @@ export const projectAccents: Record<ProjectAccent, AccentStyles> = {
     scene: 'bg-[radial-gradient(closest-side,rgba(20,184,166,0.34),transparent_78%)]',
     surface: '[--spotlight-glow:rgba(20,184,166,0.22)] [--spotlight-ring:rgba(20,184,166,0.55)]',
   },
-  sky: {
-    preview: 'from-sky-500/15 via-blue-500/5 to-transparent',
-    icon: 'text-sky-700 dark:text-sky-400',
-    badge: 'border-sky-500/30 text-sky-700 dark:border-sky-400/30 dark:text-sky-300',
-    card: 'hover:border-sky-500/40 hover:shadow-lg hover:shadow-sky-500/10',
-    pill: 'border-sky-500/30 bg-sky-50/95 text-sky-700 dark:bg-sky-950/80 dark:text-sky-200',
-    bullet: 'bg-sky-500/12 text-sky-700 dark:text-sky-400',
-    bar: 'from-sky-500 via-blue-500 to-cyan-400',
-    glow: 'bg-sky-500/20',
-    scene: 'bg-[radial-gradient(closest-side,rgba(14,165,233,0.34),transparent_78%)]',
+  amber: {
+    preview: 'from-amber-500/15 via-orange-500/5 to-transparent',
+    icon: 'text-amber-700 dark:text-amber-400',
+    badge:
+      'border-amber-500/30 text-amber-700 dark:border-amber-400/30 dark:text-amber-300',
+    card: 'hover:border-amber-500/40 hover:shadow-lg hover:shadow-amber-500/10',
+    pill: 'border-amber-500/30 bg-amber-50/95 text-amber-700 dark:bg-amber-950/80 dark:text-amber-200',
+    bullet: 'bg-amber-500/12 text-amber-800 dark:text-amber-400',
+    bar: 'from-amber-500 via-orange-500 to-rose-500',
+    glow: 'bg-amber-500/20',
+    scene: 'bg-[radial-gradient(closest-side,rgba(245,158,11,0.34),transparent_78%)]',
     surface:
-      '[--spotlight-glow:rgba(14,165,233,0.22)] [--spotlight-ring:rgba(14,165,233,0.55)]',
+      '[--spotlight-glow:rgba(245,158,11,0.22)] [--spotlight-ring:rgba(245,158,11,0.55)]',
   },
 }

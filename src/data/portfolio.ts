@@ -10,7 +10,7 @@ export type Locale = 'fr' | 'en'
 /*                                  Profil                                    */
 /* -------------------------------------------------------------------------- */
 
-export interface Profile {
+interface Profile {
   /** Nom affiché dans le hero, la navbar et le footer. */
   name: string
   role: string
@@ -43,13 +43,13 @@ export const identity = {
 /*                                Navigation                                  */
 /* -------------------------------------------------------------------------- */
 
-export interface NavItem {
+interface NavItem {
   /** Identifiant de la section ciblée (ancre `#id`). */
   id: string
   label: string
 }
 
-export interface NavContent {
+interface NavContent {
   items: NavItem[]
 }
 
@@ -58,12 +58,12 @@ export interface NavContent {
 /* -------------------------------------------------------------------------- */
 
 /** Identifiant stable de catégorie : les libellés vivent dans la langue active. */
-export type ProjectCategory = 'web' | 'native'
-export type ProjectIcon = 'fuel' | 'gamepad' | 'markdown' | 'cursor'
+type ProjectCategory = 'web' | 'native'
+export type ProjectIcon = 'fuel' | 'gamepad' | 'markdown' | 'invoice'
 /** Signature chromatique d'un projet, déclinée par `projectVisuals`. */
-export type ProjectAccent = 'emerald' | 'blue' | 'teal' | 'sky'
+export type ProjectAccent = 'emerald' | 'blue' | 'teal' | 'amber'
 /** Châssis de la maquette affichée dans la vitrine pilotée au scroll. */
-export type ProjectFrame = 'phone' | 'screen' | 'window'
+type ProjectFrame = 'phone' | 'screen' | 'window'
 
 /** Champs non traduits : visuels, liens et stack technique. */
 interface ProjectBase {
@@ -71,7 +71,6 @@ interface ProjectBase {
   image?: string
   imageDark?: string
   mobileImage?: string
-  portrait?: boolean
   demoUrl?: string
   repoUrl: string
   icon: ProjectIcon
@@ -116,9 +115,9 @@ export interface Project extends ProjectBase, ProjectCopy {
   id: ProjectId
 }
 
-export type ProjectId = 'le-plein' | 'pulseps4' | 'cactmd' | 'trxqlf-autoclicker'
+export type ProjectId = 'le-plein' | 'pulseps4' | 'cactmd' | 'tri-factures'
 
-const projectOrder: ProjectId[] = ['le-plein', 'pulseps4', 'cactmd', 'trxqlf-autoclicker']
+const projectOrder: ProjectId[] = ['le-plein', 'pulseps4', 'cactmd', 'tri-factures']
 
 const projectBase: Record<ProjectId, ProjectBase> = {
   'le-plein': {
@@ -148,14 +147,12 @@ const projectBase: Record<ProjectId, ProjectBase> = {
     accentColor: 'teal',
     frame: 'window',
   },
-  'trxqlf-autoclicker': {
-    stack: ['Swift', 'SwiftUI', 'macOS'],
-    image: '/projects/autoclicker.png',
-    imageDark: '/projects/autoclicker-sombre.jpg',
-    portrait: true,
-    repoUrl: 'https://github.com/traxqlf/autocliker-for-macos-trxqlf',
-    icon: 'cursor',
-    accentColor: 'sky',
+  'tri-factures': {
+    stack: ['Python', 'PyWebView', 'SQLite', 'Factur-X', 'Excel'],
+    image: '/projects/tri-factures.jpg',
+    repoUrl: 'https://github.com/traxqlf/tri-factures',
+    icon: 'invoice',
+    accentColor: 'amber',
     frame: 'window',
   },
 }
@@ -168,7 +165,7 @@ function buildProjects(copy: Record<ProjectId, ProjectCopy>): Project[] {
 /*                        Scène d'arrivée (macOS / dev)                      */
 /* -------------------------------------------------------------------------- */
 
-export interface HeroScene {
+interface HeroScene {
   /** Mini-carte flottante du projet mis en avant. */
   featured: {
     eyebrow: string
@@ -184,7 +181,7 @@ export interface HeroScene {
   }
 }
 
-export interface HeroContent {
+interface HeroContent {
   projectsCta: string
   /** Positionnement CTI affiché en tête du premier écran. */
   positioning: string
@@ -212,7 +209,7 @@ export type HistoryMilestoneId =
 /** Les trois grandes étapes personnelles, seules à recevoir une grande carte. */
 export type PersonalMilestoneId = 'ms-2025' | 'ms-2026' | 'ms-2027'
 
-export interface TimelineHistoryMilestone {
+interface TimelineHistoryMilestone {
   id: HistoryMilestoneId
   year: string
   /** Libellé d'un mot affiché sous le médaillon. */
@@ -220,7 +217,7 @@ export interface TimelineHistoryMilestone {
 }
 
 /** Grande étape : année monumentale, statut, lieu, titre, phrase et tags. */
-export interface TimelinePersonalMilestone {
+interface TimelinePersonalMilestone {
   id: PersonalMilestoneId
   /** Année clé affichée en très grand dans la carte. */
   year: string
@@ -235,7 +232,7 @@ export interface TimelinePersonalMilestone {
 }
 
 /** Contexte compact (30 %) et parcours personnel (70 %). */
-export interface TimelineContent {
+interface TimelineContent {
   eyebrow: string
   title: string
   /** Deux lignes maximum, affichées sous le titre de la section. */
@@ -262,13 +259,14 @@ export interface TimelineContent {
 /** Trois pôles suffisent : les technologies secondaires restent dans le CV. */
 export type SkillPoleId = 'web-interfaces' | 'native-desktop' | 'versioning-deployment'
 
-/** Les sept outils retenus, répartis sur les trois pôles. */
+/** Les huit outils retenus, répartis sur les trois pôles. */
 export type SkillToolId =
   | 'react'
   | 'typescript'
   | 'tailwind'
   | 'swift-swiftui'
   | 'tauri-rust'
+  | 'python-pywebview'
   | 'git-github'
   | 'vercel'
 
@@ -279,11 +277,12 @@ const skillToolNames: Record<SkillToolId, string> = {
   tailwind: 'Tailwind CSS',
   'swift-swiftui': 'Swift & SwiftUI',
   'tauri-rust': 'Tauri & Rust',
+  'python-pywebview': 'Python & PyWebView',
   'git-github': 'Git & GitHub',
   vercel: 'Vercel',
 }
 
-export interface SkillTool {
+interface SkillTool {
   id: SkillToolId
   name: string
 }
@@ -319,8 +318,8 @@ const skillPoleBase: Record<SkillPoleId, SkillPoleBase> = {
   },
   'native-desktop': {
     index: '02',
-    tools: ['swift-swiftui', 'tauri-rust'],
-    projectIds: ['cactmd', 'trxqlf-autoclicker', 'pulseps4'],
+    tools: ['swift-swiftui', 'tauri-rust', 'python-pywebview'],
+    projectIds: ['cactmd', 'tri-factures', 'pulseps4'],
   },
   'versioning-deployment': {
     index: '03',
@@ -349,14 +348,14 @@ function buildSkillPoles(copy: Record<SkillPoleId, SkillPoleCopy>): SkillPole[] 
 }
 
 /** Bloc signature : la méthode de travail, en trois étapes. */
-export interface SkillWorkflow {
+interface SkillWorkflow {
   title: string
   description: string
   /** Trois étapes courtes, déjà numérotées dans le texte. */
   steps: string[]
 }
 
-export interface SkillsContent {
+interface SkillsContent {
   eyebrow: string
   title: string
   description: string
@@ -379,7 +378,7 @@ export type CapProofLink =
   | { kind: 'external'; href: string; label: string }
 
 /** Une preuve concrète du cap CTI : un repère chiffré, des faits et des liens. */
-export interface CapProof {
+interface CapProof {
   id: CapProofId
   /** Carte mise en avant sur les deux colonnes de la grille. */
   featured?: boolean
@@ -395,7 +394,7 @@ export interface CapProof {
   links?: CapProofLink[]
 }
 
-export interface CapEngineerContent {
+interface CapEngineerContent {
   eyebrow: string
   title: string
   description: string
@@ -415,7 +414,7 @@ export interface CapEngineerContent {
 /*                              Textes d'interface                            */
 /* -------------------------------------------------------------------------- */
 
-export interface TerminalContent {
+interface TerminalContent {
   /** Titre affiché dans la barre de la fenêtre. */
   windowTitle: string
   /** Invite affichée avant la saisie. */
@@ -444,7 +443,7 @@ export interface TerminalContent {
   copyFailed: string
 }
 
-export interface DockContent {
+interface DockContent {
   label: string
   top: string
   projects: string
@@ -458,7 +457,7 @@ export interface DockContent {
   theme: string
 }
 
-export interface ProjectsContent {
+interface ProjectsContent {
   eyebrow: string
   title: string
   description: string
@@ -466,7 +465,6 @@ export interface ProjectsContent {
   previewMobileAlt: string
   demo: string
   openDetail: string
-  viewDetail: string
   /** Action principale d'un projet : ouvre sa fiche de détail. */
   viewProject: string
   showcaseNav: string
@@ -499,7 +497,7 @@ export interface ProjectsContent {
   items: Project[]
 }
 
-export interface PaletteContent {
+interface PaletteContent {
   title: string
   placeholder: string
   empty: string
@@ -517,7 +515,7 @@ export interface PaletteContent {
   executeHint: string
 }
 
-export interface ContextMenuContent {
+interface ContextMenuContent {
   /** En-tête discret du menu. */
   header: string
   commandPalette: string
@@ -534,7 +532,7 @@ export interface ContextMenuContent {
 }
 
 /** Zones annotées en mode Blueprint, une étiquette par section. */
-export type BlueprintSection =
+type BlueprintSection =
   | 'hero'
   | 'projects'
   | 'timeline'
@@ -543,7 +541,7 @@ export type BlueprintSection =
   | 'contact'
   | 'footer'
 
-export interface BlueprintContent {
+interface BlueprintContent {
   /** Libellé de la commande qui active le mode (palette et menu contextuel). */
   enter: string
   /** Libellé de la commande qui le quitte. */
@@ -574,10 +572,34 @@ export interface MailTemplate {
  * Libellés de la fenêtre « Nouveau message », calquée sur le composeur d'Apple
  * Mail : en-têtes, zone de rédaction, modèles rapides et actions.
  */
-export interface ContactContent {
+interface ContactContent {
   eyebrow: string
   title: string
   description: string
+  /** Libellé accessible du formulaire de contact. */
+  formLabel: string
+  /** Bouton principal : envoie le message directement depuis le site. */
+  sendDirectButton: string
+  /** Libellé du bouton principal pendant l'envoi. */
+  sendingButton: string
+  /** Libellé du champ leurre invisible contre les robots. */
+  websiteLabel: string
+  /** Titre de la confirmation d'envoi direct. */
+  sentConfirmationTitle: string
+  /** Texte de la confirmation d'envoi direct. */
+  sentConfirmation: string
+  /** Message d'erreur quand l'envoi direct échoue. */
+  sendError: string
+  /** Message d'erreur quand trop d'envois ont été tentés. */
+  rateLimitError: string
+  /** Message d'erreur quand le message part trop vite après le chargement. */
+  tooFastError: string
+  /** Message d'erreur quand le message est vide ou trop court après nettoyage. */
+  validationError: string
+  /** Libellé du groupe des canaux de secours. */
+  fallbackLabel: string
+  /** Libellé court du lien mailto de secours. */
+  mailtoButton: string
   /** Badge de disponibilité affiché sous l'accroche. */
   availabilityLabel: string
   /** Délai de réponse annoncé dans le badge. */
@@ -600,7 +622,7 @@ export interface ContactContent {
   subjectLabel: string
   subjectPlaceholder: string
   bodyPlaceholder: string
-  /** Bouton principal : ouvre la messagerie par défaut de l'appareil via `mailto:`. */
+  /** Lien de secours : ouvre la messagerie par défaut de l'appareil via `mailto:`. */
   sendButton: string
   /** Raccourci vers l'éditeur Gmail Web prérempli. */
   gmailButton: string
@@ -622,7 +644,7 @@ export interface ContactContent {
   templates: MailTemplate[]
 }
 
-export interface FooterContent {
+interface FooterContent {
   /** Signature éditoriale : villes et pseudonyme. */
   signature: string
   rights: string
@@ -671,7 +693,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
     meta: {
       title: 'Thibault Reverger — Développeur Web & Logiciel',
       description:
-        'Portfolio de Thibault Reverger, développeur web et logiciel à Montpellier : React, TypeScript, applications natives macOS en SwiftUI et logiciels Rust / Tauri.',
+        'Portfolio de Thibault Reverger, développeur web et logiciel à Montpellier : React, TypeScript, applications macOS en SwiftUI, Rust / Tauri et Python / PyWebView.',
     },
     notFoundPage: {
       eyebrow: 'Erreur 404',
@@ -688,7 +710,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       cvUrl: '/Thibault-Reverger-CV.pdf',
       role: 'Développeur Web & Logiciel',
       intro:
-        'Étudiant en BTS SIO à Montpellier et développeur en alternance. Je conçois des applications web en React/TypeScript et des logiciels natifs sur macOS et Windows en Swift et Rust — par curiosité technique et pour résoudre des besoins concrets.',
+        'Étudiant en BTS SIO à Montpellier et développeur en alternance. Je conçois des applications web en React/TypeScript et des logiciels desktop sur macOS et Windows en Swift, Rust et Python/PyWebView — par curiosité technique et pour résoudre des besoins concrets.',
     },
     skipToContent: 'Aller au contenu',
     terminal: {
@@ -706,7 +728,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
         '  help         cette liste',
         '  whoami       profil et parcours',
         '  projects     les quatre projets',
-        '  open <nom>   ouvrir une fiche (leplein, pulseps4, cactmd, autoclicker)',
+        '  open <nom>   ouvrir une fiche (leplein, pulseps4, cactmd, trifactures)',
         '  stack        technologies par environnement',
         '  alternance   critères de recherche et mobilité',
         '  contact      email, copié automatiquement',
@@ -723,13 +745,14 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
         '  leplein      Le Plein — PWA React de prix de carburants',
         '  pulseps4     PulsePS4 — launcher PS4 en Tauri / Rust',
         '  cactmd       cactMD — éditeur Markdown natif SwiftUI',
-        '  autoclicker  AutoClicker — utilitaire macOS SwiftUI',
+        '  trifactures  Tri Factures — tri de factures en Python / PyWebView',
         '',
         'Ouvrir une fiche : open <nom>   (ex. open pulseps4)',
       ],
       stack: [
         'Web       React · TypeScript · Vite · Tailwind CSS',
         'Natif     Swift · SwiftUI · AppKit · Rust · Tauri v2',
+        'Python    PyWebView · SQLite · Factur-X · Excel',
         'Outils    Git · GitHub · Vercel',
       ],
       alternance: [
@@ -743,7 +766,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       blueprintOff: 'Mode Blueprint désactivé.',
       opening: 'Ouverture de la fiche {title}…',
       unknown: 'commande inconnue : {command}',
-      openUsage: 'usage : open <leplein | pulseps4 | cactmd | autoclicker>',
+      openUsage: 'usage : open <leplein | pulseps4 | cactmd | trifactures>',
       openUnknown: 'projet inconnu : {name}',
       copied: 'Adresse copiée dans le presse-papiers.',
       copyFailed: 'Copie impossible : presse-papiers indisponible.',
@@ -795,12 +818,11 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       eyebrow: 'Projets',
       title: 'Une sélection de projets',
       description:
-        'Des projets menés seul, du site vitrine au logiciel natif macOS. Les dépôts sont publics sous licence MIT, et chaque fiche détaille les choix techniques.',
+        'Des projets menés seul, du web au logiciel desktop. Les dépôts sont publics — trois sous licence MIT — et chaque fiche détaille les choix techniques.',
       previewAlt: 'Aperçu du projet',
       previewMobileAlt: 'Aperçu mobile du projet',
       demo: 'Démo en ligne',
       openDetail: 'Ouvrir le détail du projet',
-      viewDetail: 'Voir le détail',
       viewProject: 'Voir le projet',
       showcaseNav: 'Projets de la vitrine',
       closeDetail: 'Fermer le détail',
@@ -815,7 +837,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       mainConstraintTitle: 'Contrainte principale',
       limitationTitle: 'Ce qui ne marche pas encore',
       videoTitle: 'Aperçu vidéo',
-      videoNote: 'Montage de captures réelles, sans audio.',
+      videoNote: 'Captures réelles, sans audio.',
       sourceLabel: 'Voir la source',
       updatedLabel: 'Fiche mise à jour',
       constraintsTitle: 'Contraintes',
@@ -866,6 +888,13 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           ],
           "result": "La PWA est en ligne. Elle rassemble carte, filtres par carburant, calculateur et Plein malin, et son code source est publié sous licence MIT. Le projet m’a servi à travailler le chargement progressif, le cache et un algorithme de décision vérifié en intégration continue.",
           "limitation": "La carte n’est disponible hors connexion que pour les zones déjà consultées : les tuiles sont mises en cache 14 jours (300 max), les zones jamais ouvertes ne s’affichent pas. Plein malin suppose un aller-retour depuis votre position, mesure les distances à vol d’oiseau et ne compte pas le temps de trajet.",
+          "media": {
+            "src": "/projects/le-plein-apercu.mp4",
+            "poster": "/projects/le-plein-clair.jpg",
+            "captions": "/projects/le-plein-apercu.fr.vtt",
+            "label": "Aperçu visuel de Le Plein.",
+            "caption": "Montage de captures réelles de l’application « Le Plein. » (thèmes clair et sombre), sans audio."
+          },
           "role": "Solo — cadrage, architecture React/PWA, UI mobile, cache local, algorithme Plein malin, mise en ligne Vercel.",
           "updatedAt": "2026-12-15",
           "status": "En ligne"
@@ -900,8 +929,15 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           ],
           "result": "Le code source de l’application est publié sous licence MIT. Elle m’a permis de travailler le pont Rust ↔ WebView, la gestion du focus et l’intégration de plusieurs sources de jeux dans une seule interface.",
           "limitation": "Windows uniquement. L’exécutable n’est pas signé : SmartScreen demande une confirmation au premier lancement.",
+          "media": {
+            "src": "/projects/pulseps4-apercu.mp4",
+            "poster": "/projects/pulseps4.jpg",
+            "captions": "/projects/pulseps4-apercu.fr.vtt",
+            "label": "Aperçu visuel de PulsePS4",
+            "caption": "Capture réelle de PulsePS4 (interface de bureau), avec un léger zoom, sans audio."
+          },
           "role": "Solo — architecture Tauri/Rust, scan des bibliothèques, UI React, navigation manette, packaging Windows.",
-          "updatedAt": "2026-12-14",
+          "updatedAt": "2026-12-15",
           "status": "Licence MIT"
         },
         "cactmd": {
@@ -945,46 +981,45 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           "updatedAt": "2026-12-14",
           "status": "Licence MIT"
         },
-        "trxqlf-autoclicker": {
-          "context": "Répéter les mêmes clics à intervalle régulier est vite pénible. trxqlf AutoClicker est un utilitaire macOS minimal : intervalle précis, raccourcis globaux et aucune fenêtre superflue.",
+        "tri-factures": {
+          "context": "Une petite entreprise reçoit ses factures fournisseurs en PDF, entre boîtes mail et dossiers. Tri Factures lit chaque PDF, contrôle les montants et la TVA, range les factures et prépare le dossier du comptable, tout en laissant une validation humaine aux cas douteux.",
           "metric": {
-            "value": "3,8 Mo",
-            "label": "Archive macOS",
-            "source": "GitHub Releases v2.0 · 20 nov. 2026",
-            "sourceUrl": "https://github.com/traxqlf/autocliker-for-macos-trxqlf/releases/tag/v2.0"
+            "value": "87,7 %",
+            "label": "Couverture de src (mesure locale)",
+            "source": "README du dépôt · seuil CI 85 % · 16 déc. 2026",
+            "sourceUrl": "https://github.com/traxqlf/tri-factures/blob/main/README.md"
           },
-          "mainConstraint": "Tenir un intervalle court et régulier depuis n’importe quelle app, sans voler le focus.",
+          "mainConstraint": "Automatiser le tri sans jamais comptabiliser une facture douteuse ni perdre un document.",
           "constraints": [
-            "Respecter des intervalles courts sans bloquer l’interface.",
-            "Fonctionner depuis n’importe quelle application, avec des raccourcis globaux.",
-            "Rester léger et discret, sans dépendance lourde."
+            "Lire des PDF de formats variés : XML Factur-X d’abord, puis Gemini ou Claude si le XML est absent ou inutilisable.",
+            "Vérifier HT + TVA = TTC, le détail de la TVA par taux et les comptes associés (20 %, 10 %, 5,5 %, 2,1 %) avant toute comptabilisation.",
+            "Écarter les doublons sans rien supprimer : empreinte SHA-256 et ensemble fournisseur + numéro + type.",
+            "Préparer un dossier comptable complet (journal d’achats FEC, CSV, PDF, manifeste SHA-256) sans jamais casser l’ancien dossier en cas de panne.",
+            "Protéger les données locales : sauvegardes chiffrées AES-256-GCM, journaux sans secret et restauration vérifiée."
           ],
           "choices": [
             {
-              "title": "SwiftUI + CoreGraphics",
-              "body": "L’interface est native ; les événements de clic passent par CoreGraphics pour atteindre l’application active."
+              "title": "Python 3.12 + PyWebView",
+              "body": "La logique métier est en Python, l’interface HTML/CSS/JS tourne dans PyWebView. SQLite stocke les factures et openpyxl produit les classeurs Excel."
             },
             {
-              "title": "Raccourcis globaux",
-              "body": "Les raccourcis sont enregistrés au niveau système et déclenchent le cycle sans voler le focus."
+              "title": "Factur-X d’abord, IA en repli",
+              "body": "Le XML Factur-X présent dans le PDF est lu en priorité ; s’il manque ou est inutilisable, le PDF part chez Gemini (par défaut) ou Claude."
             },
             {
-              "title": "Réglages persistants",
-              "body": "L’intervalle et les options sont conservés localement, pour retrouver la même configuration au lancement."
+              "title": "Validation humaine",
+              "body": "Une facture douteuse, un destinataire, un SIREN ou un IBAN inhabituel, ou plus de 2 000 € TTC attend une décision dans l’interface : valider, corriger ou refuser. Un refus déplace le PDF, jamais à la poubelle."
+            },
+            {
+              "title": "Export comptable vérifié",
+              "body": "Le dossier comptable est construit à part, contrôlé, puis remplacé d’un seul coup. Chaque PDF copié est rouvert et comparé à son empreinte SHA-256 : une panne laisse l’ancien dossier intact."
             }
           ],
-          "result": "Le code source de l’utilitaire est publié sous licence MIT. Il m’a permis de travailler les événements système, les permissions macOS et une interface réduite à l’essentiel.",
-          "limitation": "macOS 14+ uniquement. macOS peut bloquer l’ouverture au premier lancement : il faut autoriser l’app dans Réglages Système › Confidentialité et sécurité.",
-          "media": {
-            "src": "/projects/autoclicker-apercu.mp4",
-            "poster": "/projects/autoclicker.png",
-            "captions": "/projects/autoclicker-apercu.fr.vtt",
-            "label": "Aperçu visuel de trxqlf AutoClicker",
-            "caption": "Montage de captures réelles de trxqlf AutoClicker (thèmes clair et sombre), sans audio."
-          },
-          "role": "Solo — UI SwiftUI, moteur CoreGraphics, raccourcis globaux, packaging macOS.",
-          "updatedAt": "2026-12-14",
-          "status": "Licence MIT"
+          "result": "Le dépôt public contient l’application complète, ses tests et sa CI sur macOS 14 et Windows Server 2022 : test d’intégration, pytest avec un seuil de couverture de 85 % (87,7 % mesurés localement), ruff et mypy. Une seconde tâche de CI, sur macOS 14, mène la revue visuelle Playwright avec axe-core. Le lot témoin de douze factures, toutes sous le seuil de 2 000 €, reste entièrement automatique.",
+          "limitation": "Tous les achats sont écrits sur le compte 606300 « Achats non stockés » et toute la TVA est mise en déductible : le comptable doit reclasser les pièces destinées à la revente. ecritures_fec.txt est un journal d’achats au format FEC, pas un FEC légal complet.",
+          "role": "Solo — pipeline Python (lecture, contrôle, classement, exports), validation humaine, interface PyWebView, sauvegardes chiffrées, tests et CI.",
+          "updatedAt": "2026-12-16",
+          "status": "Dépôt public"
         }
       },
       items: buildProjects({
@@ -1028,17 +1063,18 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
             'Recherche plein texte locale avec debounce et classement des résultats.',
           ],
         },
-        'trxqlf-autoclicker': {
-          title: 'trxqlf AutoClicker',
+        'tri-factures': {
+          title: 'Tri Factures',
           category: 'native',
           description:
-            'Utilitaire d’auto-clic moderne et léger, développé nativement pour macOS, avec intervalles personnalisables et raccourcis globaux.',
+            'Application macOS et Windows de tri de factures fournisseurs : lecture des PDF (Factur-X, Gemini ou Claude), contrôle des montants et de la TVA, validation humaine des cas douteux, classement et export comptable.',
           architecture:
-            'Utilitaire macOS en SwiftUI. Le moteur de répétition pilote des événements CoreGraphics (CGEvent) sur un timer dédié, les raccourcis globaux sont enregistrés auprès du système et l’interface reste volontairement légère.',
+            'Application desktop en Python 3.12 et PyWebView. La logique métier lit le XML Factur-X puis interroge Gemini ou Claude en repli, stocke les factures dans SQLite et remplit les classeurs Excel avec openpyxl. Le dossier comptable (journal d’achats FEC, CSV, PDF classés, manifeste SHA-256) est construit à part puis remplacé d’un bloc ; les sauvegardes sont chiffrées en AES-256-GCM.',
           highlights: [
-            'Intervalles à la milliseconde sans dérive, boucle calée sur un timer dédié.',
-            'Raccourcis globaux actifs même quand la fenêtre est en arrière-plan.',
-            'Mémorisation des positions de clic et réinitialisation propre des raccourcis.',
+            'Validation humaine : une facture douteuse ou de plus de 2 000 € TTC attend une décision (valider, corriger ou refuser).',
+            'Deux verrous anti-doublon : empreinte SHA-256 et ensemble fournisseur + numéro + type.',
+            'Contrôle de cohérence HT + TVA = TTC et de la ventilation de TVA par taux avant comptabilisation.',
+            'Sauvegardes chiffrées AES-256-GCM avec restauration vérifiée dans un dossier temporaire.',
           ],
         },
       }),
@@ -1081,8 +1117,8 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
             year: '2026',
             status: 'PRODUCTION',
             title: 'Lancement d’apps',
-            subtitle: 'Le Plein. · PulsePS4 · cactMD',
-            summary: 'Le Plein., PulsePS4 et cactMD en production.',
+            subtitle: 'Le Plein. · PulsePS4 · cactMD · Tri Factures',
+            summary: 'Le Plein., PulsePS4, cactMD et Tri Factures publiés.',
             tags: ['PWA', 'Tauri', 'SwiftUI'],
           },
           {
@@ -1108,7 +1144,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       targetDetail: 'En alternance, spécialisé en logiciel et IA.',
       steps: [
         { year: '2025', label: 'BTS SIO SLAM · Moto Axxe' },
-        { year: '2026', label: '4 applications livrées' },
+        { year: '2026', label: '4 applications publiées' },
         { year: '2027+', label: 'École d’ingénieurs CTI' },
       ],
       proofsLabel: 'Preuves concrètes',
@@ -1149,12 +1185,14 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
         {
           id: 'shipped',
           metric: '4',
-          metricLabel: 'applications livrées',
+          metricLabel: 'applications publiées',
           title: 'Des produits réels',
           description:
-            'Quatre applications menées seul, du cadrage au packaging, avec des dépôts publics sous licence MIT.',
-          details: ['Le Plein. en ligne · releases macOS et Windows publiées'],
-          projectIds: ['le-plein', 'pulseps4', 'cactmd', 'trxqlf-autoclicker'],
+            'Quatre applications menées seul, du cadrage au packaging, dont trois avec un dépôt public sous licence MIT.',
+          details: [
+            'Le Plein. en ligne · releases macOS et Windows publiées · Tri Factures sur GitHub',
+          ],
+          projectIds: ['le-plein', 'pulseps4', 'cactmd', 'tri-factures'],
         },
         {
           id: 'quality',
@@ -1225,7 +1263,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
         'native-desktop': {
           title: 'Natif & Desktop',
           description:
-            'Création d’utilitaires macOS natifs et de launchers desktop légers orientés performance.',
+            'Création d’applications natives macOS, de launchers et d’outils desktop orientés performance.',
         },
         'versioning-deployment': {
           title: 'Versioning & Déploiement',
@@ -1239,6 +1277,21 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       title: 'Une alternance, un projet, une idée ?',
       description:
         'Échanger autour d’un projet, d’une alternance ou d’une opportunité en ingénierie logicielle ? Écrivez-moi directement.',
+      formLabel: 'Formulaire de contact',
+      sendDirectButton: 'Envoyer le message',
+      sendingButton: 'Envoi en cours…',
+      websiteLabel: 'Site web (laisser vide)',
+      sentConfirmationTitle: 'Message envoyé',
+      sentConfirmation: 'Merci, votre message est bien parti. Je vous réponds sous 24–48 h.',
+      sendError:
+        'Le message n’a pas pu être envoyé. Réessayez dans un instant ou utilisez l’un des canaux ci-dessous.',
+      rateLimitError:
+        'Trop d’envois récents. Patientez quelques minutes ou utilisez l’un des canaux ci-dessous.',
+      tooFastError:
+        'Veuillez patienter un instant, puis cliquez à nouveau sur « Envoyer le message ».',
+      validationError: 'Votre message doit contenir au moins 10 caractères, espaces exclus.',
+      fallbackLabel: 'Ou envoyer autrement :',
+      mailtoButton: 'Messagerie',
       availabilityLabel: 'Disponible pour une alternance',
       responseTime: 'Réponse sous 24–48 h',
       copied: 'Copié ✓',
@@ -1269,7 +1322,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           label: 'Alternance',
           subject: 'Candidature — alternance en développement logiciel',
           body:
-            'Bonjour Thibault,\n\nJe vous contacte au sujet de votre recherche d’alternance. Votre parcours et vos projets, notamment vos utilitaires macOS, ont retenu mon attention.\n\nAuriez-vous un créneau pour un échange de quinze minutes cette semaine ? Ce serait un plaisir de vous présenter le poste et d’entendre vos attentes.\n\nBien cordialement,',
+            'Bonjour Thibault,\n\nJe vous contacte au sujet de votre recherche d’alternance. Votre parcours et vos projets, notamment Tri Factures, ont retenu mon attention.\n\nAuriez-vous un créneau pour un échange de quinze minutes cette semaine ? Ce serait un plaisir de vous présenter le poste et d’entendre vos attentes.\n\nBien cordialement,',
         },
         {
           id: 'engineering',
@@ -1344,7 +1397,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
     meta: {
       title: 'Thibault Reverger — Web & Software Developer',
       description:
-        'Portfolio of Thibault Reverger, web and software developer based in Montpellier: React, TypeScript, native macOS apps in SwiftUI, and Rust / Tauri software.',
+        'Portfolio of Thibault Reverger, web and software developer in Montpellier: React, TypeScript, macOS apps in SwiftUI, Rust / Tauri and Python / PyWebView.',
     },
     notFoundPage: {
       eyebrow: '404 error',
@@ -1361,7 +1414,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       cvUrl: '/Thibault-Reverger-CV-EN.pdf',
       role: 'Web & Software Developer',
       intro:
-        'BTS SIO student in Montpellier and developer on a work-study contract. I build React/TypeScript web applications and native software on macOS and Windows in Swift and Rust — out of technical curiosity and to solve concrete needs.',
+        'BTS SIO student in Montpellier and developer on a work-study contract. I build React/TypeScript web applications and desktop software on macOS and Windows in Swift, Rust and Python/PyWebView — out of technical curiosity and to solve concrete needs.',
     },
     skipToContent: 'Skip to content',
     terminal: {
@@ -1379,7 +1432,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
         '  help         this list',
         '  whoami       profile and background',
         '  projects     the four projects',
-        '  open <name>  open a project sheet (leplein, pulseps4, cactmd, autoclicker)',
+        '  open <name>  open a project sheet (leplein, pulseps4, cactmd, trifactures)',
         '  stack        technologies by environment',
         '  alternance   search criteria and mobility',
         '  contact      email, copied automatically',
@@ -1396,13 +1449,14 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
         '  leplein      Le Plein — React PWA for fuel prices',
         '  pulseps4     PulsePS4 — PS4 launcher built with Tauri / Rust',
         '  cactmd       cactMD — native SwiftUI Markdown editor',
-        '  autoclicker  AutoClicker — SwiftUI macOS utility',
+        '  trifactures  Tri Factures — invoice sorting in Python / PyWebView',
         '',
         'Open a sheet: open <name>   (e.g. open pulseps4)',
       ],
       stack: [
         'Web      React · TypeScript · Vite · Tailwind CSS',
         'Native   Swift · SwiftUI · AppKit · Rust · Tauri v2',
+        'Python   PyWebView · SQLite · Factur-X · Excel',
         'Tools    Git · GitHub · Vercel',
       ],
       alternance: [
@@ -1416,7 +1470,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       blueprintOff: 'Blueprint mode disabled.',
       opening: 'Opening {title}…',
       unknown: 'command not found: {command}',
-      openUsage: 'usage: open <leplein | pulseps4 | cactmd | autoclicker>',
+      openUsage: 'usage: open <leplein | pulseps4 | cactmd | trifactures>',
       openUnknown: 'unknown project: {name}',
       copied: 'Address copied to the clipboard.',
       copyFailed: 'Copy failed: clipboard unavailable.',
@@ -1468,12 +1522,11 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       eyebrow: 'Projects',
       title: 'Selected work',
       description:
-        'Projects built alone, from the showcase site to a native macOS app. The repositories are public under the MIT licence, and each project page details the technical choices.',
+        'Projects built alone, from the web to desktop software. The repositories are public — three under the MIT licence — and each project page details the technical choices.',
       previewAlt: 'Project preview',
       previewMobileAlt: 'Project mobile preview',
       demo: 'Live demo',
       openDetail: 'Open project details',
-      viewDetail: 'View details',
       viewProject: 'View project',
       showcaseNav: 'Showcase projects',
       closeDetail: 'Close project details',
@@ -1488,7 +1541,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       mainConstraintTitle: 'Main constraint',
       limitationTitle: 'What does not work yet',
       videoTitle: 'Video preview',
-      videoNote: 'Montage of real screenshots, no audio.',
+      videoNote: 'Real screenshots, no audio.',
       sourceLabel: 'View source',
       updatedLabel: 'Case study updated',
       constraintsTitle: 'Constraints',
@@ -1539,6 +1592,13 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           ],
           "result": "The PWA is live. It brings together a map, fuel filters, a calculator and Plein malin, and its source code is released under the MIT licence. The project let me work on progressive loading, caching and a decision algorithm verified in continuous integration.",
           "limitation": "The map is available offline only for areas already viewed: tiles are cached for 14 days (300 max), and areas never opened do not appear. Plein malin assumes a round trip from your position, measures distances as the crow flies and does not count travel time.",
+          "media": {
+            "src": "/projects/le-plein-apercu.mp4",
+            "poster": "/projects/le-plein-clair.jpg",
+            "captions": "/projects/le-plein-apercu.en.vtt",
+            "label": "Visual preview of Le Plein.",
+            "caption": "Montage of real screenshots from the “Le Plein.” app (light and dark themes), no audio."
+          },
           "role": "Solo — scoping, React/PWA architecture, mobile UI, local cache, Plein malin algorithm, Vercel deployment.",
           "updatedAt": "2026-12-15",
           "status": "Live"
@@ -1573,8 +1633,15 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           ],
           "result": "The source code of the app is released under the MIT licence. It let me work on the Rust ↔ WebView bridge, focus management and the integration of several game sources in one interface.",
           "limitation": "Windows only. The executable is not signed: SmartScreen asks for confirmation on first launch.",
+          "media": {
+            "src": "/projects/pulseps4-apercu.mp4",
+            "poster": "/projects/pulseps4.jpg",
+            "captions": "/projects/pulseps4-apercu.en.vtt",
+            "label": "Visual preview of PulsePS4",
+            "caption": "Real PulsePS4 screenshot (desktop interface), with a slight zoom, no audio."
+          },
           "role": "Solo — Tauri/Rust architecture, library scanning, React UI, gamepad navigation, Windows packaging.",
-          "updatedAt": "2026-12-14",
+          "updatedAt": "2026-12-15",
           "status": "MIT licence"
         },
         "cactmd": {
@@ -1618,46 +1685,45 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           "updatedAt": "2026-12-14",
           "status": "MIT licence"
         },
-        "trxqlf-autoclicker": {
-          "context": "Repeating the same clicks at a regular interval gets tedious. trxqlf AutoClicker is a minimal macOS utility: precise interval, global shortcuts and no unnecessary window.",
+        "tri-factures": {
+          "context": "A small company receives supplier invoices as PDFs, scattered across mailboxes and folders. Tri Factures reads each PDF, checks amounts and VAT, files the invoices and prepares the accountant’s folder, while leaving doubtful cases to a human decision.",
           "metric": {
-            "value": "3.8 MB",
-            "label": "macOS archive",
-            "source": "GitHub Releases v2.0 · 20 Nov 2026",
-            "sourceUrl": "https://github.com/traxqlf/autocliker-for-macos-trxqlf/releases/tag/v2.0"
+            "value": "87.7%",
+            "label": "src coverage (local measurement)",
+            "source": "Repository README · 85% CI threshold · 16 Dec 2026",
+            "sourceUrl": "https://github.com/traxqlf/tri-factures/blob/main/README.md"
           },
-          "mainConstraint": "Hold a short, regular interval from any app without stealing focus.",
+          "mainConstraint": "Automate sorting without ever posting a doubtful invoice or losing a document.",
           "constraints": [
-            "Honour short intervals without blocking the interface.",
-            "Work from any application through global shortcuts.",
-            "Stay light and discreet, without a heavy dependency."
+            "Read PDFs in varied formats: Factur-X XML first, then Gemini or Claude when the XML is missing or unusable.",
+            "Check HT + VAT = total, the VAT breakdown by rate and the matching accounts (20%, 10%, 5.5%, 2.1%) before any posting.",
+            "Reject duplicates without deleting anything: SHA-256 fingerprint and supplier + number + type key.",
+            "Build a complete accountant folder (FEC purchase journal, CSV, PDFs, SHA-256 manifest) without ever breaking the previous folder on failure.",
+            "Protect local data: AES-256-GCM encrypted backups, secret-free logs and verified restoration."
           ],
           "choices": [
             {
-              "title": "SwiftUI + CoreGraphics",
-              "body": "The interface is native; click events go through CoreGraphics to reach the active application."
+              "title": "Python 3.12 + PyWebView",
+              "body": "Business logic runs in Python; the HTML/CSS/JS interface runs in PyWebView. SQLite stores invoices and openpyxl produces the Excel workbooks."
             },
             {
-              "title": "Global shortcuts",
-              "body": "Shortcuts are registered at system level and trigger the cycle without stealing focus."
+              "title": "Factur-X first, AI as fallback",
+              "body": "The Factur-X XML inside the PDF is read first; if it is missing or unusable, the PDF goes to Gemini (by default) or Claude."
             },
             {
-              "title": "Persistent settings",
-              "body": "The interval and options are stored locally, so the same configuration returns at launch."
+              "title": "Human validation",
+              "body": "A doubtful invoice, an unusual recipient, SIREN or IBAN, or more than €2,000 incl. tax waits for a decision in the interface: validate, correct or reject. A reject moves the PDF, never to the bin."
+            },
+            {
+              "title": "Verified accounting export",
+              "body": "The accountant folder is built aside, checked, then swapped in one go. Every copied PDF is reopened and compared with its SHA-256 fingerprint: a failure leaves the previous folder intact."
             }
           ],
-          "result": "The source code of the utility is released under the MIT licence. It let me work on system events, macOS permissions and an interface reduced to the essentials.",
-          "limitation": "macOS 14+ only. macOS may block the first launch: the app must be allowed in System Settings › Privacy & Security.",
-          "media": {
-            "src": "/projects/autoclicker-apercu.mp4",
-            "poster": "/projects/autoclicker.png",
-            "captions": "/projects/autoclicker-apercu.en.vtt",
-            "label": "Visual preview of trxqlf AutoClicker",
-            "caption": "Montage of real trxqlf AutoClicker screenshots (light and dark themes), no audio."
-          },
-          "role": "Solo — SwiftUI UI, CoreGraphics engine, global shortcuts, macOS packaging.",
-          "updatedAt": "2026-12-14",
-          "status": "MIT licence"
+          "result": "The public repository contains the full application, its tests and CI on macOS 14 and Windows Server 2022: integration test, pytest with an 85% coverage threshold (87.7% measured locally), ruff and mypy. A second CI job on macOS 14 runs the Playwright visual review with axe-core. The 12-invoice reference batch, all below the €2,000 threshold, stays fully automatic.",
+          "limitation": "Every purchase is posted to account 606300 “Achats non stockés” and all VAT is marked deductible: the accountant must reclassify items meant for resale. ecritures_fec.txt is a purchase journal in FEC format, not a complete statutory FEC.",
+          "role": "Solo — Python pipeline (parsing, checks, filing, exports), human validation, PyWebView interface, encrypted backups, tests and CI.",
+          "updatedAt": "2026-12-16",
+          "status": "Public repository"
         }
       },
       items: buildProjects({
@@ -1701,17 +1767,18 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
             'Local full-text search with debounce and result ranking.',
           ],
         },
-        'trxqlf-autoclicker': {
-          title: 'trxqlf AutoClicker',
+        'tri-factures': {
+          title: 'Tri Factures',
           category: 'native',
           description:
-            'Modern, lightweight auto-clicker built natively for macOS, with customisable intervals and global shortcuts.',
+            'macOS and Windows app that sorts supplier invoices: PDF reading (Factur-X, Gemini or Claude), amount and VAT checks, human validation for doubtful cases, filing and accounting export.',
           architecture:
-            'SwiftUI macOS utility. The repeat engine drives CoreGraphics events (CGEvent) on a dedicated timer, global shortcuts are registered with the system and the UI stays deliberately light.',
+            'Desktop app in Python 3.12 and PyWebView. The business logic reads Factur-X XML then falls back to Gemini or Claude, stores invoices in SQLite and fills the Excel workbooks with openpyxl. The accountant folder (FEC purchase journal, CSV, filed PDFs, SHA-256 manifest) is built aside then swapped in one go; backups are encrypted with AES-256-GCM.',
           highlights: [
-            'Millisecond intervals without drift, loop paced by a dedicated timer.',
-            'Global shortcuts active even when the window is in the background.',
-            'Click positions remembered and shortcuts cleanly reset.',
+            'Human validation: a doubtful invoice or one above €2,000 incl. tax waits for a decision (validate, correct or reject).',
+            'Two duplicate locks: SHA-256 fingerprint and supplier + number + type key.',
+            'HT + VAT = total and VAT breakdown by rate checked before posting.',
+            'AES-256-GCM encrypted backups with restoration verified in a temporary folder.',
           ],
         },
       }),
@@ -1754,8 +1821,8 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
             year: '2026',
             status: 'PRODUCTION',
             title: 'Apps launched',
-            subtitle: 'Le Plein. · PulsePS4 · cactMD',
-            summary: 'Le Plein., PulsePS4 and cactMD ship to production.',
+            subtitle: 'Le Plein. · PulsePS4 · cactMD · Tri Factures',
+            summary: 'Le Plein., PulsePS4, cactMD and Tri Factures ship to production.',
             tags: ['PWA', 'Tauri', 'SwiftUI'],
           },
           {
@@ -1781,7 +1848,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       targetDetail: 'Work-study, focused on software and AI.',
       steps: [
         { year: '2025', label: 'BTS SIO SLAM · Moto Axxe' },
-        { year: '2026', label: '4 apps shipped' },
+        { year: '2026', label: '4 apps published' },
         { year: '2027+', label: 'CTI engineering school' },
       ],
       proofsLabel: 'Concrete evidence',
@@ -1822,12 +1889,12 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
         {
           id: 'shipped',
           metric: '4',
-          metricLabel: 'apps shipped',
+          metricLabel: 'apps published',
           title: 'Real products',
           description:
-            'Four applications built alone, from scoping to packaging, with public repositories under the MIT licence.',
-          details: ['Le Plein. live · macOS and Windows releases published'],
-          projectIds: ['le-plein', 'pulseps4', 'cactmd', 'trxqlf-autoclicker'],
+            'Four applications built alone, from scoping to packaging, three of which have a public repository under the MIT licence.',
+          details: ['Le Plein. live · macOS and Windows releases published · Tri Factures on GitHub'],
+          projectIds: ['le-plein', 'pulseps4', 'cactmd', 'tri-factures'],
         },
         {
           id: 'quality',
@@ -1901,7 +1968,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
         'native-desktop': {
           title: 'Native & Desktop',
           description:
-            'Creating native macOS utilities and lightweight, performance-focused desktop launchers.',
+            'Building native macOS apps, launchers and performance-focused desktop tools.',
         },
         'versioning-deployment': {
           title: 'Versioning & Deployment',
@@ -1914,6 +1981,22 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       title: 'A work-study contract, a project, an idea?',
       description:
         'A project, a work-study contract or an opportunity in software engineering? Write to me directly.',
+      formLabel: 'Contact form',
+      sendDirectButton: 'Send message',
+      sendingButton: 'Sending…',
+      websiteLabel: 'Website (leave blank)',
+      sentConfirmationTitle: 'Message sent',
+      sentConfirmation:
+        'Thank you, your message has been sent. I will reply within 24–48 hours.',
+      sendError:
+        'The message could not be sent. Try again in a moment or use one of the channels below.',
+      rateLimitError:
+        'Too many recent attempts. Wait a few minutes or use one of the channels below.',
+      tooFastError:
+        'Please wait a moment, then click “Send message” again.',
+      validationError: 'Your message must contain at least 10 characters, excluding spaces.',
+      fallbackLabel: 'Or send another way:',
+      mailtoButton: 'Mail app',
       availabilityLabel: 'Available for a work-study contract',
       responseTime: 'Reply within 24–48 h',
       copied: 'Copied ✓',
@@ -1944,7 +2027,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           label: 'Work-study',
           subject: 'Application — work-study in software development',
           body:
-            "Hello Thibault,\n\nI'm reaching out about your search for a work-study contract. Your background and projects, especially your macOS utilities, caught my attention.\n\nWould you have fifteen minutes this week for a quick call? I'd be glad to walk you through the role and hear what you're looking for.\n\nBest regards,",
+            "Hello Thibault,\n\nI'm reaching out about your search for a work-study contract. Your background and projects, especially Tri Factures, caught my attention.\n\nWould you have fifteen minutes this week for a quick call? I'd be glad to walk you through the role and hear what you're looking for.\n\nBest regards,",
         },
         {
           id: 'engineering',

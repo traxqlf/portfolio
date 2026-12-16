@@ -48,7 +48,7 @@ export function personSchema(locale) {
       addressCountry: 'FR',
     },
     sameAs: [data.profile.githubUrl, data.profile.linkedinUrl],
-    knowsAbout: ['React', 'TypeScript', 'Swift', 'SwiftUI', 'Rust', 'Tauri', 'Tailwind CSS', 'Vite'],
+    knowsAbout: ['React', 'TypeScript', 'Python', 'Swift', 'SwiftUI', 'Rust', 'Tauri', 'Tailwind CSS', 'Vite'],
     knowsLanguage: ['fr', 'en'],
   }
 }
@@ -58,7 +58,7 @@ const APPLICATION_META = {
   'le-plein': { category: 'TravelApplication', operatingSystem: 'Web' },
   pulseps4: { category: 'UtilitiesApplication', operatingSystem: 'Windows, macOS, Linux' },
   cactmd: { category: 'DeveloperApplication', operatingSystem: 'macOS' },
-  'trxqlf-autoclicker': { category: 'UtilitiesApplication', operatingSystem: 'macOS' },
+  'tri-factures': { category: 'BusinessApplication', operatingSystem: 'macOS, Windows' },
 }
 
 /**

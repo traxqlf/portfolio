@@ -277,7 +277,7 @@ function checkCsp(csp) {
 
   exactDirective('default-src', "'self'")
 
-  requireSources('script-src', ["'self'", "'unsafe-inline'", 'https://cloud.umami.is'])
+  requireSources('script-src', ["'self'", "'unsafe-inline'"])
   rejectSources('script-src', [
     '*',
     'http:',
@@ -286,29 +286,35 @@ function checkCsp(csp) {
     'blob:',
     "'unsafe-eval'",
     "'wasm-unsafe-eval'",
+    'https://cloud.umami.is',
+    'https://gateway.umami.is',
   ])
 
   requireSources('style-src', ["'self'", "'unsafe-inline'"])
   rejectSources('style-src', ['*', 'http:', 'https:'])
 
-  requireSources('img-src', [
-    "'self'",
-    'data:',
-    'blob:',
+  requireSources('img-src', ["'self'", 'data:', 'blob:'])
+  // Les logos sont copiés dans public/ : aucun domaine d'image tiers.
+  rejectSources('img-src', [
+    '*',
+    'http:',
+    'https:',
+    'https://upload.wikimedia.org',
+    'https://cloud.umami.is',
     'https://gateway.umami.is',
   ])
-  // Les logos sont copiés dans public/ : aucun domaine d'image tiers.
-  rejectSources('img-src', ['*', 'http:', 'https:', 'https://upload.wikimedia.org'])
 
   requireSources('font-src', ["'self'"])
   rejectSources('font-src', ['*', 'http:', 'https:'])
 
-  requireSources('connect-src', [
-    "'self'",
-    'https://gateway.umami.is',
+  requireSources('connect-src', ["'self'"])
+  rejectSources('connect-src', [
+    '*',
+    'http:',
+    'https:',
     'https://cloud.umami.is',
+    'https://gateway.umami.is',
   ])
-  rejectSources('connect-src', ['*', 'http:', 'https:'])
 
   exactDirective('object-src', "'none'")
   exactDirective('base-uri', "'self'")

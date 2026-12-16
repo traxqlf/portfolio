@@ -12,7 +12,7 @@ export function homePath(locale: Locale): string {
 }
 
 /** Accueil, dans l'une ou l'autre langue, y compris l'accès direct au HTML. */
-export function isHomePath(pathname: string): boolean {
+function isHomePath(pathname: string): boolean {
   return (
     pathname === '/' ||
     pathname === '/en' ||
@@ -63,18 +63,18 @@ export function projectsPath(locale: Locale): string {
   return `${homePath(locale)}#projects`
 }
 
-export interface CaseStudyRoute {
+interface CaseStudyRoute {
   projectId: string
   locale: Locale
 }
 
-export interface NotesRoute {
+interface NotesRoute {
   /** `null` pour l'index des notes. */
   noteId: string | null
   locale: Locale
 }
 
-export interface LegalRoute {
+interface LegalRoute {
   locale: Locale
   kind: LegalPageKind
 }

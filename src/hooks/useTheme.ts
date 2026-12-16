@@ -34,7 +34,7 @@ function applyTheme(theme: Theme): void {
   }
 }
 
-export interface UseThemeResult {
+interface UseThemeResult {
   theme: Theme
   toggleTheme: () => void
 }

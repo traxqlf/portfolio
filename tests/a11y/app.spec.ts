@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const projects = ['Le Plein.', 'PulsePS4', 'cactMD', 'trxqlf AutoClicker'] as const
+const projects = ['Le Plein.', 'PulsePS4', 'cactMD', 'Tri Factures'] as const
 
 for (const project of projects) {
   test(`fiche projet : un seul défilement, un aperçu compact et une fermeture accessible — ${project}`, async ({

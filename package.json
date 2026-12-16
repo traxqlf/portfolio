@@ -33,6 +33,7 @@
     "check:production": "node scripts/check-production.mjs",
     "wait:production": "node scripts/wait-for-production.mjs",
     "test:vercel": "node --test scripts/check-vercel.test.mjs",
+    "test:contact": "node --test scripts/contact.test.mjs",
     "check": "npm run check:vercel && npm run check:html && npm run check:links && npm run og:check",
     "test:a11y": "playwright test",
     "test:quality": "playwright test --config=playwright.quality.config.ts",

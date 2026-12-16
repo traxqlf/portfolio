@@ -13,7 +13,7 @@ import type { NoteId, NoteMeta } from './notesMeta.ts'
  * `notesMeta.ts`.
  */
 
-export interface NoteSection {
+interface NoteSection {
   title: string
   paragraphs: string[]
   bullets?: string[]
@@ -83,13 +83,13 @@ const noteContent: Record<
     },
     csp: {
       intro:
-        'Une Content Security Policy utile n’est pas une ligne copiée dans un en-tête. C’est un inventaire de tout ce que la page charge, puis une décision pour chaque origine. La première version stricte a cassé les logos, les polices et l’analytics. La version finale est plus petite, plus locale, et vérifiée au build.',
+        'Une Content Security Policy utile n’est pas une ligne copiée dans un en-tête. C’est un inventaire de tout ce que la page charge, puis une décision pour chaque origine. La première version stricte a cassé les logos et les polices. La version finale est plus petite, plus locale, et vérifiée au build.',
       sections: [
         {
           title: 'Partir de ce qui casse',
           paragraphs: [
-            'La politique initiale était simple : `default-src \'self\'`. Elle a révélé trois dépendances cachées. Les logos venaient de Wikimedia, les polices de Google, et l’analytics d’Umami. Chaque domaine ajouté à la hâte aurait annulé l’intérêt de la politique.',
-            'Le choix a été de rapatrier ce qui peut l’être. Les cinq logos utilisés sont copiés en SVG dans `public/logos/`. Les polices sont auto-hébergées et préchargées. Umami reste le seul service tiers, avec deux origines explicites : le script et la collecte.',
+            'La politique initiale était simple : `default-src \'self\'`. Elle a révélé deux dépendances cachées. Les logos venaient de Wikimedia et les polices de Google. Chaque domaine ajouté à la hâte aurait annulé l’intérêt de la politique.',
+            'Le choix a été de rapatrier ce qui peut l’être. Les cinq logos utilisés sont copiés en SVG dans `public/logos/`. Les polices sont auto-hébergées et préchargées. Le site ne charge plus aucun script ni aucune requête vers un domaine tiers : tout est servi depuis son propre domaine.',
           ],
         },
         {
@@ -101,7 +101,7 @@ const noteContent: Record<
           code: {
             label: 'vercel.json — l’en-tête',
             content:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://gateway.umami.is; font-src 'self'; connect-src 'self' https://gateway.umami.is https://cloud.umami.is; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+              "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
           },
         },
         {
@@ -174,7 +174,7 @@ const noteContent: Record<
           paragraphs: [
             'Il n’y a pas eu de test avec un lecteur d’écran physique ni sur un vrai téléphone. Les parcours au clavier sont vérifiés dans Chromium, et la fiche projet aussi dans WebKit. Un test à 200 % de zoom et un test avec VoiceOver ou NVDA restent nécessaires pour valider le zoom, les annonces et le rythme de navigation.',
             'Le dock masqué au défilement est un compromis : il libère la lecture, mais il faut remonter pour le retrouver. Le lien d’évitement et les raccourcis clavier compensent en partie. La prochaine étape est un test utilisateur, pas un nouvel attribut ARIA.',
-            'La démarche est la même que pour [le TBT mobile](/notes/tbt-mobile/) : reproduire, mesurer, corriger la cause, puis garder un contrôle. Le [projet Le Plein](/projets/le-plein/) et [l’AutoClicker](/projets/trxqlf-autoclicker/) servent de cas concrets pour ces parcours.',
+            'La démarche est la même que pour [le TBT mobile](/notes/tbt-mobile/) : reproduire, mesurer, corriger la cause, puis garder un contrôle. Le [projet Le Plein](/projets/le-plein/) et [Tri Factures](/projets/tri-factures/) servent de cas concrets pour ces parcours.',
           ],
         },
       ],
@@ -233,13 +233,13 @@ const noteContent: Record<
     },
     csp: {
       intro:
-        'A useful Content Security Policy is not a line copied into a header. It is an inventory of everything the page loads, then a decision for each origin. The first strict version broke logos, fonts and analytics. The final one is smaller, more local, and checked at build time.',
+        'A useful Content Security Policy is not a line copied into a header. It is an inventory of everything the page loads, then a decision for each origin. The first strict version broke logos and fonts. The final one is smaller, more local, and checked at build time.',
       sections: [
         {
           title: 'Start with what breaks',
           paragraphs: [
-            'The initial policy was simple: `default-src \'self\'`. It exposed three hidden dependencies. Logos came from Wikimedia, fonts from Google, and analytics from Umami. Every domain added in a hurry would have defeated the purpose.',
-            'The choice was to bring back what could be local. The five logos in use are copied as SVG into `public/logos/`. Fonts are self-hosted and preloaded. Umami remains the only third party, with two explicit origins: the script and the collection endpoint.',
+            'The initial policy was simple: `default-src \'self\'`. It exposed two hidden dependencies. Logos came from Wikimedia and fonts from Google. Every domain added in a hurry would have defeated the purpose.',
+            'The choice was to bring back what could be local. The five logos in use are copied as SVG into `public/logos/`. Fonts are self-hosted and preloaded. The site no longer loads any script or makes any request to a third-party domain: everything is served from its own domain.',
           ],
         },
         {
@@ -251,7 +251,7 @@ const noteContent: Record<
           code: {
             label: 'vercel.json — the header',
             content:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://gateway.umami.is; font-src 'self'; connect-src 'self' https://gateway.umami.is https://cloud.umami.is; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+              "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
           },
         },
         {
@@ -324,7 +324,7 @@ const noteContent: Record<
           paragraphs: [
             'There was no test with a physical screen reader or a real phone. Keyboard paths are checked in Chromium, and the case study also in WebKit. A 200% zoom test and a test with VoiceOver or NVDA are still needed to validate zoom, announcements and navigation rhythm.',
             'The dock hiding on scroll is a trade-off: it frees reading space, but you must scroll up to find it again. The skip link and keyboard shortcuts partly compensate. The next step is a user test, not another ARIA attribute.',
-            'The approach is the same as for [mobile TBT](/en/notes/tbt-mobile/): reproduce, measure, fix the cause, then keep a check. [Le Plein](/en/projects/le-plein/) and [AutoClicker](/en/projects/trxqlf-autoclicker/) are concrete cases for these paths.',
+            'The approach is the same as for [mobile TBT](/en/notes/tbt-mobile/): reproduce, measure, fix the cause, then keep a check. [Le Plein](/en/projects/le-plein/) and [Tri Factures](/en/projects/tri-factures/) are concrete cases for these paths.',
           ],
         },
       ],

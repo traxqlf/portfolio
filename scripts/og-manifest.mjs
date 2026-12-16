@@ -4,7 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 /** Fichiers qui changent le contenu ou l'apparence des cartes. */
-export const ogSources = [
+const ogSources = [
   'scripts/build-og.mjs',
   'src/data/notesMeta.ts',
   'src/data/portfolio.ts',
@@ -21,7 +21,7 @@ export const ogCardDirs = ['public/og/projects', 'public/og/notes']
 const textExtensions = new Set(['.mjs', '.ts', '.tsx'])
 
 /** Empreinte SHA-256 d'une source ; les fins de ligne des fichiers texte sont normalisées. */
-export async function hashOgSource(relativePath) {
+async function hashOgSource(relativePath) {
   const raw = await readFile(path.join(ogRoot, relativePath))
   const content = textExtensions.has(path.extname(relativePath))
     ? Buffer.from(raw.toString('utf8').replaceAll('\r\n', '\n'))

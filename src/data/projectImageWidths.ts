@@ -1,13 +1,5 @@
 // Généré : largeurs des variantes WebP de chaque capture (public/projects).
 export const projectImageWidths: Record<string, number[]> = {
-  "/projects/autoclicker-sombre.jpg": [
-    480,
-    741
-  ],
-  "/projects/autoclicker.png": [
-    480,
-    741
-  ],
   "/projects/cactmd-clair.jpg": [
     480,
     800,
@@ -35,5 +27,11 @@ export const projectImageWidths: Record<string, number[]> = {
     800,
     1200,
     1400
+  ],
+  "/projects/tri-factures.jpg": [
+    480,
+    800,
+    1200,
+    1440
   ]
 }

@@ -28,7 +28,6 @@ import { useTheme } from './hooks/useTheme'
 import { legalMeta } from './data/legalMeta'
 import type { LegalPageKind } from './data/legalMeta'
 import { notesUi } from './data/notesMeta'
-import { trackNotFound, trackProjectOpen } from './lib/analytics'
 import { usePathname } from './lib/router'
 import { isUnknownPath, parseCaseStudyPath, parseLegalPath, parseNotesPath } from './lib/routes'
 
@@ -51,7 +50,6 @@ function HomePage() {
   const isDialogOpen = selectedProject !== null || isPaletteOpen
 
   const openProject = useCallback((project: Project) => {
-    trackProjectOpen(project.id)
     setIsPaletteOpen(false)
     setSelectedProject(project)
   }, [])
@@ -304,12 +302,6 @@ export default function App() {
   const legalRoute = parseLegalPath(pathname)
   const isUnknownRoute = isUnknownPath(pathname)
   const hasMounted = useRef(false)
-
-  // Les adresses inconnues affichent une vraie page 404 et sont signalées
-  // pour repérer les liens entrants cassés.
-  useEffect(() => {
-    if (isUnknownRoute) trackNotFound(pathname, 'route')
-  }, [isUnknownRoute, pathname])
 
   // Après une navigation React, le clavier et les lecteurs d'écran arrivent
   // directement sur le contenu de la nouvelle page.

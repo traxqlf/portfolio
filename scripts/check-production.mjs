@@ -23,7 +23,7 @@ const SECURITY_HEADERS = new Set([
   'x-frame-options',
 ])
 const PAGES = ['/', '/projets/le-plein/']
-const PROJECT_IDS = ['le-plein', 'pulseps4', 'cactmd', 'trxqlf-autoclicker']
+const PROJECT_IDS = ['le-plein', 'pulseps4', 'cactmd', 'tri-factures']
 
 let failed = false
 
