@@ -68,23 +68,26 @@ Sa source est `scripts/bts-source.html` avec `scripts/bts.css`. `npm run bts` ex
 
 ## ✅ Contrôles automatiques
 
-La CI (`.github/workflows/checks.yml`) s’exécute sur chaque push sur `main` et
-sur chaque pull request :
+Le workflow léger (`.github/workflows/checks.yml`) s’exécute sur chaque push sur
+`main` et sur chaque pull request :
 
 1. `npm run og:check` vérifie que le manifeste des cartes Open Graph correspond
    aux sources ;
 2. `npm run lint` puis `npm run build` (types, pages FR/EN, études de cas,
-   notes, pages légales, flux RSS et cartes sociales) ;
-3. `npm run og` régénère les cartes, puis
-   `git diff --exit-code -- public/og/projects scripts/og-manifest.json`
-   échoue si une carte ou le manifeste a changé ;
-4. `npm run check:html`, `npm run check:links` et `npm run test:vercel`
-   contrôlent le HTML généré, les liens et les règles Vercel ;
-5. `npm run test:contact` teste la fonction de contact (validation, anti-spam,
-   erreurs Resend) ;
-6. `npm run test:a11y` teste l’accessibilité, le clavier et les cibles tactiles ;
-7. `npm run test:quality` vérifie les budgets de performance et les captures
-   visuelles.
+   notes, pages légales et flux RSS ; le rendu des cartes Open Graph est sauté
+   avec `SKIP_OG=1`, car `og:check` vérifie déjà leur manifeste) ;
+3. `npm run seo:check`, `npm run check:html`, `npm run check:links` et
+   `npm run test:vercel` contrôlent les métadonnées SEO, le HTML généré, les
+   liens et les règles Vercel ;
+4. `npm run test:contact` teste la fonction de contact (validation, anti-spam,
+   erreurs Resend).
+
+Le workflow complet (`.github/workflows/quality.yml`) tourne après chaque push
+sur `main` et à la demande (`workflow_dispatch`). Il installe Chromium et
+WebKit, régénère les cartes Open Graph (`npm run og`) et échoue si une carte
+(projets ou notes) ou le manifeste a changé, puis construit le site et lance
+`npm run test:a11y` (accessibilité, clavier et cibles tactiles) et
+`npm run test:quality` (budgets de performance et captures visuelles).
 
 Le build lance aussi `check-cv`, `check-bts`, `check-seo` (métadonnées, JSON-LD,
 sitemap, quatre pages légales en `noindex, follow` et hors sitemap, cartes
@@ -121,8 +124,8 @@ retour du focus. Le bloc contact est aussi contrôlé avec une réponse d’envo
 débordement à 320 px) et la grille des trois notes (une colonne à 700 px, trois
 cartes de même hauteur à 768 px). La vitrine est aussi contrôlée en mouvement
 normal et les cibles tactiles mobiles des actions clés — pages, palette et
-modale — doivent mesurer au moins 44 px. Une violation WCAG A/AA fait échouer la
-CI.
+modale — doivent mesurer au moins 44 px. Une violation WCAG A/AA fait échouer le
+workflow Qualité.
 
 ```bash
 npx playwright install chromium webkit  # une seule fois sur un poste local

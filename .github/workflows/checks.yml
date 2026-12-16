@@ -15,7 +15,7 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
 
@@ -26,21 +26,18 @@ jobs:
 
       - run: npm ci
 
-      - name: Installer Chromium et WebKit pour Playwright
-        run: npx playwright install --with-deps chromium webkit
-
       - name: Vérifier la fraîcheur des cartes Open Graph
         run: npm run og:check
 
       - run: npm run lint
 
-      - run: npm run build
+      - name: Construire le site sans régénérer les cartes Open Graph
+        run: npm run build
+        env:
+          SKIP_OG: '1'
 
-      - name: Générer les cartes Open Graph
-        run: npm run og
-
-      - name: Vérifier que les cartes Open Graph sont à jour
-        run: git diff --exit-code -- public/og/projects scripts/og-manifest.json
+      - name: Vérifier les métadonnées SEO
+        run: npm run seo:check
 
       - run: npm run check:html
 
@@ -50,22 +47,3 @@ jobs:
 
       - name: Tester la fonction de contact
         run: npm run test:contact
-
-      - name: Tester l’accessibilité, le clavier et la fiche projet
-        run: npm run test:a11y
-
-      - name: Vérifier les budgets de performance et les captures
-        run: npm run test:quality
-
-      - name: Conserver le rapport Playwright en cas d’échec
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: |
-            playwright-report/
-            test-results/
-            public/og/projects/
-            public/og/notes/
-          if-no-files-found: ignore
-          retention-days: 7
