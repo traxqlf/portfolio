@@ -1,4 +1,12 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { AnimatePresence, MotionConfig, motion, useReducedMotion, useSpring } from 'framer-motion'
 
 import { BlueprintHud } from './components/BlueprintHud'
@@ -302,6 +310,14 @@ export default function App() {
   const legalRoute = parseLegalPath(pathname)
   const isUnknownRoute = isUnknownPath(pathname)
   const hasMounted = useRef(false)
+
+  // L'accueil pré-rendu reste masqué tant que JavaScript charge (voir le script
+  // de build), puis React le remplace. On retire le masque juste après le
+  // commit React, avant le premier rendu de la page montée.
+  useLayoutEffect(() => {
+    const root = document.getElementById('root')
+    if (root?.dataset.prerender === 'true') root.removeAttribute('data-prerender')
+  }, [])
 
   // Après une navigation React, le clavier et les lecteurs d'écran arrivent
   // directement sur le contenu de la nouvelle page.

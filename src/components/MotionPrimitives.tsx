@@ -10,6 +10,8 @@ import {
 import type { HTMLMotionProps } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 
+import { isPrerenderedHome } from '../lib/prerender'
+
 /* -------------------------------------------------------------------------- */
 /*                                 Blur-Fade                                  */
 /* -------------------------------------------------------------------------- */
@@ -35,7 +37,7 @@ export function BlurFade({ children, delay = 0, className }: BlurFadeProps) {
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }}
+      initial={isPrerenderedHome ? false : { opacity: 0, y: 14, filter: 'blur(6px)' }}
       whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
       viewport={{ once: true, margin: '-10% 0px -10% 0px' }}
       transition={{ type: 'spring', stiffness: 260, damping: 26, delay }}
@@ -74,7 +76,7 @@ export function ClipReveal({ children, delay = 0, className }: ClipRevealProps) 
   return (
     <motion.div
       className={className}
-      initial={{ clipPath: 'inset(100% 0% 0% 0%)', y: 28 }}
+      initial={isPrerenderedHome ? false : { clipPath: 'inset(100% 0% 0% 0%)', y: 28 }}
       whileInView={{ clipPath: 'inset(-4rem -4rem -4rem -4rem)', y: 0 }}
       viewport={{ once: true, margin: '-10% 0px -10% 0px' }}
       transition={{ duration: 0.75, delay, ease: [0.16, 1, 0.3, 1] }}

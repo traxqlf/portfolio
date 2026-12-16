@@ -20,7 +20,8 @@ import { writeOgManifest } from './og-manifest.mjs'
  * sont chargées explicitement et contrôlées avant la capture : une police
  * manquante ne doit pas produire une carte en repli. Si aucun navigateur ne
  * démarre, les cartes déjà livrées restent en place et le build continue ;
- * `npm run og` (option `--required`) rend l'échec bloquant.
+ * `npm run og` (option `--required`) rend l'échec bloquant. `SKIP_OG=1` saute
+ * le rendu sans navigateur, pour un build qui vérifie seulement le manifeste.
  */
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -527,6 +528,12 @@ async function setCardContent(page, html, label) {
   throw new Error(`Polices non chargées pour ${label} (${statuses.join(', ')})`)
 }
 
+const required = process.argv.includes('--required')
+if (!required && process.env.SKIP_OG === '1') {
+  console.log('Cartes Open Graph non régénérées (SKIP_OG=1).')
+  process.exit(0)
+}
+
 let browser = null
 const backups = new Map()
 
@@ -602,7 +609,6 @@ try {
     else await rm(file, { force: true })
   }
 
-  const required = process.argv.includes('--required')
   const message = `Cartes Open Graph non générées : ${String(error.message).split('\n')[0]}`
   if (required) {
     console.error(message)
