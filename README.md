@@ -11,7 +11,7 @@ Ce dépôt contient mon portfolio : un site bilingue FR/EN pour présenter mon p
 ## 🎯 Mon parcours
 
 - **2025 — BTS SIO SLAM, Ynov Campus Montpellier.** Formation en alternance chez **Moto Axxe**, où je consolide mes bases en développement d’applications.
-- **2026 — Des apps en production et une preuve d’ingénierie.** Je mets en ligne quatre projets : **Le Plein.** (PWA React/TypeScript), **PulsePS4** (launcher Tauri/Rust), **cactMD** et **trxqlf AutoClicker** (apps macOS en SwiftUI). Pour **Le Plein.**, j’ajoute l’algorithme **Plein malin** (coût réel du plein, détour compris), 13 tests dédiés (36 au total) et une intégration continue GitHub Actions (typage, tests, build).
+- **2026 — Des apps en production et une preuve d’ingénierie.** Je mets en ligne quatre applications : **Le Plein.** (PWA React/TypeScript), **PulsePS4** (launcher Tauri/Rust), **cactMD** (éditeur Markdown macOS en SwiftUI) et **Tri Factures** (application macOS et Windows en Python/PyWebView qui trie et contrôle les factures fournisseurs). Pour **Le Plein.**, j’ajoute l’algorithme **Plein malin** (coût réel du plein, détour compris), 13 tests dédiés (36 au total) et une intégration continue GitHub Actions (typage, tests, build).
 - **2027+ — Cap École d’Ingénieurs.** Objectif : un diplôme d’ingénieur **CTI** en alternance, spécialisé en logiciel et en IA.
 
 Ce fil conducteur explique le site : je passe du web au natif, et j’aime comprendre ce qui se passe sous l’interface. Je code surtout en **React/TypeScript**, en **Swift/SwiftUI** pour macOS et en **Rust/Tauri** pour le desktop. J’utilise aussi des agents de code IA pour prototyper vite, mais je garde la main sur l’architecture, le typage strict et les finitions.
@@ -25,7 +25,7 @@ Ce fil conducteur explique le site : je passe du web au natif, et j’aime compr
 - Palette de commandes (`⌘K`), mode Blueprint (`⌘I`), thème clair/sombre et version FR/EN.
 - Parcours, quatre projets détaillés, trois notes techniques avec code inline, liens internes et flux RSS, et un bloc contact avec envoi direct, protection anti-spam, modèles de message et canaux de secours (messagerie, Gmail, Outlook, copie).
 - Pages mentions légales et politique de confidentialité distinctes, en français et en anglais.
-- Dépôts des quatre projets liés publiés sous licence MIT.
+- Dépôts des trois applications liées publiés sous licence MIT, plus le dépôt public Tri Factures, sans fichier de licence.
 - Dossier BTS d’une page, téléchargeable en PDF depuis le pied de page.
 
 ## 📱 Compatibilité

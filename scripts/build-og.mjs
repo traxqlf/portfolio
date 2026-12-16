@@ -35,6 +35,7 @@ const ACCENTS = {
   blue: '#60a5fa',
   teal: '#2dd4bf',
   sky: '#38bdf8',
+  amber: '#fbbf24',
 }
 
 const NOTE_ACCENTS = {
@@ -194,8 +195,7 @@ function frameMarkup(project, image) {
     return `<div class="phone"><div class="screen"><img src="${image}" alt=""></div></div>`
   }
 
-  const portrait = Boolean(project.portrait)
-  return `<div class="window ${portrait ? 'window--portrait' : ''}">
+  return `<div class="window">
     <div class="bar"><i class="light light--red"></i><i class="light light--amber"></i><i class="light light--green"></i><span class="window-title">${title}</span></div>
     <img src="${image}" alt="">
   </div>`
@@ -246,14 +246,13 @@ h1 .dot { color: #60a5fa; }
 .phone .screen { width: 100%; height: 100%; overflow: hidden; border-radius: 32px; background: #0b0e13; }
 .phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .window { width: 470px; overflow: hidden; border-radius: 16px; border: 1px solid #2a2f3a; background: #0d1017; box-shadow: 0 30px 80px rgba(0,0,0,.55); }
-.window--portrait { width: 322px; }
 .bar { display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border-bottom: 1px solid #232833; background: #12151c; }
 .light { width: 9px; height: 9px; border-radius: 50%; }
 .light--red { background: #ff5f57; }
 .light--amber { background: #febc2e; }
 .light--green { background: #28c840; }
 .window-title { margin-left: 10px; font-family: 'Spline Sans Mono', monospace; font-size: 10px; letter-spacing: .08em; color: #64748b; }
-.window img { display: block; width: 100%; aspect-ratio: ${project.portrait ? '3 / 4' : '470 / 380'}; object-fit: cover; object-position: top; }
+.window img { display: block; width: 100%; aspect-ratio: 470 / 380; object-fit: cover; object-position: top; }
 footer { position: absolute; z-index: 1; left: 60px; right: 60px; bottom: 46px; display: flex; align-items: center; justify-content: space-between; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.1); font-family: 'Spline Sans Mono', monospace; font-size: 14px; color: #94a3b8; }
 footer strong { font-weight: 500; color: #e2e8f0; }
 </style>

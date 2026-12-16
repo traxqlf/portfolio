@@ -105,7 +105,7 @@ export const notesMeta: Record<Locale, NoteMeta[]> = {
       title: 'Accessibilité : les détails qui changent l’usage',
       description:
         'Un site accessible ne se résume pas à des attributs ARIA. Retour sur le focus, le zoom, le clavier et les contrôles automatiques qui gardent ces acquis.',
-      relatedProjectIds: ['le-plein', 'trxqlf-autoclicker'],
+      relatedProjectIds: ['le-plein', 'tri-factures'],
       relatedNoteIds: ['tbt-mobile', 'csp'],
       keywords: ['accessibilité', 'clavier', 'focus', 'zoom', 'axe-core'],
     },
@@ -143,7 +143,7 @@ export const notesMeta: Record<Locale, NoteMeta[]> = {
       title: 'Accessibility: the details that change the experience',
       description:
         'An accessible site is more than ARIA attributes. A look at focus, zoom, keyboard use and the automated checks that keep these gains.',
-      relatedProjectIds: ['le-plein', 'trxqlf-autoclicker'],
+      relatedProjectIds: ['le-plein', 'tri-factures'],
       relatedNoteIds: ['tbt-mobile', 'csp'],
       keywords: ['accessibility', 'keyboard', 'focus', 'zoom', 'axe-core'],
     },

@@ -8,6 +8,7 @@ import {
   Atom,
   Braces,
   Cog,
+  FileCode,
   GitBranch,
   Triangle,
   Wind,
@@ -25,6 +26,7 @@ const toolIcons: Record<SkillToolId, LucideIcon> = {
   tailwind: Wind,
   'swift-swiftui': Apple,
   'tauri-rust': Cog,
+  'python-pywebview': FileCode,
   'git-github': GitBranch,
   vercel: Triangle,
 }

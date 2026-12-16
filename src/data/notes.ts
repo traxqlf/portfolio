@@ -174,7 +174,7 @@ const noteContent: Record<
           paragraphs: [
             'Il n’y a pas eu de test avec un lecteur d’écran physique ni sur un vrai téléphone. Les parcours au clavier sont vérifiés dans Chromium, et la fiche projet aussi dans WebKit. Un test à 200 % de zoom et un test avec VoiceOver ou NVDA restent nécessaires pour valider le zoom, les annonces et le rythme de navigation.',
             'Le dock masqué au défilement est un compromis : il libère la lecture, mais il faut remonter pour le retrouver. Le lien d’évitement et les raccourcis clavier compensent en partie. La prochaine étape est un test utilisateur, pas un nouvel attribut ARIA.',
-            'La démarche est la même que pour [le TBT mobile](/notes/tbt-mobile/) : reproduire, mesurer, corriger la cause, puis garder un contrôle. Le [projet Le Plein](/projets/le-plein/) et [l’AutoClicker](/projets/trxqlf-autoclicker/) servent de cas concrets pour ces parcours.',
+            'La démarche est la même que pour [le TBT mobile](/notes/tbt-mobile/) : reproduire, mesurer, corriger la cause, puis garder un contrôle. Le [projet Le Plein](/projets/le-plein/) et [Tri Factures](/projets/tri-factures/) servent de cas concrets pour ces parcours.',
           ],
         },
       ],
@@ -324,7 +324,7 @@ const noteContent: Record<
           paragraphs: [
             'There was no test with a physical screen reader or a real phone. Keyboard paths are checked in Chromium, and the case study also in WebKit. A 200% zoom test and a test with VoiceOver or NVDA are still needed to validate zoom, announcements and navigation rhythm.',
             'The dock hiding on scroll is a trade-off: it frees reading space, but you must scroll up to find it again. The skip link and keyboard shortcuts partly compensate. The next step is a user test, not another ARIA attribute.',
-            'The approach is the same as for [mobile TBT](/en/notes/tbt-mobile/): reproduce, measure, fix the cause, then keep a check. [Le Plein](/en/projects/le-plein/) and [AutoClicker](/en/projects/trxqlf-autoclicker/) are concrete cases for these paths.',
+            'The approach is the same as for [mobile TBT](/en/notes/tbt-mobile/): reproduce, measure, fix the cause, then keep a check. [Le Plein](/en/projects/le-plein/) and [Tri Factures](/en/projects/tri-factures/) are concrete cases for these paths.',
           ],
         },
       ],

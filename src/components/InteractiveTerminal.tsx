@@ -12,7 +12,7 @@ const PROJECT_ALIASES: Record<string, ProjectId> = {
   leplein: 'le-plein',
   pulseps4: 'pulseps4',
   cactmd: 'cactmd',
-  autoclicker: 'trxqlf-autoclicker',
+  trifactures: 'tri-factures',
 }
 
 type EntryKind = 'command' | 'output' | 'success' | 'error'

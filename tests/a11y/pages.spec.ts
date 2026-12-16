@@ -301,16 +301,8 @@ const PAGES: PageTarget[] = [
   caseStudyTarget('case study PulsePS4 EN', '/en/projects/pulseps4/', 'en'),
   caseStudyTarget('étude de cas cactMD FR', '/projets/cactmd/', 'fr'),
   caseStudyTarget('case study cactMD EN', '/en/projects/cactmd/', 'en'),
-  caseStudyTarget(
-    'étude de cas trxqlf AutoClicker FR',
-    '/projets/trxqlf-autoclicker/',
-    'fr',
-  ),
-  caseStudyTarget(
-    'case study trxqlf AutoClicker EN',
-    '/en/projects/trxqlf-autoclicker/',
-    'en',
-  ),
+  caseStudyTarget('étude de cas Tri Factures FR', '/projets/tri-factures/', 'fr'),
+  caseStudyTarget('case study Tri Factures EN', '/en/projects/tri-factures/', 'en'),
   {
     name: '404 EN',
     // Une vraie adresse anglaise inconnue, pas seulement le document 404 statique.
