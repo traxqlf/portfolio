@@ -21,7 +21,7 @@ Ce fil conducteur explique le site : je passe du web au natif, et j’aime compr
 ## ✨ Le site en bref
 
 - Terminal interactif avec commandes (`help`, `whoami`, `open pulseps4`…).
-- Positionnement CTI dans le premier écran et section « Cap ingénieur » avec cinq preuves concrètes, dont l’algorithme Plein malin testé et sa CI (liens directs vers le code, les tests et le workflow).
+- Positionnement CTI dans le premier écran et section « Cap ingénieur » avec deux preuves concrètes : les quatre applications livrées (dont l’algorithme Plein malin testé et sa CI, avec liens directs vers le code, les tests et le workflow) et l’alternance chez Moto Axxe.
 - Palette de commandes (`⌘K`), mode Blueprint (`⌘I`), thème clair/sombre et version FR/EN.
 - Parcours, quatre projets détaillés, trois notes techniques avec code inline, liens internes et flux RSS, et un bloc contact avec envoi direct, protection anti-spam, modèles de message et canaux de secours (messagerie, Gmail, Outlook, copie).
 - Pages mentions légales et politique de confidentialité distinctes, en français et en anglais.

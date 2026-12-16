@@ -6,10 +6,7 @@ import {
   Check,
   Cpu,
   Download,
-  FileText,
   GraduationCap,
-  Rocket,
-  ShieldCheck,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -17,25 +14,16 @@ import { Link } from './Link'
 import { ClipReveal } from './MotionPrimitives'
 import type { CapProofId, CapProofLink, Project } from '../data/portfolio'
 import { useLanguage } from '../hooks/useLanguage'
-import { btsDossierUrl, notePath, notesPath } from '../lib/routes'
+import { notePath } from '../lib/routes'
 
 const proofIcons: Record<CapProofId, LucideIcon> = {
   engineering: Cpu,
-  shipped: Rocket,
-  quality: ShieldCheck,
-  documented: FileText,
   'work-study': Briefcase,
 }
 
 const proofAccents: Record<CapProofId, string> = {
   engineering:
     'border-violet-500/25 bg-violet-500/10 text-violet-700 dark:border-violet-400/25 dark:bg-violet-400/10 dark:text-violet-300',
-  shipped:
-    'border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300',
-  quality:
-    'border-blue-500/25 bg-blue-500/10 text-blue-700 dark:border-blue-400/25 dark:bg-blue-400/10 dark:text-blue-300',
-  documented:
-    'border-sky-500/25 bg-sky-500/10 text-sky-700 dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-sky-300',
   'work-study':
     'border-teal-500/25 bg-teal-500/10 text-teal-700 dark:border-teal-400/25 dark:bg-teal-400/10 dark:text-teal-300',
 }
@@ -66,29 +54,17 @@ function ProofLink({ link, locale }: { link: CapProofLink; locale: 'fr' | 'en' }
     )
   }
 
-  const href =
-    link.kind === 'notes'
-      ? notesPath(locale)
-      : link.kind === 'note'
-        ? notePath(link.noteId, locale)
-        : btsDossierUrl
-  const isDownload = link.kind === 'dossier'
-
   return (
-    <Link href={href} download={isDownload ? '' : undefined} className={proofLinkClass}>
+    <Link href={notePath(link.noteId, locale)} className={proofLinkClass}>
       {link.label}
-      {isDownload ? (
-        <Download className="size-3.5 shrink-0" aria-hidden="true" />
-      ) : (
-        <ArrowRight className="size-3.5 shrink-0" aria-hidden="true" />
-      )}
+      <ArrowRight className="size-3.5 shrink-0" aria-hidden="true" />
     </Link>
   )
 }
 
 /**
- * Section « Cap ingénieur » : le cap CTI, son jalon et cinq preuves
- * concrètes tirées des projets, des contrôles et de l'alternance.
+ * Section « Cap ingénieur » : le cap CTI, son jalon et deux preuves
+ * concrètes : les logiciels livrés et l'alternance.
  */
 export function CapEngineer({ onOpenProject }: CapEngineerProps) {
   const { content, locale } = useLanguage()
@@ -196,7 +172,7 @@ export function CapEngineer({ onOpenProject }: CapEngineerProps) {
             </div>
           </div>
 
-          {/* Colonne droite : cinq preuves concrètes. */}
+          {/* Colonne droite : deux preuves concrètes. */}
           <div className="min-w-0 lg:col-span-7">
             <div className="flex items-center gap-3">
               <p className="font-mono text-[0.7rem] font-medium tracking-[0.18em] text-subtle uppercase">
@@ -205,10 +181,7 @@ export function CapEngineer({ onOpenProject }: CapEngineerProps) {
               <span aria-hidden="true" className="h-px flex-1 bg-line" />
             </div>
 
-            <ol
-              aria-label={copy.proofsLabel}
-              className="defer-render mt-4 grid gap-4 sm:grid-cols-2"
-            >
+            <ol aria-label={copy.proofsLabel} className="defer-render mt-4 grid gap-4">
               {copy.proofs.map((proof) => {
                 const ProofIcon = proofIcons[proof.id]
                 const proofProjects = (proof.projectIds ?? []).flatMap((projectId) => {
@@ -219,11 +192,7 @@ export function CapEngineer({ onOpenProject }: CapEngineerProps) {
                 return (
                   <li
                     key={proof.id}
-                    className={`glass-top-highlight relative flex flex-col overflow-hidden rounded-2xl border bg-white/90 p-5 shadow-[0_24px_60px_-38px_rgba(2,6,23,0.5)] transition-colors duration-300 hover:border-blue-500/35 dark:bg-[#0A1224]/85 dark:shadow-[0_26px_60px_-50px_rgba(2,6,23,0.75)] dark:hover:border-sky-400/45 ${
-                      proof.featured
-                        ? 'border-blue-500/30 sm:col-span-2 dark:border-sky-400/35'
-                        : 'border-slate-900/15 dark:border-sky-400/20'
-                    }`}
+                    className="glass-top-highlight relative flex flex-col overflow-hidden rounded-2xl border border-slate-900/15 bg-white/90 p-5 shadow-[0_24px_60px_-38px_rgba(2,6,23,0.5)] transition-colors duration-300 hover:border-blue-500/35 dark:border-sky-400/20 dark:bg-[#0A1224]/85 dark:shadow-[0_26px_60px_-50px_rgba(2,6,23,0.75)] dark:hover:border-sky-400/45"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <span
@@ -267,7 +236,7 @@ export function CapEngineer({ onOpenProject }: CapEngineerProps) {
                     )}
 
                     {proofProjects.length > 0 && (
-                      <ul className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
+                      <ul className="mt-4 flex flex-wrap gap-2 border-t border-line py-4">
                         {proofProjects.map((project) => (
                           <li key={project.id}>
                             <button
