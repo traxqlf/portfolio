@@ -74,7 +74,13 @@ const PAGES: PageTarget[] = [
         if (grid) grid.style.contentVisibility = 'visible'
       })
       await expect(
-        page.getByRole('heading', { level: 3, name: 'Plein malin : un algorithme testé' }),
+        page.getByRole('heading', { level: 3, name: 'Des logiciels livrés, testés et mesurés' }),
+      ).toBeVisible()
+      await expect(
+        page.getByRole('heading', { level: 3, name: 'Apprendre en entreprise' }),
+      ).toBeVisible()
+      await expect(
+        page.locator('#cap-ingenieur').getByRole('button', { name: 'Ouvrir la fiche : Tri Factures' }).first(),
       ).toBeVisible()
       await expect(
         page.locator('#cap-ingenieur').getByRole('link', { name: /Lire l’algorithme/ }),
@@ -258,7 +264,13 @@ const PAGES: PageTarget[] = [
         if (grid) grid.style.contentVisibility = 'visible'
       })
       await expect(
-        page.getByRole('heading', { level: 3, name: 'Plein malin: a tested algorithm' }),
+        page.getByRole('heading', { level: 3, name: 'Software shipped, tested and measured' }),
+      ).toBeVisible()
+      await expect(
+        page.getByRole('heading', { level: 3, name: 'Learning on the job' }),
+      ).toBeVisible()
+      await expect(
+        page.locator('#cap-ingenieur').getByRole('button', { name: 'Open project sheet : Tri Factures' }).first(),
       ).toBeVisible()
       await expect(
         page.locator('#cap-ingenieur').getByRole('link', { name: /Read the algorithm/ }),

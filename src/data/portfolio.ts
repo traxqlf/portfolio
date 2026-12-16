@@ -369,19 +369,15 @@ interface SkillsContent {
 /*                              Cap ingénieur                                 */
 /* -------------------------------------------------------------------------- */
 
-export type CapProofId = 'engineering' | 'shipped' | 'quality' | 'documented' | 'work-study'
+export type CapProofId = 'engineering' | 'work-study'
 
 export type CapProofLink =
-  | { kind: 'notes'; label: string }
   | { kind: 'note'; noteId: 'tbt-mobile' | 'csp' | 'accessibilite'; label: string }
-  | { kind: 'dossier'; label: string }
   | { kind: 'external'; href: string; label: string }
 
 /** Une preuve concrète du cap CTI : un repère chiffré, des faits et des liens. */
 interface CapProof {
   id: CapProofId
-  /** Carte mise en avant sur les deux colonnes de la grille. */
-  featured?: boolean
   /** Chiffre ou repère affiché en grand. */
   metric: string
   metricLabel: string
@@ -1152,18 +1148,17 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       proofs: [
         {
           id: 'engineering',
-          featured: true,
-          metric: '36',
-          metricLabel: 'tests unitaires · CI',
-          title: 'Plein malin : un algorithme testé',
+          metric: '4',
+          metricLabel: 'applications livrées',
+          title: 'Des logiciels livrés, testés et mesurés',
           description:
-            'Pour Le Plein., j’ai écrit un algorithme qui classe les stations par coût réel : prix du plein + carburant brûlé par le détour aller-retour estimé à vol d’oiseau, selon le réservoir, le niveau et la consommation.',
+            'Quatre applications menées seul, du cadrage à la mise en ligne ou au dépôt public : Le Plein. (PWA React/TypeScript), PulsePS4 (Tauri/Rust), cactMD (SwiftUI) et Tri Factures (Python/PyWebView).',
           details: [
-            'Fonction TypeScript pure : distance de Haversine (vol d’oiseau), litres utiles, détour, coût réel et départage déterministe',
-            '13 tests dédiés au calcul (36 au total, node:test) : seuil de rentabilité, égalités, cas limites, données invalides',
-            'CI GitHub Actions : typage strict, tests et build à chaque push et pull request',
+            'Le Plein. : algorithme « Plein malin » testé (13 tests dédiés, 36 au total) et CI GitHub Actions',
+            'Qualité contrôlée avant chaque mise en ligne : axe-core, budgets mobiles et captures visuelles',
+            'Choix documentés : 3 notes techniques et 4 études de cas',
           ],
-          projectIds: ['le-plein'],
+          projectIds: ['le-plein', 'pulseps4', 'cactmd', 'tri-factures'],
           links: [
             {
               kind: 'external',
@@ -1180,50 +1175,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
               href: 'https://github.com/traxqlf/le-plein-app/actions/workflows/ci.yml',
               label: 'Voir la CI',
             },
-          ],
-        },
-        {
-          id: 'shipped',
-          metric: '4',
-          metricLabel: 'applications publiées',
-          title: 'Des produits réels',
-          description:
-            'Quatre applications menées seul, du cadrage au packaging, dont trois avec un dépôt public sous licence MIT.',
-          details: [
-            'Le Plein. en ligne · releases macOS et Windows publiées · Tri Factures sur GitHub',
-          ],
-          projectIds: ['le-plein', 'pulseps4', 'cactmd', 'tri-factures'],
-        },
-        {
-          id: 'quality',
-          metric: '0',
-          metricLabel: 'violation axe-core (pages testées)',
-          title: 'Une qualité mesurée',
-          description:
-            'Accessibilité, performance et régressions visuelles sont contrôlées avant chaque mise en ligne.',
-          details: [
-            'Playwright + axe-core : pages FR/EN, clair/sombre, mobile/bureau, clavier et focus',
-            'Budgets mobiles : LCP < 2,5 s, TBT < 200 ms, CLS < 0,1',
-            '12 captures visuelles (écart max 1 %) et 10 tests des règles Vercel',
-          ],
-          links: [
             { kind: 'note', noteId: 'accessibilite', label: 'Lire la note accessibilité' },
-          ],
-        },
-        {
-          id: 'documented',
-          metric: '3',
-          metricLabel: 'notes techniques',
-          title: 'Des choix expliqués',
-          description: 'Chaque décision est documentée, mesurée et rattachée à un projet réel.',
-          details: [
-            'Notes : TBT mobile, CSP stricte, accessibilité',
-            '4 études de cas : contexte, contraintes, choix, limites',
-            'Dossier BTS d’une page : besoin, veille, tests, résultats, bilan',
-          ],
-          links: [
-            { kind: 'notes', label: 'Lire les notes' },
-            { kind: 'dossier', label: 'Dossier BTS (PDF)' },
           ],
         },
         {
@@ -1856,18 +1808,17 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       proofs: [
         {
           id: 'engineering',
-          featured: true,
-          metric: '36',
-          metricLabel: 'unit tests · CI',
-          title: 'Plein malin: a tested algorithm',
+          metric: '4',
+          metricLabel: 'apps shipped',
+          title: 'Software shipped, tested and measured',
           description:
-            'For Le Plein., I wrote an algorithm that ranks stations by real cost: fuel cost plus fuel burnt on the round-trip detour estimated as the crow flies, based on tank size, fuel level and consumption.',
+            'Four applications built alone, from scoping to release or public repository: Le Plein. (React/TypeScript PWA), PulsePS4 (Tauri/Rust), cactMD (SwiftUI) and Tri Factures (Python/PyWebView).',
           details: [
-            'Pure TypeScript function: Haversine distance (as the crow flies), useful litres, detour, real cost and deterministic tie-break',
-            '13 tests dedicated to the calculation (36 in total, node:test): break-even point, ties, edge cases, invalid data',
-            'GitHub Actions CI: strict typecheck, tests and build on every push and pull request',
+            'Le Plein. — “Plein malin” algorithm tested (13 dedicated tests, 36 in total) and GitHub Actions CI',
+            'Quality checked before every release: axe-core, mobile budgets and visual snapshots',
+            'Decisions documented: 3 technical notes and 4 case studies',
           ],
-          projectIds: ['le-plein'],
+          projectIds: ['le-plein', 'pulseps4', 'cactmd', 'tri-factures'],
           links: [
             {
               kind: 'external',
@@ -1884,48 +1835,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
               href: 'https://github.com/traxqlf/le-plein-app/actions/workflows/ci.yml',
               label: 'View CI',
             },
-          ],
-        },
-        {
-          id: 'shipped',
-          metric: '4',
-          metricLabel: 'apps published',
-          title: 'Real products',
-          description:
-            'Four applications built alone, from scoping to packaging, three of which have a public repository under the MIT licence.',
-          details: ['Le Plein. live · macOS and Windows releases published · Tri Factures on GitHub'],
-          projectIds: ['le-plein', 'pulseps4', 'cactmd', 'tri-factures'],
-        },
-        {
-          id: 'quality',
-          metric: '0',
-          metricLabel: 'axe-core violations (pages tested)',
-          title: 'Quality you can measure',
-          description:
-            'Accessibility, performance and visual regressions are checked before every release.',
-          details: [
-            'Playwright + axe-core: FR/EN pages, light/dark, mobile/desktop, keyboard and focus',
-            'Mobile budgets: LCP < 2.5 s, TBT < 200 ms, CLS < 0.1',
-            '12 visual snapshots (max 1% diff) and 10 Vercel rule tests',
-          ],
-          links: [
             { kind: 'note', noteId: 'accessibilite', label: 'Read the accessibility note' },
-          ],
-        },
-        {
-          id: 'documented',
-          metric: '3',
-          metricLabel: 'technical notes',
-          title: 'Decisions explained',
-          description: 'Every decision is documented, measured and tied to a real project.',
-          details: [
-            'Notes: mobile TBT, strict CSP, accessibility',
-            '4 case studies: context, constraints, choices, limits',
-            'One-page BTS dossier: needs, technology watch, tests, results, review',
-          ],
-          links: [
-            { kind: 'notes', label: 'Read the notes' },
-            { kind: 'dossier', label: 'BTS dossier (PDF)' },
           ],
         },
         {
