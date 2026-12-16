@@ -8,7 +8,7 @@ import type { Locale } from './portfolio'
 
 export type LegalPageKind = 'notice' | 'privacy'
 
-export interface LegalMeta {
+interface LegalMeta {
   eyebrow: string
   title: string
   footerLabel: string

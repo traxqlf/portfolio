@@ -9,7 +9,7 @@ import type { Locale, ProjectId } from './portfolio'
 
 export type NoteId = 'tbt-mobile' | 'csp' | 'accessibilite'
 
-export interface NotesUi {
+interface NotesUi {
   eyebrow: string
   indexTitle: string
   indexDescription: string
@@ -21,7 +21,6 @@ export interface NotesUi {
   relatedProjects: string
   relatedNotes: string
   rss: string
-  rssHint: string
   loading: string
 }
 
@@ -53,7 +52,6 @@ export const notesUi: Record<Locale, NotesUi> = {
     relatedProjects: 'Projets liés',
     relatedNotes: 'À lire ensuite',
     rss: 'Flux RSS',
-    rssHint: 'Recevoir les nouvelles notes dans un lecteur RSS.',
     loading: 'Chargement des notes…',
   },
   en: {
@@ -69,7 +67,6 @@ export const notesUi: Record<Locale, NotesUi> = {
     relatedProjects: 'Related projects',
     relatedNotes: 'Read next',
     rss: 'RSS feed',
-    rssHint: 'Get new notes in an RSS reader.',
     loading: 'Loading notes…',
   },
 }

@@ -7,7 +7,7 @@ import type { Locale } from './portfolio'
  * par `LegalPage`. Les métadonnées légères vivent dans `legalMeta.ts`.
  */
 
-export interface LegalSection {
+interface LegalSection {
   id: string
   title: string
   paragraphs: string[]

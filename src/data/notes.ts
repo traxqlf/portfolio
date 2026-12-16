@@ -13,7 +13,7 @@ import type { NoteId, NoteMeta } from './notesMeta.ts'
  * `notesMeta.ts`.
  */
 
-export interface NoteSection {
+interface NoteSection {
   title: string
   paragraphs: string[]
   bullets?: string[]

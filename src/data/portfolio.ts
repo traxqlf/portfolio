@@ -10,7 +10,7 @@ export type Locale = 'fr' | 'en'
 /*                                  Profil                                    */
 /* -------------------------------------------------------------------------- */
 
-export interface Profile {
+interface Profile {
   /** Nom affiché dans le hero, la navbar et le footer. */
   name: string
   role: string
@@ -43,13 +43,13 @@ export const identity = {
 /*                                Navigation                                  */
 /* -------------------------------------------------------------------------- */
 
-export interface NavItem {
+interface NavItem {
   /** Identifiant de la section ciblée (ancre `#id`). */
   id: string
   label: string
 }
 
-export interface NavContent {
+interface NavContent {
   items: NavItem[]
 }
 
@@ -58,12 +58,12 @@ export interface NavContent {
 /* -------------------------------------------------------------------------- */
 
 /** Identifiant stable de catégorie : les libellés vivent dans la langue active. */
-export type ProjectCategory = 'web' | 'native'
+type ProjectCategory = 'web' | 'native'
 export type ProjectIcon = 'fuel' | 'gamepad' | 'markdown' | 'cursor'
 /** Signature chromatique d'un projet, déclinée par `projectVisuals`. */
 export type ProjectAccent = 'emerald' | 'blue' | 'teal' | 'sky'
 /** Châssis de la maquette affichée dans la vitrine pilotée au scroll. */
-export type ProjectFrame = 'phone' | 'screen' | 'window'
+type ProjectFrame = 'phone' | 'screen' | 'window'
 
 /** Champs non traduits : visuels, liens et stack technique. */
 interface ProjectBase {
@@ -168,7 +168,7 @@ function buildProjects(copy: Record<ProjectId, ProjectCopy>): Project[] {
 /*                        Scène d'arrivée (macOS / dev)                      */
 /* -------------------------------------------------------------------------- */
 
-export interface HeroScene {
+interface HeroScene {
   /** Mini-carte flottante du projet mis en avant. */
   featured: {
     eyebrow: string
@@ -184,7 +184,7 @@ export interface HeroScene {
   }
 }
 
-export interface HeroContent {
+interface HeroContent {
   projectsCta: string
   /** Positionnement CTI affiché en tête du premier écran. */
   positioning: string
@@ -212,7 +212,7 @@ export type HistoryMilestoneId =
 /** Les trois grandes étapes personnelles, seules à recevoir une grande carte. */
 export type PersonalMilestoneId = 'ms-2025' | 'ms-2026' | 'ms-2027'
 
-export interface TimelineHistoryMilestone {
+interface TimelineHistoryMilestone {
   id: HistoryMilestoneId
   year: string
   /** Libellé d'un mot affiché sous le médaillon. */
@@ -220,7 +220,7 @@ export interface TimelineHistoryMilestone {
 }
 
 /** Grande étape : année monumentale, statut, lieu, titre, phrase et tags. */
-export interface TimelinePersonalMilestone {
+interface TimelinePersonalMilestone {
   id: PersonalMilestoneId
   /** Année clé affichée en très grand dans la carte. */
   year: string
@@ -235,7 +235,7 @@ export interface TimelinePersonalMilestone {
 }
 
 /** Contexte compact (30 %) et parcours personnel (70 %). */
-export interface TimelineContent {
+interface TimelineContent {
   eyebrow: string
   title: string
   /** Deux lignes maximum, affichées sous le titre de la section. */
@@ -283,7 +283,7 @@ const skillToolNames: Record<SkillToolId, string> = {
   vercel: 'Vercel',
 }
 
-export interface SkillTool {
+interface SkillTool {
   id: SkillToolId
   name: string
 }
@@ -349,14 +349,14 @@ function buildSkillPoles(copy: Record<SkillPoleId, SkillPoleCopy>): SkillPole[] 
 }
 
 /** Bloc signature : la méthode de travail, en trois étapes. */
-export interface SkillWorkflow {
+interface SkillWorkflow {
   title: string
   description: string
   /** Trois étapes courtes, déjà numérotées dans le texte. */
   steps: string[]
 }
 
-export interface SkillsContent {
+interface SkillsContent {
   eyebrow: string
   title: string
   description: string
@@ -379,7 +379,7 @@ export type CapProofLink =
   | { kind: 'external'; href: string; label: string }
 
 /** Une preuve concrète du cap CTI : un repère chiffré, des faits et des liens. */
-export interface CapProof {
+interface CapProof {
   id: CapProofId
   /** Carte mise en avant sur les deux colonnes de la grille. */
   featured?: boolean
@@ -395,7 +395,7 @@ export interface CapProof {
   links?: CapProofLink[]
 }
 
-export interface CapEngineerContent {
+interface CapEngineerContent {
   eyebrow: string
   title: string
   description: string
@@ -415,7 +415,7 @@ export interface CapEngineerContent {
 /*                              Textes d'interface                            */
 /* -------------------------------------------------------------------------- */
 
-export interface TerminalContent {
+interface TerminalContent {
   /** Titre affiché dans la barre de la fenêtre. */
   windowTitle: string
   /** Invite affichée avant la saisie. */
@@ -444,7 +444,7 @@ export interface TerminalContent {
   copyFailed: string
 }
 
-export interface DockContent {
+interface DockContent {
   label: string
   top: string
   projects: string
@@ -458,7 +458,7 @@ export interface DockContent {
   theme: string
 }
 
-export interface ProjectsContent {
+interface ProjectsContent {
   eyebrow: string
   title: string
   description: string
@@ -466,7 +466,6 @@ export interface ProjectsContent {
   previewMobileAlt: string
   demo: string
   openDetail: string
-  viewDetail: string
   /** Action principale d'un projet : ouvre sa fiche de détail. */
   viewProject: string
   showcaseNav: string
@@ -499,7 +498,7 @@ export interface ProjectsContent {
   items: Project[]
 }
 
-export interface PaletteContent {
+interface PaletteContent {
   title: string
   placeholder: string
   empty: string
@@ -517,7 +516,7 @@ export interface PaletteContent {
   executeHint: string
 }
 
-export interface ContextMenuContent {
+interface ContextMenuContent {
   /** En-tête discret du menu. */
   header: string
   commandPalette: string
@@ -534,7 +533,7 @@ export interface ContextMenuContent {
 }
 
 /** Zones annotées en mode Blueprint, une étiquette par section. */
-export type BlueprintSection =
+type BlueprintSection =
   | 'hero'
   | 'projects'
   | 'timeline'
@@ -543,7 +542,7 @@ export type BlueprintSection =
   | 'contact'
   | 'footer'
 
-export interface BlueprintContent {
+interface BlueprintContent {
   /** Libellé de la commande qui active le mode (palette et menu contextuel). */
   enter: string
   /** Libellé de la commande qui le quitte. */
@@ -574,7 +573,7 @@ export interface MailTemplate {
  * Libellés de la fenêtre « Nouveau message », calquée sur le composeur d'Apple
  * Mail : en-têtes, zone de rédaction, modèles rapides et actions.
  */
-export interface ContactContent {
+interface ContactContent {
   eyebrow: string
   title: string
   description: string
@@ -646,7 +645,7 @@ export interface ContactContent {
   templates: MailTemplate[]
 }
 
-export interface FooterContent {
+interface FooterContent {
   /** Signature éditoriale : villes et pseudonyme. */
   signature: string
   rights: string
@@ -824,7 +823,6 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       previewMobileAlt: 'Aperçu mobile du projet',
       demo: 'Démo en ligne',
       openDetail: 'Ouvrir le détail du projet',
-      viewDetail: 'Voir le détail',
       viewProject: 'Voir le projet',
       showcaseNav: 'Projets de la vitrine',
       closeDetail: 'Fermer le détail',
@@ -1519,7 +1517,6 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       previewMobileAlt: 'Project mobile preview',
       demo: 'Live demo',
       openDetail: 'Open project details',
-      viewDetail: 'View details',
       viewProject: 'View project',
       showcaseNav: 'Showcase projects',
       closeDetail: 'Close project details',
