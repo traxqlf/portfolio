@@ -91,14 +91,14 @@ export const notesMeta: Record<Locale, NoteMeta[]> = {
     {
       id: 'csp',
       date: '2026-12-02',
-      updatedAt: '2026-12-12',
+      updatedAt: '2026-12-15',
       readingMinutes: 6,
       title: 'Une CSP stricte sans casser le site',
       description:
         'Bloquer les scripts inline et les domaines tiers demande un inventaire précis. Voici la politique finale, les ressources auto-hébergées et les compromis qui restent.',
       relatedProjectIds: ['le-plein', 'pulseps4'],
       relatedNoteIds: ['tbt-mobile', 'accessibilite'],
-      keywords: ['sécurité', 'CSP', 'Vercel', 'polices', 'Umami'],
+      keywords: ['sécurité', 'CSP', 'Vercel', 'polices'],
     },
     {
       id: 'accessibilite',
@@ -129,14 +129,14 @@ export const notesMeta: Record<Locale, NoteMeta[]> = {
     {
       id: 'csp',
       date: '2026-12-02',
-      updatedAt: '2026-12-12',
+      updatedAt: '2026-12-15',
       readingMinutes: 6,
       title: 'A strict CSP without breaking the site',
       description:
         'Blocking inline scripts and third-party domains needs a precise inventory. Here is the final policy, the self-hosted assets and the trade-offs that remain.',
       relatedProjectIds: ['le-plein', 'pulseps4'],
       relatedNoteIds: ['tbt-mobile', 'accessibilite'],
-      keywords: ['security', 'CSP', 'Vercel', 'fonts', 'Umami'],
+      keywords: ['security', 'CSP', 'Vercel', 'fonts'],
     },
     {
       id: 'accessibilite',

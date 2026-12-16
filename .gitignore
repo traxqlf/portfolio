@@ -36,7 +36,7 @@ dist-ssr
 /en/legal-notice/
 /en/privacy-policy/
 
-# Secrets locaux (l'identifiant public Umami peut rester en exemple)
+# Secrets locaux (les variables du formulaire de contact restent en exemple)
 .env
 .env.*
 !.env.example

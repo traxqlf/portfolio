@@ -4,7 +4,6 @@ import { ArrowLeft } from 'lucide-react'
 import { CaseStudyHeader } from './ProjectCaseStudy'
 import { Footer } from './Footer'
 import { Link } from './Link'
-import { AnalyticsConsentSettings } from './AnalyticsConsent'
 import { legalSections } from '../data/legal'
 import { legalMeta } from '../data/legalMeta'
 import type { LegalPageKind } from '../data/legalMeta'
@@ -150,7 +149,6 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
                 </div>
               </section>
             ))}
-            {kind === 'privacy' && <AnalyticsConsentSettings />}
           </article>
 
           <aside className="hidden lg:block">

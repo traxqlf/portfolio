@@ -5,7 +5,6 @@ import { portfolioData } from '../data/portfolio'
 import type { Locale } from '../data/portfolio'
 import { LanguageContext } from '../hooks/useLanguage'
 import type { LanguageContextValue } from '../hooks/useLanguage'
-import { trackLanguageChange } from '../lib/analytics'
 import { ROUTE_CHANGE_EVENT } from '../lib/router'
 import {
   caseStudyPath,
@@ -311,7 +310,6 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     hasChosenLocale.current = true
     const next = locale === 'fr' ? 'en' : 'fr'
     setLocaleState(next)
-    trackLanguageChange(next)
   }, [locale])
 
   const value = useMemo<LanguageContextValue>(

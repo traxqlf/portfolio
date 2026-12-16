@@ -170,8 +170,9 @@ const PAGES: PageTarget[] = [
         page.getByRole('link', { name: /Lire la politique de confidentialité en anglais/ }),
       ).toBeVisible()
       await expect(
-        page.getByRole('heading', { level: 2, name: 'Mesure d’audience : votre choix' }),
+        page.getByRole('heading', { level: 2, name: 'Cookies et stockage local' }),
       ).toBeVisible()
+      await expect(page.locator('#analytics-choice')).toHaveCount(0)
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
         'content',
         'noindex, follow',
@@ -209,8 +210,9 @@ const PAGES: PageTarget[] = [
         page.getByRole('link', { name: /Read the privacy policy in French/ }),
       ).toBeVisible()
       await expect(
-        page.getByRole('heading', { level: 2, name: 'Analytics: your choice' }),
+        page.getByRole('heading', { level: 2, name: 'Cookies and local storage' }),
       ).toBeVisible()
+      await expect(page.locator('#analytics-choice')).toHaveCount(0)
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
         'content',
         'noindex, follow',

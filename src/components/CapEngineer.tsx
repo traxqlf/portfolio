@@ -17,7 +17,6 @@ import { Link } from './Link'
 import { ClipReveal } from './MotionPrimitives'
 import type { CapProofId, CapProofLink, Project } from '../data/portfolio'
 import { useLanguage } from '../hooks/useLanguage'
-import { trackCvDownload } from '../lib/analytics'
 import { btsDossierUrl, notePath, notesPath } from '../lib/routes'
 
 const proofIcons: Record<CapProofId, LucideIcon> = {
@@ -186,7 +185,6 @@ export function CapEngineer({ onOpenProject }: CapEngineerProps) {
                     download
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => trackCvDownload(locale)}
                     className="btn btn-secondary tap-target px-4 py-2 text-sm"
                   >
                     <Download className="size-4" aria-hidden="true" />

@@ -23,7 +23,7 @@ Ce fil conducteur explique le site : je passe du web au natif, et j’aime compr
 - Terminal interactif avec commandes (`help`, `whoami`, `open pulseps4`…).
 - Positionnement CTI dans le premier écran et section « Cap ingénieur » avec cinq preuves concrètes, dont l’algorithme Plein malin testé et sa CI (liens directs vers le code, les tests et le workflow).
 - Palette de commandes (`⌘K`), mode Blueprint (`⌘I`), thème clair/sombre et version FR/EN.
-- Parcours, quatre projets détaillés, trois notes techniques avec code inline, liens internes et flux RSS, et un composeur de contact avec modèles de message.
+- Parcours, quatre projets détaillés, trois notes techniques avec code inline, liens internes et flux RSS, et un bloc contact avec envoi direct, protection anti-spam, modèles de message et canaux de secours (messagerie, Gmail, Outlook, copie).
 - Pages mentions légales et politique de confidentialité distinctes, en français et en anglais.
 - Dépôts des quatre projets liés publiés sous licence MIT.
 - Dossier BTS d’une page, téléchargeable en PDF depuis le pied de page.
@@ -80,8 +80,10 @@ sur chaque pull request :
    échoue si une carte ou le manifeste a changé ;
 4. `npm run check:html`, `npm run check:links` et `npm run test:vercel`
    contrôlent le HTML généré, les liens et les règles Vercel ;
-5. `npm run test:a11y` teste l’accessibilité, le clavier et les cibles tactiles ;
-6. `npm run test:quality` vérifie les budgets de performance et les captures
+5. `npm run test:contact` teste la fonction de contact (validation, anti-spam,
+   erreurs Resend) ;
+6. `npm run test:a11y` teste l’accessibilité, le clavier et les cibles tactiles ;
+7. `npm run test:quality` vérifie les budgets de performance et les captures
    visuelles.
 
 Le build lance aussi `check-cv`, `check-bts`, `check-seo` (métadonnées, JSON-LD,
@@ -99,6 +101,7 @@ npm run build              # vérifie les types puis construit dist/
 npm run check              # Vercel, HTML, liens et manifeste OG
 npm run seo:check          # métadonnées, JSON-LD, sitemap et cartes sociales
 npm run test:vercel        # règles et redirections Vercel
+npm run test:contact       # fonction de contact : validation, anti-spam et erreurs
 npm run test:a11y          # axe, clavier et cibles tactiles, après un build
 npm run test:quality       # budgets de performance + captures visuelles
 npm run test:visual:update # met à jour les captures de référence
@@ -108,7 +111,7 @@ Les tests d’accessibilité utilisent Playwright et axe-core. Ils couvrent
 l’accueil, les quatre études de cas, l’index des notes et la note TBT, les
 mentions légales, la politique de confidentialité et la 404, en clair et en
 sombre, sur mobile et bureau, puis la palette, la modale, le piège de focus et le
-retour du focus. Des contrôles dédiés vérifient le code inline dans les six notes (FR/EN, sans
+retour du focus. Le bloc contact est aussi contrôlé avec une réponse d’envoi simulée (confirmation, erreur, canaux de secours), sans appel réel à Resend. Des contrôles dédiés vérifient le code inline dans les six notes (FR/EN, sans
 débordement à 320 px) et la grille des trois notes (une colonne à 700 px, trois
 cartes de même hauteur à 768 px). La vitrine est aussi contrôlée en mouvement
 normal et les cibles tactiles mobiles des actions clés — pages, palette et
@@ -130,6 +133,9 @@ de 1 % de pixels différents.
 ## 🧱 Structure
 
 ```
+api/
+  lang.js              redirection de langue
+  contact.js           envoi direct du formulaire de contact (Resend)
 src/
   components/   sections, terminal, palette, dialogues
   data/         textes FR/EN, projets, parcours, notes, mentions légales
@@ -160,10 +166,8 @@ public/
 
 ## 📈 Mesure
 
-- **Umami Cloud** : pages vues, 404, erreurs, et quatre événements d’interface —
-  `project-open`, `cv-download`, `contact` (copie de l’adresse ou client mail) et
-  `language-change`. Le script n’est chargé qu’après un accord explicite,
-  modifiable depuis la politique de confidentialité ; DNT et GPC restent prioritaires.
+- **Aucune mesure d’audience** : le site ne charge aucun outil de statistiques de
+  fréquentation, ne dépose aucun cookie et n’affiche aucun bandeau de consentement.
 - **Vercel Speed Insights** : Core Web Vitals des vrais visiteurs, via
   `@vercel/speed-insights`. À activer aussi dans le tableau de bord Vercel
   (projet → Speed Insights → Enable).
@@ -176,3 +180,33 @@ public/
 - Email : thibault.reverger28@gmail.com
 - GitHub : [@traxqlf](https://github.com/traxqlf)
 - Ouvert aux échanges autour d’une alternance en ingénierie logicielle.
+
+### Formulaire de contact (déploiement)
+
+Le bloc contact envoie le message via la fonction Vercel `POST /api/contact`, qui
+appelle l’API HTTP de Resend sans SDK. Définissez ces variables serveur dans
+Vercel → Settings → Environment Variables (sans préfixe `VITE_`, elles ne
+partent jamais dans le bundle client ; voir `.env.example`) :
+
+| Variable | Rôle |
+| --- | --- |
+| `RESEND_API_KEY` | clé API Resend (obligatoire ; sans elle, la fonction répond `unavailable` et les canaux de secours restent actifs) |
+| `CONTACT_TO_EMAIL` | destinataire (défaut : `thibault.reverger28@gmail.com`) |
+| `CONTACT_FROM_EMAIL` | expéditeur vérifié dans Resend (défaut : `Portfolio <onboarding@resend.dev>`) |
+
+Avec `onboarding@resend.dev`, Resend n’accepte que l’adresse du compte Resend
+comme destinataire. Pour un autre destinataire ou votre propre domaine, vérifiez
+le domaine dans Resend et renseignez `CONTACT_FROM_EMAIL`. Le message part en
+texte brut, avec le sujet préfixé `[Portfolio]` et `Reply-To` si le visiteur a
+laissé son adresse.
+
+Protections dans `api/contact.js` : même origine, JSON uniquement, corps limité à
+32 Ko, champ leurre `website`, délai minimal de 1,2 s après l’ouverture du
+formulaire, validation des champs (message de 10 à 5 000 caractères, 5 liens
+maximum), quota en mémoire de 5 envois par IP sur 10 minutes (par instance de
+fonction) et erreurs génériques sans journaliser le message. En cas d’échec, le
+bloc propose toujours la messagerie, Gmail, Outlook et la copie du brouillon.
+
+`npm run dev` ne sert que le site (Vite) et pas `/api/contact` : pour tester un
+envoi réel en local, utilisez la CLI Vercel (`vercel dev`) avec ces variables
+dans l’environnement.

@@ -23,7 +23,6 @@ import { useDialogFocus } from '../hooks/useDialogFocus'
 import type { Theme } from '../hooks/useTheme'
 import { useLanguage } from '../hooks/useLanguage'
 import { useUiState } from '../hooks/useUiState'
-import { trackCvDownload } from '../lib/analytics'
 import { navigate } from '../lib/router'
 import { notesPath } from '../lib/routes'
 import { notesUi } from '../data/notesMeta'
@@ -219,7 +218,6 @@ export function CommandPalette({
         icon: Download,
         keywords: 'cv pdf curriculum telecharger',
         run: () => {
-          trackCvDownload(locale)
           const link = document.createElement('a')
           link.href = profile.cvUrl
           link.download = ''

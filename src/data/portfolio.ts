@@ -578,6 +578,30 @@ export interface ContactContent {
   eyebrow: string
   title: string
   description: string
+  /** Libellé accessible du formulaire de contact. */
+  formLabel: string
+  /** Bouton principal : envoie le message directement depuis le site. */
+  sendDirectButton: string
+  /** Libellé du bouton principal pendant l'envoi. */
+  sendingButton: string
+  /** Libellé du champ leurre invisible contre les robots. */
+  websiteLabel: string
+  /** Titre de la confirmation d'envoi direct. */
+  sentConfirmationTitle: string
+  /** Texte de la confirmation d'envoi direct. */
+  sentConfirmation: string
+  /** Message d'erreur quand l'envoi direct échoue. */
+  sendError: string
+  /** Message d'erreur quand trop d'envois ont été tentés. */
+  rateLimitError: string
+  /** Message d'erreur quand le message part trop vite après le chargement. */
+  tooFastError: string
+  /** Message d'erreur quand le message est vide ou trop court après nettoyage. */
+  validationError: string
+  /** Libellé du groupe des canaux de secours. */
+  fallbackLabel: string
+  /** Libellé court du lien mailto de secours. */
+  mailtoButton: string
   /** Badge de disponibilité affiché sous l'accroche. */
   availabilityLabel: string
   /** Délai de réponse annoncé dans le badge. */
@@ -600,7 +624,7 @@ export interface ContactContent {
   subjectLabel: string
   subjectPlaceholder: string
   bodyPlaceholder: string
-  /** Bouton principal : ouvre la messagerie par défaut de l'appareil via `mailto:`. */
+  /** Lien de secours : ouvre la messagerie par défaut de l'appareil via `mailto:`. */
   sendButton: string
   /** Raccourci vers l'éditeur Gmail Web prérempli. */
   gmailButton: string
@@ -815,7 +839,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       mainConstraintTitle: 'Contrainte principale',
       limitationTitle: 'Ce qui ne marche pas encore',
       videoTitle: 'Aperçu vidéo',
-      videoNote: 'Montage de captures réelles, sans audio.',
+      videoNote: 'Captures réelles, sans audio.',
       sourceLabel: 'Voir la source',
       updatedLabel: 'Fiche mise à jour',
       constraintsTitle: 'Contraintes',
@@ -866,6 +890,13 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           ],
           "result": "La PWA est en ligne. Elle rassemble carte, filtres par carburant, calculateur et Plein malin, et son code source est publié sous licence MIT. Le projet m’a servi à travailler le chargement progressif, le cache et un algorithme de décision vérifié en intégration continue.",
           "limitation": "La carte n’est disponible hors connexion que pour les zones déjà consultées : les tuiles sont mises en cache 14 jours (300 max), les zones jamais ouvertes ne s’affichent pas. Plein malin suppose un aller-retour depuis votre position, mesure les distances à vol d’oiseau et ne compte pas le temps de trajet.",
+          "media": {
+            "src": "/projects/le-plein-apercu.mp4",
+            "poster": "/projects/le-plein-clair.jpg",
+            "captions": "/projects/le-plein-apercu.fr.vtt",
+            "label": "Aperçu visuel de Le Plein.",
+            "caption": "Montage de captures réelles de l’application « Le Plein. » (thèmes clair et sombre), sans audio."
+          },
           "role": "Solo — cadrage, architecture React/PWA, UI mobile, cache local, algorithme Plein malin, mise en ligne Vercel.",
           "updatedAt": "2026-12-15",
           "status": "En ligne"
@@ -900,8 +931,15 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           ],
           "result": "Le code source de l’application est publié sous licence MIT. Elle m’a permis de travailler le pont Rust ↔ WebView, la gestion du focus et l’intégration de plusieurs sources de jeux dans une seule interface.",
           "limitation": "Windows uniquement. L’exécutable n’est pas signé : SmartScreen demande une confirmation au premier lancement.",
+          "media": {
+            "src": "/projects/pulseps4-apercu.mp4",
+            "poster": "/projects/pulseps4.jpg",
+            "captions": "/projects/pulseps4-apercu.fr.vtt",
+            "label": "Aperçu visuel de PulsePS4",
+            "caption": "Capture réelle de PulsePS4 (interface de bureau), avec un léger zoom, sans audio."
+          },
           "role": "Solo — architecture Tauri/Rust, scan des bibliothèques, UI React, navigation manette, packaging Windows.",
-          "updatedAt": "2026-12-14",
+          "updatedAt": "2026-12-15",
           "status": "Licence MIT"
         },
         "cactmd": {
@@ -975,15 +1013,8 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           ],
           "result": "Le code source de l’utilitaire est publié sous licence MIT. Il m’a permis de travailler les événements système, les permissions macOS et une interface réduite à l’essentiel.",
           "limitation": "macOS 14+ uniquement. macOS peut bloquer l’ouverture au premier lancement : il faut autoriser l’app dans Réglages Système › Confidentialité et sécurité.",
-          "media": {
-            "src": "/projects/autoclicker-apercu.mp4",
-            "poster": "/projects/autoclicker.png",
-            "captions": "/projects/autoclicker-apercu.fr.vtt",
-            "label": "Aperçu visuel de trxqlf AutoClicker",
-            "caption": "Montage de captures réelles de trxqlf AutoClicker (thèmes clair et sombre), sans audio."
-          },
           "role": "Solo — UI SwiftUI, moteur CoreGraphics, raccourcis globaux, packaging macOS.",
-          "updatedAt": "2026-12-14",
+          "updatedAt": "2026-12-15",
           "status": "Licence MIT"
         }
       },
@@ -1239,6 +1270,21 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       title: 'Une alternance, un projet, une idée ?',
       description:
         'Échanger autour d’un projet, d’une alternance ou d’une opportunité en ingénierie logicielle ? Écrivez-moi directement.',
+      formLabel: 'Formulaire de contact',
+      sendDirectButton: 'Envoyer le message',
+      sendingButton: 'Envoi en cours…',
+      websiteLabel: 'Site web (laisser vide)',
+      sentConfirmationTitle: 'Message envoyé',
+      sentConfirmation: 'Merci, votre message est bien parti. Je vous réponds sous 24–48 h.',
+      sendError:
+        'Le message n’a pas pu être envoyé. Réessayez dans un instant ou utilisez l’un des canaux ci-dessous.',
+      rateLimitError:
+        'Trop d’envois récents. Patientez quelques minutes ou utilisez l’un des canaux ci-dessous.',
+      tooFastError:
+        'Veuillez patienter un instant, puis cliquez à nouveau sur « Envoyer le message ».',
+      validationError: 'Votre message doit contenir au moins 10 caractères, espaces exclus.',
+      fallbackLabel: 'Ou envoyer autrement :',
+      mailtoButton: 'Messagerie',
       availabilityLabel: 'Disponible pour une alternance',
       responseTime: 'Réponse sous 24–48 h',
       copied: 'Copié ✓',
@@ -1488,7 +1534,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       mainConstraintTitle: 'Main constraint',
       limitationTitle: 'What does not work yet',
       videoTitle: 'Video preview',
-      videoNote: 'Montage of real screenshots, no audio.',
+      videoNote: 'Real screenshots, no audio.',
       sourceLabel: 'View source',
       updatedLabel: 'Case study updated',
       constraintsTitle: 'Constraints',
@@ -1539,6 +1585,13 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           ],
           "result": "The PWA is live. It brings together a map, fuel filters, a calculator and Plein malin, and its source code is released under the MIT licence. The project let me work on progressive loading, caching and a decision algorithm verified in continuous integration.",
           "limitation": "The map is available offline only for areas already viewed: tiles are cached for 14 days (300 max), and areas never opened do not appear. Plein malin assumes a round trip from your position, measures distances as the crow flies and does not count travel time.",
+          "media": {
+            "src": "/projects/le-plein-apercu.mp4",
+            "poster": "/projects/le-plein-clair.jpg",
+            "captions": "/projects/le-plein-apercu.en.vtt",
+            "label": "Visual preview of Le Plein.",
+            "caption": "Montage of real screenshots from the “Le Plein.” app (light and dark themes), no audio."
+          },
           "role": "Solo — scoping, React/PWA architecture, mobile UI, local cache, Plein malin algorithm, Vercel deployment.",
           "updatedAt": "2026-12-15",
           "status": "Live"
@@ -1573,8 +1626,15 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           ],
           "result": "The source code of the app is released under the MIT licence. It let me work on the Rust ↔ WebView bridge, focus management and the integration of several game sources in one interface.",
           "limitation": "Windows only. The executable is not signed: SmartScreen asks for confirmation on first launch.",
+          "media": {
+            "src": "/projects/pulseps4-apercu.mp4",
+            "poster": "/projects/pulseps4.jpg",
+            "captions": "/projects/pulseps4-apercu.en.vtt",
+            "label": "Visual preview of PulsePS4",
+            "caption": "Real PulsePS4 screenshot (desktop interface), with a slight zoom, no audio."
+          },
           "role": "Solo — Tauri/Rust architecture, library scanning, React UI, gamepad navigation, Windows packaging.",
-          "updatedAt": "2026-12-14",
+          "updatedAt": "2026-12-15",
           "status": "MIT licence"
         },
         "cactmd": {
@@ -1648,15 +1708,8 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           ],
           "result": "The source code of the utility is released under the MIT licence. It let me work on system events, macOS permissions and an interface reduced to the essentials.",
           "limitation": "macOS 14+ only. macOS may block the first launch: the app must be allowed in System Settings › Privacy & Security.",
-          "media": {
-            "src": "/projects/autoclicker-apercu.mp4",
-            "poster": "/projects/autoclicker.png",
-            "captions": "/projects/autoclicker-apercu.en.vtt",
-            "label": "Visual preview of trxqlf AutoClicker",
-            "caption": "Montage of real trxqlf AutoClicker screenshots (light and dark themes), no audio."
-          },
           "role": "Solo — SwiftUI UI, CoreGraphics engine, global shortcuts, macOS packaging.",
-          "updatedAt": "2026-12-14",
+          "updatedAt": "2026-12-15",
           "status": "MIT licence"
         }
       },
@@ -1914,6 +1967,22 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       title: 'A work-study contract, a project, an idea?',
       description:
         'A project, a work-study contract or an opportunity in software engineering? Write to me directly.',
+      formLabel: 'Contact form',
+      sendDirectButton: 'Send message',
+      sendingButton: 'Sending…',
+      websiteLabel: 'Website (leave blank)',
+      sentConfirmationTitle: 'Message sent',
+      sentConfirmation:
+        'Thank you, your message has been sent. I will reply within 24–48 hours.',
+      sendError:
+        'The message could not be sent. Try again in a moment or use one of the channels below.',
+      rateLimitError:
+        'Too many recent attempts. Wait a few minutes or use one of the channels below.',
+      tooFastError:
+        'Please wait a moment, then click “Send message” again.',
+      validationError: 'Your message must contain at least 10 characters, excluding spaces.',
+      fallbackLabel: 'Or send another way:',
+      mailtoButton: 'Mail app',
       availabilityLabel: 'Available for a work-study contract',
       responseTime: 'Reply within 24–48 h',
       copied: 'Copied ✓',

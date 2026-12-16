@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
+import type { FormEvent } from 'react'
 import {
   ArrowUpRight,
   Check,
+  CircleAlert,
   Clock,
   Copy,
   Download,
   ExternalLink,
   Github,
   Linkedin,
+  LoaderCircle,
   Mail,
+  MailCheck,
   Send,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -19,7 +23,6 @@ import { identity } from '../data/portfolio'
 import type { MailTemplate, MailTemplateId } from '../data/portfolio'
 import { useLanguage } from '../hooks/useLanguage'
 import { useUiState } from '../hooks/useUiState'
-import { trackContact, trackCvDownload } from '../lib/analytics'
 
 /** Pseudonyme GitHub affiché à côté du lien, sans le préfixe d'URL. */
 const githubHandle = identity.githubUrl.replace(/^https?:\/\/(www\.)?github\.com\//, '@')
@@ -45,9 +48,16 @@ interface ComposeLinks {
 const encodeMailtoText = (value: string) =>
   encodeURIComponent(value).replace(/%0A/g, '%0D%0A')
 
-/** Pilule compacte des raccourcis webmail, alignée sur le bouton de copie. */
-const webmailButtonClass =
-  'tap-target inline-flex items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-2 py-2 font-mono text-[0.65rem] tracking-[0.02em] text-muted transition-colors duration-200 hover:bg-elevated hover:text-ink sm:px-2.5'
+type SendErrorCode = 'rate_limited' | 'too_fast' | 'validation' | 'generic'
+
+function toSendErrorCode(code: string): SendErrorCode {
+  if (code === 'rate_limited' || code === 'too_fast' || code === 'validation') return code
+  return 'generic'
+}
+
+/** Style commun aux canaux de secours du composeur. */
+const fallbackButtonClass =
+  'tap-target inline-flex items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-2 font-mono text-[0.65rem] tracking-[0.02em] whitespace-nowrap text-muted transition-colors duration-200 hover:bg-elevated hover:text-ink sm:px-3'
 
 interface ProfileLinkProps {
   href: string
@@ -127,13 +137,30 @@ export function Contact() {
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
   const [templateId, setTemplateId] = useState<MailTemplateId | null>(null)
+  const [sendStatus, setSendStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
+  const [sendError, setSendError] = useState<SendErrorCode | null>(null)
+  const [website, setWebsite] = useState('')
+  const startedAt = useRef(0)
+  const isSending = sendStatus === 'sending'
+  // Le libellé est dérivé de la langue courante : une erreur affichée reste
+  // traduite si le visiteur bascule FR/EN sans recharger la page.
+  const sendErrorMessage = sendError
+    ? {
+        rate_limited: copy.rateLimitError,
+        too_fast: copy.tooFastError,
+        validation: copy.validationError,
+        generic: copy.sendError,
+      }[sendError]
+    : ''
 
   const toTimer = useRef<number | null>(null)
   const draftTimer = useRef<number | null>(null)
   const sentTimer = useRef<number | null>(null)
 
-  // Nettoyage des confirmations en cours si le composant est démonté.
+  // Horodate l'ouverture du formulaire (délai anti-robot) et nettoie les
+  // confirmations en cours si le composant est démonté.
   useEffect(() => {
+    startedAt.current = Date.now()
     return () => {
       if (toTimer.current !== null) window.clearTimeout(toTimer.current)
       if (draftTimer.current !== null) window.clearTimeout(draftTimer.current)
@@ -166,7 +193,6 @@ export function Contact() {
 
     setToCopied(true)
     triggerIslandNotice(copy.copied)
-    trackContact('copy-email')
     if (toTimer.current !== null) window.clearTimeout(toTimer.current)
     toTimer.current = window.setTimeout(() => setToCopied(false), FEEDBACK_DURATION)
   }
@@ -187,26 +213,95 @@ export function Contact() {
   const handleOpenInMail = () => {
     setSent(true)
     triggerIslandNotice(copy.sentFeedback)
-    trackContact('mailto')
     if (sentTimer.current !== null) window.clearTimeout(sentTimer.current)
     sentTimer.current = window.setTimeout(() => setSent(false), FEEDBACK_DURATION)
   }
 
+  const clearSendFeedback = () => {
+    if (sendStatus === 'success' || sendStatus === 'error') {
+      setSendStatus('idle')
+      setSendError(null)
+    }
+  }
+
   const applyTemplate = (template: MailTemplate) => {
+    clearSendFeedback()
     setTemplateId(template.id)
     setSubject(template.subject)
     setBody(template.body)
   }
 
+  const handleFromChange = (value: string) => {
+    clearSendFeedback()
+    setFrom(value)
+  }
+
   // Toute retouche manuelle du brouillon désélectionne le modèle.
   const handleSubjectChange = (value: string) => {
+    clearSendFeedback()
     setSubject(value)
     setTemplateId(null)
   }
 
   const handleBodyChange = (value: string) => {
+    clearSendFeedback()
     setBody(value)
     setTemplateId(null)
+  }
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (isSending) return
+
+    // `required` et `minLength` comptent les espaces : on vérifie le texte utile.
+    if (body.trim().length < 10) {
+      setSendStatus('error')
+      setSendError('validation')
+      return
+    }
+
+    setSendStatus('sending')
+    setSendError(null)
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from: from.trim(),
+          subject: subject.trim(),
+          message: body.trim(),
+          website,
+          startedAt: startedAt.current || Date.now(),
+        }),
+      })
+
+      if (!response.ok) {
+        let code = ''
+        try {
+          const payload = (await response.json()) as { error?: unknown }
+          if (typeof payload.error === 'string') code = payload.error
+        } catch {
+          // Réponse non JSON : le message générique reste affiché.
+        }
+
+        setSendStatus('error')
+        setSendError(toSendErrorCode(code))
+        return
+      }
+
+      setSendStatus('success')
+      triggerIslandNotice(copy.sentConfirmationTitle)
+      setFrom('')
+      setSubject('')
+      setBody('')
+      setTemplateId(null)
+      setWebsite('')
+      startedAt.current = Date.now()
+    } catch {
+      setSendStatus('error')
+      setSendError('generic')
+    }
   }
 
   return (
@@ -289,7 +384,6 @@ export function Contact() {
                     icon={Download}
                     ariaLabel={`${copy.cvLink} (PDF)`}
                     download
-                    onClick={() => trackCvDownload(locale)}
                   />
                 )}
               </div>
@@ -298,7 +392,29 @@ export function Contact() {
 
           {/* Fenêtre de rédaction « Nouveau message », à droite */}
           <BlurFade delay={0.1} className="min-w-0 lg:col-span-7">
-            <div className="glass-top-highlight overflow-hidden rounded-2xl border border-slate-900/15 bg-white/90 shadow-[0_24px_60px_-38px_rgba(2,6,23,0.5)] dark:border-line dark:bg-[#0A1224]/85 dark:shadow-[0_26px_60px_-50px_rgba(2,6,23,0.75)]">
+            <form
+              onSubmit={handleSubmit}
+              aria-label={copy.formLabel}
+              aria-busy={isSending ? true : undefined}
+              className="glass-top-highlight relative overflow-hidden rounded-2xl border border-slate-900/15 bg-white/90 shadow-[0_24px_60px_-38px_rgba(2,6,23,0.5)] dark:border-line dark:bg-[#0A1224]/85 dark:shadow-[0_26px_60px_-50px_rgba(2,6,23,0.75)]"
+            >
+              {/* Champ leurre : invisible pour les visiteurs et les lecteurs d'écran. */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 left-[-9999px] h-px w-px overflow-hidden opacity-0"
+              >
+                <label htmlFor="contact-website">{copy.websiteLabel}</label>
+                <input
+                  id="contact-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(event) => setWebsite(event.target.value)}
+                />
+              </div>
+
               {/* Barre de titre macOS : feux, objet en cours, envoi rapide */}
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-line bg-elevated/50 px-3 py-2.5 sm:px-4">
                 <span aria-hidden="true" className="flex items-center gap-1.5">
@@ -364,12 +480,15 @@ export function Contact() {
                   </label>
                   <input
                     id="contact-from"
+                    name="from"
                     type="email"
                     value={from}
-                    onChange={(event) => setFrom(event.target.value)}
+                    maxLength={254}
+                    disabled={isSending}
+                    onChange={(event) => handleFromChange(event.target.value)}
                     placeholder={copy.fromPlaceholder}
                     autoComplete="email"
-                    className="tap-target w-full bg-transparent text-sm text-ink placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset"
+                    className="tap-target w-full bg-transparent text-sm text-ink placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset disabled:opacity-60"
                   />
                 </div>
 
@@ -384,11 +503,14 @@ export function Contact() {
                   </label>
                   <input
                     id="contact-subject"
+                    name="subject"
                     type="text"
                     value={subject}
+                    maxLength={160}
+                    disabled={isSending}
                     onChange={(event) => handleSubjectChange(event.target.value)}
                     placeholder={copy.subjectPlaceholder}
-                    className="tap-target w-full bg-transparent text-sm font-medium text-ink placeholder:font-normal placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset"
+                    className="tap-target w-full bg-transparent text-sm font-medium text-ink placeholder:font-normal placeholder:text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset disabled:opacity-60"
                   />
                 </div>
 
@@ -405,9 +527,10 @@ export function Contact() {
                       <button
                         key={template.id}
                         type="button"
+                        disabled={isSending}
                         onClick={() => applyTemplate(template)}
                         aria-pressed={isActive}
-                        className={`tap-target inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[0.62rem] tracking-[0.04em] transition-colors duration-200 ${
+                        className={`tap-target inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[0.62rem] tracking-[0.04em] transition-colors duration-200 disabled:cursor-wait disabled:opacity-60 ${
                           isActive
                             ? 'border-blue-500/40 bg-blue-500/10 text-blue-700 dark:border-sky-400/40 dark:bg-sky-400/10 dark:text-sky-300'
                             : 'border-line text-muted hover:bg-elevated hover:text-ink'
@@ -434,43 +557,92 @@ export function Contact() {
                 </label>
                 <textarea
                   id="contact-body"
+                  name="message"
                   rows={5}
+                  required
+                  minLength={10}
+                  maxLength={5000}
                   value={body}
+                  disabled={isSending}
                   onChange={(event) => handleBodyChange(event.target.value)}
                   placeholder={copy.bodyPlaceholder}
-                  className="mt-3 block w-full resize-none rounded-lg bg-transparent px-1 py-1 text-sm leading-relaxed text-ink transition-colors duration-200 placeholder:text-subtle focus-visible:bg-blue-500/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset"
+                  className="mt-3 block w-full resize-none rounded-lg bg-transparent px-1 py-1 text-sm leading-relaxed text-ink transition-colors duration-200 placeholder:text-subtle focus-visible:bg-blue-500/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset disabled:opacity-60"
                 />
               </div>
 
-              {/* Barre d'outils : compteur puis copie / envoi */}
-              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5 border-t border-line bg-elevated/50 px-3 py-3 sm:px-4">
-                <p className="flex items-center gap-1.5 font-mono text-[0.6rem] tracking-[0.1em] text-subtle uppercase tabular-nums">
-                  <span className="whitespace-nowrap">
-                    {characterCount} {copy.charactersLabel}
-                  </span>
-                  <span aria-hidden="true" className="text-subtle/40">
-                    /
-                  </span>
-                  <span className="whitespace-nowrap text-blue-600 dark:text-sky-400">
-                    {copy.readyToSend}
-                  </span>
-                </p>
+              {sendStatus === 'success' && (
+                <div
+                  role="status"
+                  className="mx-3 mb-3 flex items-start gap-2.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-2.5 text-sm text-emerald-800 dark:border-emerald-400/35 dark:text-emerald-300 sm:mx-4"
+                >
+                  <MailCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  <div>
+                    <p className="font-medium">{copy.sentConfirmationTitle}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed">{copy.sentConfirmation}</p>
+                  </div>
+                </div>
+              )}
 
-                {/*
-                 * Mobile : la CTA principale occupe toute la largeur, sur sa
-                 * propre rangée ; les trois actions secondaires se partagent la
-                 * rangée du dessous en trois colonnes tactiles égales. À partir
-                 * de `sm`, tout revient sur une barre unique calée à droite.
-                 */}
-                <div className="flex w-full flex-col gap-2 sm:ms-auto sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
-                  <div className="order-2 grid grid-cols-3 gap-2 sm:order-none sm:flex sm:items-center">
+              {sendStatus === 'error' && (
+                <div
+                  role="alert"
+                  className="mx-3 mb-3 flex items-start gap-2.5 rounded-xl border border-red-500/35 bg-red-500/10 px-3 py-2.5 text-sm text-red-800 dark:border-red-400/35 dark:text-red-300 sm:mx-4"
+                >
+                  <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  <p className="leading-relaxed">{sendErrorMessage || copy.sendError}</p>
+                </div>
+              )}
+
+              {/* Barre d'outils : compteur, envoi direct puis canaux de secours */}
+              <div className="border-t border-line bg-elevated/50 px-3 py-3 sm:px-4">
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="flex items-center gap-1.5 font-mono text-[0.6rem] tracking-[0.1em] text-subtle uppercase tabular-nums">
+                    <span className="whitespace-nowrap">
+                      {characterCount} {copy.charactersLabel}
+                    </span>
+                    <span aria-hidden="true" className="text-subtle/40">
+                      /
+                    </span>
+                    <span
+                      className={`whitespace-nowrap ${
+                        sendStatus === 'success'
+                          ? 'text-emerald-700 dark:text-emerald-300'
+                          : 'text-blue-600 dark:text-sky-400'
+                      }`}
+                    >
+                      {sendStatus === 'success' ? copy.sentConfirmationTitle : copy.readyToSend}
+                    </span>
+                  </p>
+
+                  <button
+                    type="submit"
+                    disabled={isSending}
+                    className="btn btn-primary tap-target w-full justify-center px-4 py-2.5 text-xs disabled:cursor-wait disabled:opacity-70 sm:w-auto"
+                  >
+                    {isSending ? (
+                      <LoaderCircle
+                        className="size-3.5 shrink-0 animate-spin motion-reduce:animate-none"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Send className="size-3.5 shrink-0" aria-hidden="true" />
+                    )}
+                    {isSending ? copy.sendingButton : copy.sendDirectButton}
+                  </button>
+                </div>
+
+                <div className="mt-3 flex flex-col gap-2 border-t border-line/70 pt-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="font-mono text-[0.6rem] tracking-[0.1em] text-subtle uppercase">
+                    {copy.fallbackLabel}
+                  </p>
+                  <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-end">
                     <button
                       type="button"
                       onClick={copyDraft}
-                      className={`btn tap-target justify-center px-2 py-2 text-xs sm:px-3.5 ${
+                      className={`${fallbackButtonClass} ${
                         draftCopied
                           ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                          : 'border-line bg-surface text-ink hover:bg-elevated'
+                          : ''
                       }`}
                     >
                       {draftCopied ? (
@@ -478,25 +650,30 @@ export function Contact() {
                       ) : (
                         <Copy className="size-3.5 shrink-0" aria-hidden="true" />
                       )}
-                      {draftCopied ? (
-                        <>
-                          <span className="sm:hidden">{copy.copiedDraftFeedbackShort}</span>
-                          <span className="hidden sm:inline">{copy.copiedDraftFeedback}</span>
-                        </>
-                      ) : (
-                        <>
-                          <span className="sm:hidden">{copy.copyDraftButtonShort}</span>
-                          <span className="hidden sm:inline">{copy.copyDraftButton}</span>
-                        </>
-                      )}
+                      <span className="sm:hidden">
+                        {draftCopied ? copy.copiedDraftFeedbackShort : copy.copyDraftButtonShort}
+                      </span>
+                      <span className="hidden sm:inline">
+                        {draftCopied ? copy.copiedDraftFeedback : copy.copyDraftButton}
+                      </span>
                     </button>
+
+                    <a
+                      href={composeLinks.mailto}
+                      onClick={handleOpenInMail}
+                      title={copy.sendButton}
+                      className={fallbackButtonClass}
+                    >
+                      <Mail className="size-3.5 shrink-0" aria-hidden="true" />
+                      {copy.mailtoButton}
+                    </a>
 
                     {/* Webmails : un nouvel onglet s'ouvre sur le brouillon déjà rempli. */}
                     <a
                       href={composeLinks.gmail}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={webmailButtonClass}
+                      className={fallbackButtonClass}
                     >
                       {copy.gmailButton}
                       <ExternalLink className="size-3 shrink-0 opacity-60" aria-hidden="true" />
@@ -506,22 +683,12 @@ export function Contact() {
                       href={composeLinks.outlook}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={webmailButtonClass}
+                      className={fallbackButtonClass}
                     >
                       {copy.outlookButton}
                       <ExternalLink className="size-3 shrink-0 opacity-60" aria-hidden="true" />
                     </a>
                   </div>
-
-                  <a
-                    href={composeLinks.mailto}
-                    onClick={handleOpenInMail}
-                    className="btn btn-primary tap-target order-1 w-full justify-center px-3.5 py-2 text-xs sm:order-none sm:w-auto"
-                  >
-                    <Mail className="size-3.5 shrink-0" aria-hidden="true" />
-                    {copy.sendButton}
-                    <ArrowUpRight className="size-3.5 shrink-0 opacity-70" aria-hidden="true" />
-                  </a>
                 </div>
               </div>
 
@@ -534,7 +701,7 @@ export function Contact() {
                       ? copy.sentFeedback
                       : ''}
               </p>
-            </div>
+            </form>
           </BlurFade>
         </div>
       </div>

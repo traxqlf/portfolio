@@ -83,13 +83,13 @@ const noteContent: Record<
     },
     csp: {
       intro:
-        'Une Content Security Policy utile n’est pas une ligne copiée dans un en-tête. C’est un inventaire de tout ce que la page charge, puis une décision pour chaque origine. La première version stricte a cassé les logos, les polices et l’analytics. La version finale est plus petite, plus locale, et vérifiée au build.',
+        'Une Content Security Policy utile n’est pas une ligne copiée dans un en-tête. C’est un inventaire de tout ce que la page charge, puis une décision pour chaque origine. La première version stricte a cassé les logos et les polices. La version finale est plus petite, plus locale, et vérifiée au build.',
       sections: [
         {
           title: 'Partir de ce qui casse',
           paragraphs: [
-            'La politique initiale était simple : `default-src \'self\'`. Elle a révélé trois dépendances cachées. Les logos venaient de Wikimedia, les polices de Google, et l’analytics d’Umami. Chaque domaine ajouté à la hâte aurait annulé l’intérêt de la politique.',
-            'Le choix a été de rapatrier ce qui peut l’être. Les cinq logos utilisés sont copiés en SVG dans `public/logos/`. Les polices sont auto-hébergées et préchargées. Umami reste le seul service tiers, avec deux origines explicites : le script et la collecte.',
+            'La politique initiale était simple : `default-src \'self\'`. Elle a révélé deux dépendances cachées. Les logos venaient de Wikimedia et les polices de Google. Chaque domaine ajouté à la hâte aurait annulé l’intérêt de la politique.',
+            'Le choix a été de rapatrier ce qui peut l’être. Les cinq logos utilisés sont copiés en SVG dans `public/logos/`. Les polices sont auto-hébergées et préchargées. Le site ne charge plus aucun script ni aucune requête vers un domaine tiers : tout est servi depuis son propre domaine.',
           ],
         },
         {
@@ -101,7 +101,7 @@ const noteContent: Record<
           code: {
             label: 'vercel.json — l’en-tête',
             content:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://gateway.umami.is; font-src 'self'; connect-src 'self' https://gateway.umami.is https://cloud.umami.is; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+              "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
           },
         },
         {
@@ -233,13 +233,13 @@ const noteContent: Record<
     },
     csp: {
       intro:
-        'A useful Content Security Policy is not a line copied into a header. It is an inventory of everything the page loads, then a decision for each origin. The first strict version broke logos, fonts and analytics. The final one is smaller, more local, and checked at build time.',
+        'A useful Content Security Policy is not a line copied into a header. It is an inventory of everything the page loads, then a decision for each origin. The first strict version broke logos and fonts. The final one is smaller, more local, and checked at build time.',
       sections: [
         {
           title: 'Start with what breaks',
           paragraphs: [
-            'The initial policy was simple: `default-src \'self\'`. It exposed three hidden dependencies. Logos came from Wikimedia, fonts from Google, and analytics from Umami. Every domain added in a hurry would have defeated the purpose.',
-            'The choice was to bring back what could be local. The five logos in use are copied as SVG into `public/logos/`. Fonts are self-hosted and preloaded. Umami remains the only third party, with two explicit origins: the script and the collection endpoint.',
+            'The initial policy was simple: `default-src \'self\'`. It exposed two hidden dependencies. Logos came from Wikimedia and fonts from Google. Every domain added in a hurry would have defeated the purpose.',
+            'The choice was to bring back what could be local. The five logos in use are copied as SVG into `public/logos/`. Fonts are self-hosted and preloaded. The site no longer loads any script or makes any request to a third-party domain: everything is served from its own domain.',
           ],
         },
         {
@@ -251,7 +251,7 @@ const noteContent: Record<
           code: {
             label: 'vercel.json — the header',
             content:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://gateway.umami.is; font-src 'self'; connect-src 'self' https://gateway.umami.is https://cloud.umami.is; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+              "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
           },
         },
         {

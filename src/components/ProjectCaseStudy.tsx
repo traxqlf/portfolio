@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -18,7 +18,6 @@ import { useLanguage } from '../hooks/useLanguage'
 import { useTheme } from '../hooks/useTheme'
 import { notesForProject, notesUi } from '../data/notesMeta'
 import type { Theme } from '../hooks/useTheme'
-import { trackNotFound } from '../lib/analytics'
 import { prefetchCaseStudy } from '../lib/prefetchCaseStudy'
 import { CASE_STUDY_IMAGE_SIZES } from '../lib/projectImage'
 import { Link } from './Link'
@@ -103,7 +102,6 @@ export function ProjectCaseStudyPage({ projectId }: { projectId: string }) {
   const copy = content.projects
   const project = copy.items.find((item) => item.id === projectId)
   const study = project ? copy.caseStudies[project.id] : undefined
-  const isMissing = !project || !study
   const otherLocale = locale === 'fr' ? 'en' : 'fr'
   const themeLabel =
     theme === 'dark' ? content.commandPalette.themeToLight : content.commandPalette.themeToDark
@@ -114,10 +112,6 @@ export function ProjectCaseStudyPage({ projectId }: { projectId: string }) {
     locale === 'fr'
       ? 'Lire cette étude de cas en anglais — EN'
       : 'Read this case study in French — FR'
-
-  useEffect(() => {
-    if (isMissing) trackNotFound(window.location.pathname, 'project')
-  }, [isMissing])
 
   if (!project || !study) {
     return (
@@ -260,7 +254,6 @@ export function ProjectCaseStudyPage({ projectId }: { projectId: string }) {
                 src={study.media.captions}
                 srcLang={locale}
                 label={locale === 'fr' ? 'Français' : 'English'}
-                default
               />
             </video>
             <figcaption className="px-5 py-3 text-xs leading-relaxed text-subtle">
