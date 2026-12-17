@@ -35,10 +35,10 @@ jobs:
       - name: Vérifier les en-têtes et les redirections
         run: npm run check:production
 
-      - name: Installer Chromium pour Playwright
-        run: npx playwright install --with-deps chromium
+      - name: Installer Chromium et WebKit pour Playwright
+        run: npx playwright install --with-deps chromium webkit
 
-      - name: Rejouer les 24 scans d’accessibilité
+      - name: Rejouer les scans d’accessibilité et le repli WebKit
         run: npm run test:production
 
       - name: Vérifier que la production n’a pas changé pendant les scans
