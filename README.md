@@ -87,7 +87,9 @@ sur `main` et à la demande (`workflow_dispatch`). Il installe Chromium et
 WebKit, régénère les cartes Open Graph (`npm run og`) et échoue si une carte
 (projets ou notes) ou le manifeste a changé, puis construit le site et lance
 `npm run test:a11y` (accessibilité, clavier et cibles tactiles) et
-`npm run test:quality` (budgets de performance et captures visuelles).
+`npm run test:quality` (budgets de performance et captures visuelles). Les
+cartes commitées sont celles rendues par la CI : un rendu local peut différer
+selon la machine.
 
 Le build lance aussi `check-cv`, `check-bts`, `check-seo` (métadonnées, JSON-LD,
 sitemap, quatre pages légales en `noindex, follow` et hors sitemap, cartes
