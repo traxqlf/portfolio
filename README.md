@@ -94,10 +94,18 @@ sitemap, quatre pages légales en `noindex, follow` et hors sitemap, cartes
 1200 × 630) et `check-vercel`. Après Vite, `build-home-html.mjs` pré-rend le
 contenu de l’accueil (hero, projets, parcours, cap ingénieur, stack, contact et
 pied de page) dans `dist/index.html` et `dist/en/index.html` : Google et les
-lecteurs sans JavaScript lisent le texte complet. Quand JavaScript est
+lecteurs sans JavaScript lisent le texte complet. Le repli utilise des classes
+compactes (`ph-*`) et sa propre feuille `scripts/prerender-home.css`, copiée
+dans `dist/prerender-home.css` et chargée uniquement sans JavaScript ou en cas
+d’échec de React. Elle réutilise les classes et variables de `src/index.css`
+(boutons, pastilles, filets, titres, jetons de thème). Quand JavaScript est
 disponible, ce repli reste masqué jusqu’au montage de React pour ne pas
-dégrader le LCP ni le temps de blocage du fil principal, puis réapparaît si
-un script échoue ou si React ne démarre pas.
+dégrader le LCP ni le temps de blocage du fil principal, puis réapparaît si un
+script échoue ou si React ne démarre pas. Le build vérifie que chaque classe
+`ph-*` du HTML existe dans la feuille. Les captures de projets suivent la classe
+`.dark` réellement posée, pas la préférence système : sans JavaScript, elles
+restent claires comme la page ; si React échoue en thème sombre, le garde
+bascule vers `imageDark`.
 
 Commandes locales :
 
@@ -160,6 +168,7 @@ scripts/
   build-bts.mjs        export du PDF du dossier BTS via Chrome
   build-case-html.mjs  pages d’études de cas statiques (FR/EN)
   build-home-html.mjs  pré-rendu de l’accueil dans dist/ (FR/EN)
+  prerender-home.css  styles du repli sans JavaScript de l’accueil
   build-note-html.mjs  pages de notes statiques (FR/EN)
   build-legal-html.mjs pages légales statiques (FR/EN)
   build-feed.mjs       flux RSS FR/EN
