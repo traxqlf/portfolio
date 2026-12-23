@@ -104,7 +104,6 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 src={imageSrc}
                 darkSrc={imageDarkSrc}
                 alt={`${copy.previewAlt} ${project.title}`}
-                sizes="(min-width: 768px) 48rem, 100vw"
                 onError={() => setImageFailed(true)}
                 className="size-full object-cover object-top"
               />

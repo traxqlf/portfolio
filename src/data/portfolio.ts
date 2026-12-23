@@ -149,7 +149,7 @@ const projectBase: Record<ProjectId, ProjectBase> = {
   },
   'tri-factures': {
     stack: ['Python', 'PyWebView', 'SQLite', 'Factur-X', 'Excel'],
-    image: '/projects/tri-factures.jpg',
+    image: '/projects/tri-factures.png',
     repoUrl: 'https://github.com/traxqlf/tri-factures',
     icon: 'invoice',
     accentColor: 'amber',
@@ -729,7 +729,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
         '  alternance   critères de recherche et mobilité',
         '  contact      email, copié automatiquement',
         '  blueprint    mode Blueprint / X-Ray',
-        '  clear        vider le terminal',
+        '  clear        réinitialiser le terminal',
       ],
       whoami: [
         'Thibault Reverger — Développeur Web & Logiciel',
@@ -753,7 +753,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       ],
       alternance: [
         'Recherche   alternance en développement web & logiciel',
-        'Mobilité    Alès · Montpellier',
+        'Mobilité    Montpellier · Nice · Paris',
         'Objectif    école d’ingénieurs (CTI)',
         'Statut      ouvert aux opportunités',
       ],
@@ -792,7 +792,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
     hero: {
       projectsCta: 'Voir mes projets',
       positioning:
-        'BTS SIO SLAM en alternance · objectif école d’ingénieurs CTI en alternance · mobilité Alès/Montpellier · disponible',
+        'BTS SIO SLAM en alternance · objectif école d’ingénieurs CTI en alternance · mobilité Montpellier/Nice/Paris · disponible',
       cvCta: 'Télécharger le CV',
       cvCtaShort: 'Mon CV',
       githubCta: 'GitHub',
@@ -1188,7 +1188,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           details: [
             'Développement d’un site web et d’une application',
             'Conseil et accompagnement des clients',
-            'Mobilité Alès / Montpellier · disponible',
+            'Mobilité Montpellier / Nice / Paris · disponible',
           ],
         },
       ],
@@ -1389,7 +1389,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
         '  alternance   search criteria and mobility',
         '  contact      email, copied automatically',
         '  blueprint    Blueprint / X-Ray mode',
-        '  clear        empty the terminal',
+        '  clear        reset the terminal',
       ],
       whoami: [
         'Thibault Reverger — Web & Software Developer',
@@ -1413,7 +1413,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
       ],
       alternance: [
         'Looking for   a work-study contract in web & software development',
-        'Mobility      Alès · Montpellier',
+        'Mobility      Montpellier · Nice · Paris',
         'Goal          CTI-accredited engineering school',
         'Status        open to opportunities',
       ],
@@ -1452,7 +1452,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
     hero: {
       projectsCta: 'View projects',
       positioning:
-        'BTS SIO SLAM work-study · goal: CTI-accredited engineering school in work-study · mobility Alès/Montpellier · available',
+        'BTS SIO SLAM work-study · goal: CTI-accredited engineering school in work-study · mobility Montpellier/Nice/Paris · available',
       cvCta: 'Download CV',
       cvCtaShort: 'My CV',
       githubCta: 'GitHub',
@@ -1848,7 +1848,7 @@ export const portfolioData: Record<Locale, PortfolioContent> = {
           details: [
             'Building a website and an application',
             'Advising and supporting customers',
-            'Mobility Alès / Montpellier · available',
+            'Mobility Montpellier / Nice / Paris · available',
           ],
         },
       ],

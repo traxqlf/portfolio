@@ -157,12 +157,6 @@ function ShowcaseArtwork({ project, accent }: ShowcaseArtworkProps) {
   const imageSrc = source && !imageFailed ? source : null
   const imageDarkSrc =
     mobileCapture || !project.imageDark || imageFailed ? undefined : project.imageDark
-  // Largeur réellement occupée par le châssis : le navigateur peut ainsi
-  // choisir une variante adaptée au lieu de la capture pleine résolution.
-  const sizes =
-    project.frame === 'phone'
-      ? '(min-width: 1024px) 20rem, 50vw'
-      : '(min-width: 1024px) 48rem, 90vw'
   const Icon = projectIcons[project.icon]
 
   if (!imageSrc) {
@@ -185,7 +179,6 @@ function ShowcaseArtwork({ project, accent }: ShowcaseArtworkProps) {
       src={imageSrc}
       darkSrc={imageDarkSrc}
       alt={`${content.projects.previewAlt} ${project.title}`}
-      sizes={sizes}
       onError={() => setImageFailed(true)}
       className="size-full object-cover object-top"
     />

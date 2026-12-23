@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url'
 import { legalMeta } from '../src/data/legalMeta.ts'
 import { notesUi } from '../src/data/notesMeta.ts'
 import { portfolioData } from '../src/data/portfolio.ts'
-import { projectImageWidths } from '../src/data/projectImageWidths.ts'
 import {
   btsDossierUrl,
   caseStudyPath,
@@ -38,7 +37,7 @@ import {
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const prerenderStylesheet = 'prerender-home.css'
-const darkImageAttrs = { src: 'data-dark-src', srcset: 'data-dark-srcset' }
+const darkImageAttrs = { src: 'data-dark-src' }
 
 function escapeHtml(value) {
   return String(value)
@@ -54,26 +53,9 @@ function projectTitle(title) {
   return `${escapeHtml(title.slice(0, -1))}<span class="project-title-dot">.</span>`
 }
 
-/** Variantes WebP d'une capture, dans l'ordre des largeurs. */
-function srcSetFor(src) {
-  const widths = projectImageWidths[src]
-  if (!widths || widths.length === 0) return null
-
-  const base = src.replace(/\.(?:jpe?g|png)$/i, '')
-  return {
-    srcSet: widths.map((width) => `${base}-${width}.webp ${width}w`).join(', '),
-    fallback: `${base}-${widths[Math.min(1, widths.length - 1)]}.webp`,
-  }
-}
-
 function renderProjectImage(project, copy) {
-  const light = srcSetFor(project.image)
-  const dark = project.imageDark ? srcSetFor(project.imageDark) : null
-  const sizes = '(min-width: 640px) 50vw, 100vw'
   const attrs = [
-    `src="${escapeHtml(light?.fallback ?? project.image ?? '')}"`,
-    light ? `srcset="${escapeHtml(light.srcSet)}"` : '',
-    `sizes="${sizes}"`,
+    `src="${escapeHtml(project.image ?? '')}"`,
     `alt="${escapeHtml(`${copy.previewAlt} ${project.title}`)}"`,
     'loading="lazy"',
     'decoding="async"',
@@ -82,11 +64,8 @@ function renderProjectImage(project, copy) {
     // si le système est sombre. Si JavaScript tourne et que React échoue, le
     // garde en tête de document bascule vers la capture sombre uniquement
     // quand la classe `.dark` est réellement posée sur <html>.
-    ...(dark
-      ? [
-          `${darkImageAttrs.src}="${escapeHtml(dark.fallback)}"`,
-          `${darkImageAttrs.srcset}="${escapeHtml(dark.srcSet)}"`,
-        ]
+    ...(project.imageDark
+      ? [`${darkImageAttrs.src}="${escapeHtml(project.imageDark)}"`]
       : []),
   ]
     .filter(Boolean)
@@ -655,10 +634,10 @@ for (const { locale, file } of targets) {
     )
   }
   const darkProjects = portfolioData[locale].projects.items.filter(
-    (project) => project.imageDark && srcSetFor(project.imageDark),
+    (project) => project.imageDark,
   ).length
   const darkImagePattern = new RegExp(
-    `<img [^>]*${darkImageAttrs.src}="[^"]+"[^>]*${darkImageAttrs.srcset}="[^"]+"`,
+    `<img [^>]*${darkImageAttrs.src}="[^"]+"`,
     'g',
   )
   const darkImages = (markup.match(darkImagePattern) ?? []).length
@@ -700,9 +679,6 @@ for (const { locale, file } of targets) {
     var images = root.querySelectorAll('img[${darkImageAttrs.src}]')
     for (var i = 0; i < images.length; i++) {
       var image = images[i]
-      var srcset = image.getAttribute('${darkImageAttrs.srcset}')
-      if (srcset) image.setAttribute('srcset', srcset)
-      else image.removeAttribute('srcset')
       image.setAttribute('src', image.getAttribute('${darkImageAttrs.src}'))
     }
   }
