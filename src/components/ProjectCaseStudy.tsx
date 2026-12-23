@@ -19,7 +19,6 @@ import { useTheme } from '../hooks/useTheme'
 import { notesForProject, notesUi } from '../data/notesMeta'
 import type { Theme } from '../hooks/useTheme'
 import { prefetchCaseStudy } from '../lib/prefetchCaseStudy'
-import { CASE_STUDY_IMAGE_SIZES } from '../lib/projectImage'
 import { Link } from './Link'
 import { caseStudyPath, homePath, notePath, projectsPath } from '../lib/routes'
 
@@ -223,7 +222,6 @@ export function ProjectCaseStudyPage({ projectId }: { projectId: string }) {
               src={project.image}
               darkSrc={project.imageDark}
               alt={`${copy.previewAlt} ${project.title}`}
-              sizes={CASE_STUDY_IMAGE_SIZES}
               fetchPriority="high"
               className="aspect-[16/10] w-full object-cover object-top"
               onError={() => setImageFailed(true)}

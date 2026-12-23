@@ -59,16 +59,16 @@ const THUMB_BACKGROUND: Record<Theme, string> = {
 
 const THUMB_SOURCES: Record<Theme, RegExp[]> = {
   light: [
-    /^le-plein-clair-\d+\.webp$/,
-    /^pulseps4-\d+\.webp$/,
-    /^cactmd-clair-\d+\.webp$/,
-    /^tri-factures-\d+\.webp$/,
+    /^le-plein-clair\.jpg$/,
+    /^pulseps4\.jpg$/,
+    /^cactmd-clair\.jpg$/,
+    /^tri-factures\.png$/,
   ],
   dark: [
-    /^le-plein-sombre-\d+\.webp$/,
-    /^pulseps4-\d+\.webp$/,
-    /^cactmd-sombre-\d+\.webp$/,
-    /^tri-factures-\d+\.webp$/,
+    /^le-plein-sombre\.jpg$/,
+    /^pulseps4\.jpg$/,
+    /^cactmd-sombre\.jpg$/,
+    /^tri-factures\.png$/,
   ],
 }
 

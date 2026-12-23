@@ -58,7 +58,7 @@ const noteContent: Record<
           title: 'Ce qui a réellement réduit le travail',
           paragraphs: [
             'Trois découpages ont eu le plus d’effet. D’abord, React, Framer Motion et les icônes sortent du bundle applicatif dans des fichiers stables, mis en cache séparément. Ensuite, les sections basses ne sont montées qu’à l’approche du viewport : la scène de projets, la frise et les compétences n’exécutent pas leurs ressorts au chargement. Enfin, les visuels décoratifs et les captures sous la ligne de flottaison restent légers ou différés.',
-            'Les images sont servies en WebP avec plusieurs largeurs et un attribut `sizes` qui plafonne la densité sur mobile. La capture d’une fiche ne télécharge pas la variante 1170 px sur un écran de 390 px. Le préchargement au survol ou au focus prépare la fiche suivante sans bloquer le premier écran.',
+            'Les captures de projets sont servies dans leur fichier d’origine, sans recompression ni variante dégradée : la qualité reste celle de la capture. Le préchargement au survol ou au focus prépare la fiche suivante sans bloquer le premier écran.',
           ],
           code: {
             label: 'tests/quality/perf.spec.ts — le budget',
@@ -208,7 +208,7 @@ const noteContent: Record<
           title: 'What actually reduced the work',
           paragraphs: [
             'Three splits had the most effect. First, React, Framer Motion and icons move out of the app bundle into stable files cached separately. Second, lower sections mount only near the viewport: the project stage, the timeline and the skills do not run their springs on load. Third, decorative visuals and below-the-fold screenshots stay light or deferred.',
-            'Images are served as WebP with several widths and a `sizes` attribute that caps density on mobile. A case study cover does not download the 1170 px variant on a 390 px screen. Preloading on hover or focus prepares the next page without blocking the first screen.',
+            'Project screenshots are served from their original file, with no recompression or degraded variant: the quality stays that of the capture. Preloading on hover or focus prepares the next page without blocking the first screen.',
           ],
           code: {
             label: 'tests/quality/perf.spec.ts — the budget',

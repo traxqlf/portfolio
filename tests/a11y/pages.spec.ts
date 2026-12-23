@@ -63,7 +63,7 @@ const PAGES: PageTarget[] = [
     check: async (page: Page) => {
       await expect(
         page.getByText(
-          'BTS SIO SLAM en alternance · objectif école d’ingénieurs CTI en alternance · mobilité Alès/Montpellier · disponible',
+          'BTS SIO SLAM en alternance · objectif école d’ingénieurs CTI en alternance · mobilité Montpellier/Nice/Paris · disponible',
           { exact: true },
         ),
       ).toBeVisible()
@@ -254,7 +254,7 @@ const PAGES: PageTarget[] = [
     check: async (page: Page) => {
       await expect(
         page.getByText(
-          'BTS SIO SLAM work-study · goal: CTI-accredited engineering school in work-study · mobility Alès/Montpellier · available',
+          'BTS SIO SLAM work-study · goal: CTI-accredited engineering school in work-study · mobility Montpellier/Nice/Paris · available',
           { exact: true },
         ),
       ).toBeVisible()

@@ -1,7 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
 import { portfolioData } from '../src/data/portfolio.ts'
-import { projectImageWidths } from '../src/data/projectImageWidths.ts'
 import { caseStudyPath } from '../src/lib/routes.ts'
 import {
   breadcrumbJsonLd,
@@ -36,45 +35,64 @@ function escapeHtml(value) {
     .replaceAll("'", '&#39;')
 }
 
-/** Variantes WebP d'une capture, dans l'ordre des largeurs. */
-function srcSetFor(src) {
-  const widths = projectImageWidths[src]
-  if (!widths || widths.length === 0) return null
-
-  const base = src.replace(/\.(jpe?g|png)$/i, '')
-  return {
-    srcSet: widths.map((width) => `${base}-${width}.webp ${width}w`).join(', '),
-    fallback: `${base}-${widths[Math.min(1, widths.length - 1)]}.webp`,
-  }
-}
-
 /**
  * Précharge la capture de la fiche avant React. Sans cela, l'image n'est
  * découverte qu'après le téléchargement du bundle et le LCP dépasse 2,5 s sur
  * réseau mobile lent. Le thème suit le même choix que l'application.
+ *
+ * Les polices (108 Ko) attendent la fin de la capture : sur réseau mobile lent,
+ * elles partageaient la bande passante avec l'image et retardaient le LCP.
+ * La feuille arrive juste après, avant que React n'affiche le texte.
  */
 function buildCoverPreload(project) {
-  const light = srcSetFor(project.image)
-  const dark = srcSetFor(project.imageDark ?? project.image)
-  if (!light || !dark) return ''
+  if (!project.image) return ''
 
-  const sizes = '(min-width: 1152px) 1088px, 260px'
+  const light = project.image
+  const dark = project.imageDark ?? project.image
 
   return `    <script>
       (function () {
         var stored = null
         try { stored = localStorage.getItem('portfolio.theme') } catch (error) {}
         var dark = stored === 'dark' || (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        var fontsRequested = false
+        function loadFonts() {
+          if (fontsRequested) return
+          fontsRequested = true
+          var stylesheet = document.createElement('link')
+          stylesheet.rel = 'stylesheet'
+          stylesheet.href = '/fonts/fonts.css'
+          document.head.appendChild(stylesheet)
+        }
         var link = document.createElement('link')
         link.rel = 'preload'
         link.as = 'image'
-        link.href = dark ? '${dark.fallback}' : '${light.fallback}'
-        link.setAttribute('imagesrcset', dark ? '${dark.srcSet}' : '${light.srcSet}')
-        link.setAttribute('imagesizes', '${sizes}')
+        link.fetchPriority = 'high'
+        link.href = dark ? '${dark}' : '${light}'
+        link.addEventListener('load', loadFonts)
+        link.addEventListener('error', loadFonts)
         document.head.appendChild(link)
+        window.setTimeout(loadFonts, 3000)
       })()
     </script>
 `
+}
+
+/**
+ * Retire le préchargement des polices du modèle d'accueil : sur une fiche, la
+ * feuille `fonts.css` est ajoutée par le script de préchargement de la capture.
+ */
+function stripFontPreloads(html) {
+  const stripped = html.replace(
+    /[ \t]*<!-- Polices auto-hébergées[\s\S]*?<link rel="stylesheet" href="\/fonts\/fonts\.css" \/>\r?\n?/,
+    '',
+  )
+
+  if (stripped.includes('/fonts/fonts.css" />')) {
+    throw new Error('Préchargement des polices introuvable dans le modèle de page')
+  }
+
+  return stripped
 }
 
 function buildHead(project, locale) {
@@ -153,7 +171,7 @@ for (const locale of ['fr', 'en']) {
   for (const project of data.projects.items) {
     const output = `${source.slice(0, start + START.length)}
 ${buildHead(project, locale)}
-    ${source.slice(end)}`
+    ${stripFontPreloads(source.slice(end))}`
     const outputPath = new URL(`${caseStudyPath(project.id, locale).slice(1)}index.html`, root)
 
     await mkdir(new URL('.', outputPath), { recursive: true })

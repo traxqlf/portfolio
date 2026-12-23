@@ -17,10 +17,33 @@ const PROJECT_ALIASES: Record<string, ProjectId> = {
 
 type EntryKind = 'command' | 'output' | 'success' | 'error'
 
+/** Blocs de lignes de `content.terminal` affichés dans l'historique. */
+type EntryBlock = 'banner' | 'help' | 'whoami' | 'projects' | 'stack' | 'alternance' | 'contact'
+
+/** Messages d'une ligne de `content.terminal`. */
+type EntryMessage =
+  | 'blueprintOn'
+  | 'blueprintOff'
+  | 'opening'
+  | 'unknown'
+  | 'openUsage'
+  | 'openUnknown'
+  | 'copied'
+  | 'copyFailed'
+
+type EntryKey = EntryBlock | EntryMessage
+
 interface TerminalEntry {
   id: number
   kind: EntryKind
-  text: string
+  /** Commande saisie : identique dans toutes les langues. */
+  command?: string
+  /** Clé du texte traduit, relue à chaque rendu pour suivre la langue active. */
+  key?: EntryKey
+  /** Rang de la ligne dans un bloc. */
+  index?: number
+  /** Valeur insérée dans le modèle (`{title}`, `{name}`, `{command}`). */
+  value?: string
 }
 
 const ENTRY_TONES: Record<EntryKind, string> = {
@@ -50,7 +73,7 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
   const prefersReduced = useReducedMotion()
 
   const [entries, setEntries] = useState<TerminalEntry[]>(() =>
-    copy.banner.map((text, index) => ({ id: index, kind: 'output', text })),
+    copy.banner.map((_, index) => ({ id: index, kind: 'output', key: 'banner', index })),
   )
   const [input, setInput] = useState('')
   const [isFocused, setIsFocused] = useState(false)
@@ -61,10 +84,39 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
   const inputRef = useRef<HTMLInputElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
 
-  const append = useCallback((kind: EntryKind, lines: string[]) => {
-    const additions = lines.map((text) => ({ id: nextId.current++, kind, text }))
-    setEntries((current) => [...current, ...additions])
-  }, [])
+  const pushEntries = useCallback(
+    (kind: EntryKind, items: Omit<TerminalEntry, 'id' | 'kind'>[]) => {
+      const additions = items.map((item) => ({ ...item, id: nextId.current++, kind }))
+      setEntries((current) => [...current, ...additions])
+    },
+    [],
+  )
+
+  const pushBlock = useCallback(
+    (kind: EntryKind, key: EntryBlock) => {
+      pushEntries(
+        kind,
+        copy[key].map((_, index) => ({ key, index })),
+      )
+    },
+    [copy, pushEntries],
+  )
+
+  const pushMessage = useCallback(
+    (kind: EntryKind, key: EntryMessage, value?: string) => {
+      pushEntries(kind, [{ key, value }])
+    },
+    [pushEntries],
+  )
+
+  /** Texte affiché pour une entrée, dans la langue active. */
+  const entryText = (entry: TerminalEntry) => {
+    if (entry.command !== undefined) return entry.command
+    if (!entry.key) return ''
+    const source = copy[entry.key]
+    const text = Array.isArray(source) ? (source[entry.index ?? 0] ?? '') : source
+    return entry.value === undefined ? text : text.replace(/\{[a-z]+\}/i, entry.value)
+  }
 
   // Le terminal reste lisible : chaque sortie ramène la vue en bas.
   useEffect(() => {
@@ -87,9 +139,9 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(profile.email)
-      append('success', [copy.copied])
+      pushMessage('success', 'copied')
     } catch {
-      append('error', [copy.copyFailed])
+      pushMessage('error', 'copyFailed')
     }
   }
 
@@ -97,7 +149,7 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
     const command = raw.trim()
     if (!command) return
 
-    append('command', [command])
+    pushEntries('command', [{ command }])
     history.current = [...history.current, command]
     historyIndex.current = history.current.length
 
@@ -106,36 +158,43 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
 
     switch (name.toLowerCase()) {
       case 'help':
-        append('output', copy.help)
+        pushBlock('output', 'help')
         break
       case 'whoami':
-        append('output', copy.whoami)
+        pushBlock('output', 'whoami')
         break
       case 'projects':
-        append('output', copy.projects)
+        pushBlock('output', 'projects')
         // La commande amène aussi la vitrine à son point de verrouillage.
         scrollToProjects(prefersReduced ? 'auto' : 'smooth')
         break
       case 'stack':
-        append('output', copy.stack)
+        pushBlock('output', 'stack')
         break
       case 'alternance':
-        append('output', copy.alternance)
+        pushBlock('output', 'alternance')
         break
       case 'contact':
-        append('output', copy.contact)
+        pushBlock('output', 'contact')
         void copyEmail()
         break
       case 'blueprint':
         toggleBlueprint()
-        append('success', [isBlueprint ? copy.blueprintOff : copy.blueprintOn])
+        pushMessage('success', isBlueprint ? 'blueprintOff' : 'blueprintOn')
         break
       case 'clear':
-        setEntries([])
+        setEntries(
+          copy.banner.map((_, index) => ({
+            id: nextId.current++,
+            kind: 'output',
+            key: 'banner',
+            index,
+          })),
+        )
         break
       case 'open': {
         if (!argument) {
-          append('error', [copy.openUsage])
+          pushMessage('error', 'openUsage')
           break
         }
 
@@ -143,16 +202,16 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
         const project = projectId ? projects.find((item) => item.id === projectId) : undefined
 
         if (!project) {
-          append('error', [copy.openUnknown.replace('{name}', argument)])
+          pushMessage('error', 'openUnknown', argument)
           break
         }
 
-        append('success', [copy.opening.replace('{title}', project.title)])
+        pushMessage('success', 'opening', project.title)
         onOpenProject(project)
         break
       }
       default:
-        append('error', [copy.unknown.replace('{command}', command)])
+        pushMessage('error', 'unknown', command)
     }
   }
 
@@ -233,10 +292,10 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
             {entry.kind === 'command' ? (
               <>
                 <span className="text-emerald-700 dark:text-emerald-400">{copy.prompt}</span>{' '}
-                {entry.text}
+                {entryText(entry)}
               </>
             ) : (
-              entry.text || '\u00A0'
+              entryText(entry) || '\u00A0'
             )}
           </div>
         ))}
@@ -283,7 +342,7 @@ export function InteractiveTerminal({ projects, onOpenProject }: InteractiveTerm
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
-            className="tap-target w-full bg-transparent font-mono text-[0.7rem] text-ink caret-transparent outline-none placeholder:text-subtle focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset sm:text-xs"
+            className="tap-target w-full bg-transparent font-mono text-[0.7rem] text-ink caret-transparent outline-none placeholder:text-subtle focus:placeholder:text-transparent sm:text-xs"
           />
           {isFocused && (
             <span

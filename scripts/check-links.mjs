@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url'
 
 import { portfolioData } from '../src/data/portfolio.ts'
 import { notesMeta } from '../src/data/notesMeta.ts'
-import { projectImageWidths } from '../src/data/projectImageWidths.ts'
 import { caseStudyPath, homePath, legalPath, notePath, notesPath, projectsPath } from '../src/lib/routes.ts'
 import {
   noteShareImage,
@@ -306,12 +305,6 @@ for (const locale of ['fr', 'en']) {
   for (const note of notesMeta[locale]) {
     checkAsset(noteShareImage(note.id, locale), `partage ${note.id} ${locale}`)
   }
-}
-
-for (const [src, widths] of Object.entries(projectImageWidths)) {
-  checkAsset(src, 'projectImageWidths')
-  const base = src.replace(/\.(?:jpe?g|png)$/i, '')
-  for (const width of widths) checkAsset(`${base}-${width}.webp`, 'projectImageWidths')
 }
 
 /* Ancres existantes dans le JSX et le HTML généré. */
